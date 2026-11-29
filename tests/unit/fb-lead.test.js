@@ -1,6 +1,6 @@
 /**
  * Meta (Facebook/Instagram) "Lead" event on the thank-you page (2026-11-27): lets Meta ads optimise for real sign-ups.
- * Off until data.json analytics.fbPixel holds a pixel ID; fires once per tab.
+ * Off when data.json analytics.fbPixel is empty (SLA-Website dataset set 29 Nov 2026); fires once per tab.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
@@ -16,11 +16,15 @@ describe('Meta Lead event', () => {
         new Function(read('script.js'))();
     });
 
-    it('is off while data.json has no pixel ID (today)', () => {
-        expect(data.analytics.fbPixel).toBe('');
+    it('is off when the pixel ID is empty', () => {
+        const noPixel = { ...data, analytics: { ...data.analytics, fbPixel: '' } };
         window.fbq = vi.fn();
-        window.SLA.initAnalytics(data);
+        window.SLA.initAnalytics(noPixel);
         expect(window.fbq).not.toHaveBeenCalled();
+    });
+
+    it('uses the SLA-Website dataset (29 Nov 2026), a numeric ID', () => {
+        expect(data.analytics.fbPixel).toMatch(/^\d{15,16}$/);
     });
 
     it('sends one Lead with value 0 in free mode, and not again on reload in the same tab', () => {
