@@ -25,7 +25,8 @@
     var SITE_MAP = [
         { group: 'Main', items: [
             { path: '', icon: '🏠', title: 'Home', sub: 'Board exam 2027 · 3-day LIVE workshop', also: ['index.html'] },
-            { path: 'about.html', icon: 'ℹ️', title: 'About Us', sub: 'Who runs this site & how to reach us' }
+            { path: 'about.html', icon: 'ℹ️', title: 'About Us', sub: 'Who runs this site & how to reach us' },
+            { path: 'get-certificate.html', icon: '🎓', title: 'Get Certificate', sub: 'Attended a workshop? Download your certificate' }
         ] },
         { group: 'Workshop pages', note: 'one per audience', share: true, items: [
             { path: 'english-ads-1-students/', icon: '🎓', title: 'Students · English', sub: 'Classic English page', also: ['ads-1/', 'index-classic.html'] },

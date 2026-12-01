@@ -384,6 +384,18 @@
         "platform": "Live on Zoom",
         "schedule": "Every Saturday • 7:00 PM–9:00 PM IST • Live on Zoom"
     },
+    "certificate": {
+        "_help": "get-certificate.html (menu: Get Certificate). After a live session, tell attendees the session code; they type it + their name and download a Certificate of Participation (PDF/JPG/PNG). Add a session: run  node scripts/cert-code-hash.js YOURCODE  and paste the codeHash below with the workshop title (printed on the certificate), the session date (YYYY-MM-DD; the code works from this day) and openUntil (last day the code works). Never put the code itself in this file. enabled:false closes the page for everyone.",
+        "enabled": true,
+        "sessions": [
+            {
+                "codeHash": "8b2c3695df50035300240e41e9065da8b2678edcaa2429f85ea4e36b8ca7eb0b",
+                "workshop": "Memory, Focus & Smart Revision",
+                "date": "2026-12-05",
+                "openUntil": "2027-01-31"
+            }
+        ]
+    },
     "whatsapp": {
         "link": "https://chat.whatsapp.com/JBS46Qt3Qs34Gc35YyxPX2",
         "buttonText": "Join WhatsApp Group"
