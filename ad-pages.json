@@ -3,7 +3,7 @@
     "baseUrl": "https://www.superlearneracademy.in",
     "home": {
         "source": "index-master.html",
-        "label": "The site root (https://www.superlearneracademy.in/ = index.html) is a GENERATED copy of index-master.html since 2026-11-28 (user: the main page is the master page for everyone, Class 4 to graduation, parents and working professionals, not tied to the board exam; tab title 'Super Learner Academy-workshop'). Indexable, canonical = root. Before that it was the English Board 2027 page, which stays as /selfstudy-ads-9-board-2027-english/. The old Hinglish home lives on as index-home-hinglish.html (source of /hinglish-ads-2-students/ and /ads-2/)."
+        "label": "The site root (https://www.superlearneracademy.in/ = index.html) is a GENERATED copy of index-master.html since 2026-11-28 (user: the main page is the master page for everyone, Class 4 to graduation, parents and working professionals, not tied to the board exam; tab title 'Memory & Focus LIVE Workshop | Super Learner Academy' since 2026-12-02 (SEO)). Indexable, canonical = root. Before that it was the English Board 2027 page, which stays as /selfstudy-ads-9-board-2027-english/. The old Hinglish home lives on as index-home-hinglish.html (source of /hinglish-ads-2-students/ and /ads-2/)."
     },
     "pages": [
         {
