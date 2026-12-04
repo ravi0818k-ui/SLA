@@ -95,11 +95,11 @@ const boundKeys = (html, prefix) => [...html.matchAll(new RegExp(`data-bind(?:-h
 
 describe('/ads-3/ source: Hindi (Devanagari) page', () => {
     const html = read('index-hi.html');
-    it('is Hindi, loads Kripa and the Devanagari overrides', () => {
+    it('is Hindi, loads Baloo 2 (the Hindi ad font) and the Devanagari overrides', () => {
         expect(html).toMatch(/<html lang="hi">/);
-        expect(html).toMatch(/fonts\.googleapis\.com\/css2\?family=Kripa/);
+        expect(html).toMatch(/fonts\.googleapis\.com\/css2\?family=Baloo\+2/);
         expect(html).toMatch(/href="bright-hi\.css\?v=/);
-        expect(read('bright-hi.css')).toMatch(/--fh: 'Kripa'/);
+        expect(read('bright-hi.css')).toMatch(/--fh: 'Baloo 2'/);
     });
     it('binds to data.json "hindi" (never the Hinglish "bright" copy) and every key exists', () => {
         expect(html).not.toMatch(/data-bind(?:-html|-href)?="bright\./);

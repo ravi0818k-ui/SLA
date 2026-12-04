@@ -1749,7 +1749,7 @@ input, textarea, [contenteditable="true"] {
    The picker on the name gate is the one the brief asks for; the copy on the
    home and about views follows the same choice so the app is never half
    translated. Devanagari has taller ascenders/descenders than Latin, so
-   [data-lang="hi"] puts Noto Sans Devanagari first (quiz.js injects that
+   [data-lang="hi"] puts Baloo 2 first (quiz.js injects that
    webfont only once Hindi is picked) and opens the line-height a little.
    ========================================================================== */
 
@@ -1810,7 +1810,7 @@ input, textarea, [contenteditable="true"] {
 
 :root[data-lang="hi"] body,
 :root[data-lang="hi"] .app-container {
-    font-family: 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Baloo 2', 'Inter', system-ui, -apple-system, sans-serif; /* same Hindi font as our ads */
 }
 
 :root[data-lang="hi"] .question-text,
