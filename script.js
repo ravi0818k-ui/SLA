@@ -214,6 +214,47 @@ function showProtectionAlert() {
     }
 
     // ========================
+    // PAID MODE: SUPERPROFILE CHECKOUT (2026-12-06)
+    // ========================
+    // Register button -> SuperProfile checkout (registration.link) -> pays -> SuperProfile redirects to
+    // thank-you.html?via=superprofile. SuperProfile fires its own Meta Pixel events on the checkout (Page Views,
+    // Initiate Payment, Payment Complete). Our site adds: GA4 begin_checkout + Meta custom "RegisterClick" on the
+    // button, and on the thank-you page the Google Ads conversion + Meta "Lead" (value = price) ONLY when the visit
+    // really came from the checkout, because SuperProfile's redirect carries no payment proof.
+
+    var CHECKOUT_WINDOW_MS = 3 * 60 * 60 * 1000; // a Register click counts for 3 hours (UPI apps can take a while)
+
+    /**
+     * True when this thank-you visit plausibly follows a payment: the SuperProfile redirect parameter
+     * (?via=superprofile), a referrer from superprofile.bio / cosmofeed.com, or a Register click in this
+     * browser within the last 3 hours. Opening thank-you.html directly gives false.
+     */
+    function cameFromCheckout(search, referrer, now) {
+        var q = String(search === undefined ? window.location.search : search);
+        var ref = String(referrer === undefined ? document.referrer : referrer);
+        if (/[?&]via=superprofile(&|$)/.test(q)) return true;
+        if (/(^|\/\/|\.)(superprofile\.bio|cosmofeed\.com)(\/|:|$)/i.test(ref)) return true;
+        var at = 0;
+        try { at = Number(localStorage.getItem('sla_checkout_at')) || 0; } catch (e) { /* storage blocked */ }
+        var t = now === undefined ? Date.now() : now;
+        return at > 0 && t - at >= 0 && t - at < CHECKOUT_WINDOW_MS;
+    }
+
+    /** Paid mode: a click on any registration button = GA4 begin_checkout + Meta "RegisterClick", and remember it. */
+    function initPaidCheckoutTracking(data) {
+        if (isFreeSignup(data)) return false;
+        var value = Number(data && data.registration && data.registration.price) || 0;
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('a.cta-button, a[data-bind-href="registration.link"]');
+            if (!a) return;
+            try { localStorage.setItem('sla_checkout_at', String(Date.now())); } catch (err) { /* storage blocked */ }
+            if (typeof window.gtag === 'function') window.gtag('event', 'begin_checkout', { currency: 'INR', value: value });
+            if (typeof window.fbq === 'function') window.fbq('trackCustom', 'RegisterClick', { currency: 'INR', value: value });
+        });
+        return true;
+    }
+
+    // ========================
     // FREE REGISTRATION POPUP (data.json -> leadForm, 2026-11-28)
     // ========================
 
@@ -749,12 +790,16 @@ function showProtectionAlert() {
     }
 
     /**
-     * Meta (Facebook/Instagram) sign-up event on the thank-you page, so Meta ads can optimise for real sign-ups
+     * Meta (Facebook/Instagram) "Lead" event on the thank-you page, so Meta ads can optimise for real sign-ups
      * (2026-11-27). Runs only when data.analytics.fbPixel is set. Once per browser tab, like the Google Ads conversion.
+     * Paid mode (2026-12-06): Lead = a paid seat (value = price), sent only when the visit came from the SuperProfile
+     * checkout (cameFromCheckout), so the existing Leads campaign keeps optimising for paying buyers. SuperProfile's
+     * own Pixel sends the separate Purchase event from the checkout.
      * @returns {boolean} true when the event was sent
      */
     function trackFBLead(data) {
         if (typeof window.fbq !== 'function') return false;
+        if (!isFreeSignup(data) && !cameFromCheckout()) return false;
         try { if (sessionStorage.getItem('sla_fb_lead_fired') === 'true') return false; } catch (e) { /* storage blocked: send */ }
         window.fbq('track', 'Lead', { content_name: 'Super Learner Academy 3-day workshop', value: isFreeSignup(data) ? 0 : Number((data.registration && data.registration.price) || 0), currency: 'INR' });
         try { sessionStorage.setItem('sla_fb_lead_fired', 'true'); } catch (e) { /* ignore */ }
@@ -954,6 +999,7 @@ function showProtectionAlert() {
      */
     function trackPurchaseConversion(data) {
         if (typeof window.gtag !== 'function') return;
+        if (!isFreeSignup(data) && !cameFromCheckout()) return; // paid mode: thank-you opened without the checkout
 
         var alreadyFired = false;
         try {
@@ -963,7 +1009,7 @@ function showProtectionAlert() {
 
         window.gtag('event', 'conversion', {
             'send_to': 'AW-18417193820/GmoECPGNmOocENymgM5E',
-            'value': isFreeSignup(data) ? 0 : 21, // free signup mode: a sign-up, not a sale
+            'value': isFreeSignup(data) ? 0 : (Number(data.registration && data.registration.price) || 0), // free mode: a sign-up, not a sale
             'currency': 'INR',
             'transaction_id': String(Date.now())
         });
@@ -1382,6 +1428,7 @@ function showProtectionAlert() {
                 initScrollAnimations();
                 initAnalytics(data);
                 initFreeSignupTracking(data);
+                initPaidCheckoutTracking(data);
                 initLeadForm(data);
                 initCoachImageFallback();
                 initQuotesSlider();
@@ -1445,7 +1492,9 @@ function showProtectionAlert() {
         initNextBatch: initNextBatch,
         initThankYouPage: initThankYouPage,
         trackPurchaseConversion: trackPurchaseConversion,
-        trackFBLead: trackFBLead
+        trackFBLead: trackFBLead,
+        cameFromCheckout: cameFromCheckout,
+        initPaidCheckoutTracking: initPaidCheckoutTracking
     };
 
 })();

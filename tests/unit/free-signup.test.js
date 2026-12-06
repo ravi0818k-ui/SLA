@@ -97,10 +97,10 @@ describe.each(PAGES)('%s in paid mode', (file) => {
 });
 
 describe('thank-you page (where the free Register buttons land)', () => {
-    function thankYou(enabled) {
+    function thankYou(enabled, url = 'https://www.superlearneracademy.in/thank-you.html') {
         const data = JSON.parse(read('data.json'));
         data.freeSignup.enabled = enabled;
-        const dom = new JSDOM(read('thank-you.html'), { runScripts: 'outside-only' });
+        const dom = new JSDOM(read('thank-you.html'), { runScripts: 'outside-only', url });
         const calls = [];
         dom.window.gtag = (...args) => calls.push(args);
         dom.window.eval(script);
@@ -124,12 +124,17 @@ describe('thank-you page (where the free Register buttons land)', () => {
         const conv = calls.find((c) => c[0] === 'event' && c[1] === 'conversion');
         expect(conv[2].value).toBe(0);
     });
-    it('paid mode: keeps the paid wording and the purchase value', () => {
-        const { doc, calls } = thankYou(false);
+    it('paid mode: keeps the paid wording and sends the purchase value after the SuperProfile redirect', () => {
+        const { doc, data, calls } = thankYou(false, 'https://www.superlearneracademy.in/thank-you.html?via=superprofile');
         const text = visibleText(doc, false);
         expect(text).toMatch(/Thank You For Registering!/);
-        expect(text).not.toMatch(/Free Seat Is Booked/);
+        expect(text).toMatch(/Payment received/);
+        expect(text).not.toMatch(/Free Seat Is Booked|incomplete|redirect you/);
         const conv = calls.find((c) => c[0] === 'event' && c[1] === 'conversion');
-        expect(conv[2].value).toBeGreaterThan(0);
+        expect(conv[2].value).toBe(Number(data.registration.price));
+    });
+    it('paid mode: no purchase conversion for a direct visit to the thank-you page', () => {
+        const { calls } = thankYou(false);
+        expect(calls.find((c) => c[0] === 'event' && c[1] === 'conversion')).toBeUndefined();
     });
 });

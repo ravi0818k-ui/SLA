@@ -322,7 +322,7 @@
         }
     },
     "freeSignup": {
-        "enabled": true,
+        "enabled": false,
         "_help": "FREE SIGNUP SWITCH for every page. true = the workshop shows as FREE everywhere (no price, no payment, no refund text) and every Register button opens freeSignup.link: the thank-you page, which counts the Google Ads conversion (value 0 in free mode) and shows the 'Join WhatsApp Group' button (whatsapp.link, where the Zoom link is shared). false = back to the paid price (registration.price) and registration.link. 'copy' = the free wording for each data.json path; the paid wording stays where it is, so switching back needs no other change.",
         "link": "https://www.superlearneracademy.in/thank-you.html",
         "copy": {
@@ -365,9 +365,9 @@
     },
     "registration": {
         "price": "99",
-        "originalPrice": "4999",
+        "originalPrice": "999",
         "currency": "₹",
-        "link": "https://superprofile.bio/e/onmob4mz",
+        "link": "https://superprofile.bio/e/XPYcKtFY",
         "buttonText": "Reserve My Seat for {{registration.currency}}{{registration.price}}",
         "priceHeadline": "Join for just {{registration.currency}}{{registration.price}}",
         "priceNote": "One-time payment • No hidden fees • Certificate included",
@@ -397,7 +397,7 @@
         ]
     },
     "whatsapp": {
-        "link": "https://chat.whatsapp.com/JBS46Qt3Qs34Gc35YyxPX2",
+        "link": "https://chat.whatsapp.com/DBEP6WQJCNA436AYQpiAzS",
         "buttonText": "Join WhatsApp Group"
     },
     "contact": {
