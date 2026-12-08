@@ -322,7 +322,7 @@
         }
     },
     "freeSignup": {
-        "enabled": false,
+        "enabled": true,
         "_help": "FREE SIGNUP SWITCH for every page. true = the workshop shows as FREE everywhere (no price, no payment, no refund text) and every Register button opens freeSignup.link: the thank-you page, which counts the Google Ads conversion (value 0 in free mode) and shows the 'Join WhatsApp Group' button (whatsapp.link, where the Zoom link is shared). false = back to the paid price (registration.price) and registration.link. 'copy' = the free wording for each data.json path; the paid wording stays where it is, so switching back needs no other change.",
         "link": "https://www.superlearneracademy.in/thank-you.html",
         "copy": {
