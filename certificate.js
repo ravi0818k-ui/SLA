@@ -182,7 +182,7 @@
         ctx.drawImage(bg, 0, 0, SPEC.w, SPEC.h);
         drawText(ctx, d.name, SPEC.name);
         drawText(ctx, d.workshop, SPEC.workshop);
-        drawText(ctx, 'held on ' + formatDate(d.date, true), SPEC.date);
+        drawText(ctx, 'held on ' + (d.heldOn || formatDate(d.date, true)), SPEC.date); // heldOn: optional text for multi-day batches, e.g. "5, 6 & 8 December 2026"
         drawText(ctx, d.certNo, SPEC.certNo);
         drawText(ctx, formatDate(d.issued, false), SPEC.issued);
     }
@@ -236,7 +236,7 @@
                 }
                 fails = 0;
                 var s = r.session;
-                current = { name: name, workshop: s.workshop || 'Super Learner Live Workshop', date: s.date, issued: todayISO(), certNo: certNoFor(s, name) };
+                current = { name: name, workshop: s.workshop || 'Super Learner Live Workshop', date: s.date, heldOn: s.heldOn || '', issued: todayISO(), certNo: certNoFor(s, name) };
                 return Promise.all([loadBg(), loadFonts()]);
             }).then(function () {
                 drawCertificate(canvas, bg, current);

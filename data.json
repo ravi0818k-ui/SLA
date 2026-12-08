@@ -385,19 +385,21 @@
         "schedule": "Every Saturday • 7:00 PM–9:00 PM IST • Live on Zoom"
     },
     "certificate": {
-        "_help": "get-certificate.html (menu: Get Certificate). After a live session, tell attendees the session code; they type it + their name and download a Certificate of Participation (PDF/JPG/PNG). Add a session: run  node scripts/cert-code-hash.js YOURCODE  and paste the codeHash below with the workshop title (printed on the certificate), the session date (YYYY-MM-DD; the code works from this day) and openUntil (last day the code works). Never put the code itself in this file. enabled:false closes the page for everyone.",
+        "_help": "get-certificate.html (menu: Get Certificate). After a live session, tell attendees the session code; they type it + their name and download a Certificate of Participation (PDF/JPG/PNG). Add a session: run  node scripts/cert-code-hash.js YOURCODE  and paste the codeHash below with the workshop title (printed on the certificate), the session date (YYYY-MM-DD; the code works from this day) and openUntil (last day the code works). Optional heldOn replaces the printed date, e.g. \"5, 6 & 8 December 2026\" for a multi-day batch. Never put the code itself in this file. enabled:false closes the page for everyone.",
         "enabled": true,
         "sessions": [
             {
                 "codeHash": "8b2c3695df50035300240e41e9065da8b2678edcaa2429f85ea4e36b8ca7eb0b",
-                "workshop": "Memory, Focus & Smart Revision",
+                "workshop": "3-Day LIVE Workshop on Memory, Focus & Speed Reading",
                 "date": "2026-12-05",
+                "heldOn": "5, 6 & 8 December 2026",
                 "openUntil": "2027-01-31"
             },
             {
                 "codeHash": "03a9ac4cec79c9fa1bced6a50abe4bf22c043d57a5ad6aff0168b56d5c7035ed",
-                "workshop": "Memory, Focus & Smart Revision",
+                "workshop": "3-Day LIVE Workshop on Memory, Focus & Speed Reading",
                 "date": "2026-12-08",
+                "heldOn": "5, 6 & 8 December 2026",
                 "openUntil": "2027-01-31"
             }
         ]
