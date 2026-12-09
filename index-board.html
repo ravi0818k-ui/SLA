@@ -118,13 +118,13 @@
   "hasCourseInstance": {
     "@type": "CourseInstance",
     "courseMode": "Online",
-    "courseWorkload": "PT6H",
+    "courseWorkload": "PT3H",
     "courseSchedule": {
       "@type": "Schedule",
       "repeatFrequency": "P1W",
-      "byDay": "https://schema.org/Saturday",
+      "byDay": ["https://schema.org/Sunday", "https://schema.org/Monday", "https://schema.org/Wednesday"],
       "startTime": "19:00",
-      "endTime": "21:00",
+      "endTime": "20:00",
       "scheduleTimezone": "Asia/Kolkata"
     },
     "instructor": {
@@ -177,7 +177,7 @@
       "name": "Class kab aur kaise hoti hai?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Har Shanivaar, 7:00 PM – 9:00 PM IST, Zoom par LIVE – recorded nahi. Registration ke baad confirmation milta hai, aur joining link WhatsApp community group mein pehle session se pehle share hota hai."
+        "text": "Ravivaar, Somvaar aur Budhvaar, 7:00 PM – 8:00 PM IST, Zoom par LIVE – recorded nahi. Registration ke baad confirmation milta hai, aur joining link WhatsApp community group mein pehle session se pehle share hota hai."
       }
     },
     {
@@ -261,7 +261,7 @@
 
     <!-- ========== TOP BAR ========== -->
     <div class="b-topbar" aria-label="Workshop summary">
-        <p>🔥 <span data-bind="board.topBar">Board Exam Special · 3 din LIVE</span> · <span data-bind="board.dateRange">Har Shanivaar</span><span data-paid> · Sirf <span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></span><span data-free> · Bilkul FREE</span><span class="b-topbar-extra"> · Seats limited</span></p>
+        <p>🔥 <span data-bind="board.topBar">Board Exam Special · 3 din LIVE</span> · <span data-bind="board.dateRangeShort">Ravi, Som &amp; Budh</span><span data-paid> · Sirf <span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></span><span data-free> · Bilkul FREE</span><span class="b-topbar-extra"> · Seats limited</span></p>
     </div>
 
     <!-- ========== HEADER ========== -->
@@ -318,12 +318,12 @@
                 <h1 data-bind-html="board.heroTitle">Board exam mein topper banna hai? <span class="hl">Apni learning potential unlock kijiye.</span></h1>
                 <p class="b-lead" data-bind="board.heroSub">Zyada ghante nahi, smart method. 3 din ke LIVE workshop mein seekhiye NCERT yaad rakhna, board exam tak ka revision plan aur exam-day focus.</p>
                 <ul class="b-meta">
-                    <li><span aria-hidden="true">📅</span> <span data-bind="board.dateRange">Har Shanivaar</span></li>
-                    <li><span aria-hidden="true">🕖</span> <span data-bind="workshop.sessionTime">7:00 PM – 9:00 PM IST</span></li>
+                    <li><span aria-hidden="true">📅</span> <span data-bind="board.dateRange">Ravivaar, Somvaar aur Budhvaar</span></li>
+                    <li><span aria-hidden="true">🕖</span> <span data-bind="workshop.sessionTime">7:00 PM – 8:00 PM IST</span></li>
                     <li><span aria-hidden="true">🎥</span> Zoom par LIVE</li>
                     <li><span aria-hidden="true">🗣️</span> Hinglish mein</li>
                 </ul>
-                <p class="b-price" data-paid><s><span data-bind="registration.currency">₹</span><span data-bind="registration.originalPrice">999</span></s> <strong><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></strong> <span>ek baar ka payment</span></p>
+                <p class="b-price" data-paid><s><span data-bind="registration.currency">₹</span><span data-bind="registration.originalPrice">199</span></s> <strong><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></strong> <span>ek baar ka payment</span></p>
                 <p class="b-price" data-free><strong>FREE</strong> <span>koi payment nahi</span></p>
                 <p class="b-promise"><span aria-hidden="true">✅</span> <span data-bind="promise.hinglishShort">Ek hi price mein poora course · End mein koi extra course nahi bechte</span></p>
                 <div class="b-ctas">
@@ -494,7 +494,7 @@
                 <ol class="b-steps">
                     <li><strong>Seat book karein</strong><span data-paid><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span>, UPI ya card se. Bas 2 minute.</span><span data-free>Bilkul free – koi payment nahi. Bas 1 minute.</span></li>
                     <li><strong>Confirmation + WhatsApp group</strong><span>Registration ke baad confirmation milta hai. Zoom joining link WhatsApp community group mein share hota hai.</span></li>
-                    <li><strong><span data-bind="board.dateRange">Har Shanivaar</span> LIVE class</strong><span><span data-bind="workshop.sessionTime">7:00 PM – 9:00 PM IST</span>, Coach Abhishek ke saath. Sawal live poochiye, doubt wahin clear.</span></li>
+                    <li><strong><span data-bind="board.dateRange">Ravivaar, Somvaar aur Budhvaar</span> LIVE class</strong><span><span data-bind="workshop.sessionTime">7:00 PM – 8:00 PM IST</span>, Coach Abhishek ke saath. Sawal live poochiye, doubt wahin clear.</span></li>
                     <li><strong>Practice + certificate</strong><span>Editable worksheets se practice; teeno din poore karne par certificate.</span></li>
                 </ol>
             </div>
@@ -594,7 +594,7 @@
             <p class="b-sub">Aajkal kai sasti webinars sirf trailer hoti hain – aadha sikhate hain, aur end mein bada course bechte hain. Hum aisa nahi karte.</p>
             <div class="b-vs b-vs-promise rv" role="table" aria-label="Hamara Vaada">
                 <div class="b-vs-row b-vs-head" role="row"><span class="b-vs-them" role="columnheader">Aksar sasti webinars</span><span class="b-vs-us" role="columnheader">Super Learner Academy</span></div>
-                <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">1–2 ghante ka teaser</span><span class="b-vs-us" role="cell">3 din, 6 ghante ka poora LIVE course</span></div>
+                <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">1–2 ghante ka teaser</span><span class="b-vs-us" role="cell">3 din, 3 ghante ka poora LIVE course</span></div>
                 <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">Aadhi technique, “baaki paid course mein”</span><span class="b-vs-us" role="cell">Saari techniques isi course mein</span></div>
                 <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">End mein mehenga course bechne ki pitch</span><span class="b-vs-us" role="cell">Koi upsell nahi, koi sales pitch nahi</span></div>
                 <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">Worksheets ya certificate ke alag paise</span><span class="b-vs-us" role="cell">Worksheets, certificate aur WhatsApp community shamil</span></div>
@@ -626,7 +626,7 @@
                     <p class="b-eyebrow">AGLA LIVE BATCH JOIN KAREIN</p>
                     <h2>Aapko kya milega</h2>
                     <ul class="b-checks">
-                        <li>3 LIVE sessions, 2-2 ghante, Zoom par</li>
+                        <li>3 LIVE sessions, har session 1 ghanta, Zoom par</li>
                         <li>Real-time Q&amp;A aur doubt-clearing session</li>
                         <li>Editable PDF worksheets practice ke liye</li>
                         <li>WhatsApp community access</li>
@@ -637,7 +637,7 @@
                     </ul>
                 </div>
                 <div class="b-price-right">
-                    <p class="b-was" data-paid>Regular price <s><span data-bind="registration.currency">₹</span><span data-bind="registration.originalPrice">999</span></s></p>
+                    <p class="b-was" data-paid>Regular price <s><span data-bind="registration.currency">₹</span><span data-bind="registration.originalPrice">199</span></s></p>
                     <p class="b-now" data-paid><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></p>
                     <p class="b-once" data-paid>Ek baar ka payment · koi hidden fee nahi</p>
                     <p class="b-now" data-free>FREE</p>
@@ -677,7 +677,7 @@
                 </div>
                 <div class="faq-item">
                     <div class="faq-question" role="button" aria-expanded="false" tabindex="0"><span>Class kab aur kaise hoti hai?</span><span class="b-chev" aria-hidden="true"></span></div>
-                    <div class="faq-answer"><div><p><strong><span data-bind="board.dateRange">Har Shanivaar</span>, <span data-bind="workshop.sessionTime">7:00 PM – 9:00 PM IST</span></strong>, Zoom par LIVE – recorded nahi. Registration ke baad confirmation milta hai, aur joining link WhatsApp community group mein pehle session se pehle share hota hai.</p></div></div>
+                    <div class="faq-answer"><div><p><strong><span data-bind="board.dateRange">Ravivaar, Somvaar aur Budhvaar</span>, <span data-bind="workshop.sessionTime">7:00 PM – 8:00 PM IST</span></strong>, Zoom par LIVE – recorded nahi. Registration ke baad confirmation milta hai, aur joining link WhatsApp community group mein pehle session se pehle share hota hai.</p></div></div>
                 </div>
                 <div class="faq-item">
                     <div class="faq-question" role="button" aria-expanded="false" tabindex="0"><span>Kya isse marks sach mein improve honge?</span><span class="b-chev" aria-hidden="true"></span></div>
@@ -720,7 +720,7 @@
         <div class="b-wrap b-split">
             <div>
                 <h2>Board exam se pehle sahi method seekhiye</h2>
-                <p>3 din, 6 ghante. Agla LIVE batch is Shanivaar – seat abhi book karein.</p>
+                <p>3 din, 3 ghante. Agla LIVE batch is Ravivaar – seat abhi book karein.</p>
                 <div class="b-ctas">
                     <a href="https://superprofile.bio/e/XPYcKtFY" class="cta-button b-btn b-btn-white b-btn-lg" data-bind-href="registration.link"><span data-bind="board.buttonText">Abhi Seat Book Karein – ₹99</span></a>
                     <a href="https://wa.me/919151726759" class="b-btn b-btn-outline-white b-btn-lg" data-bind-href="board.whatsappChat" target="_blank" rel="noopener noreferrer"><span data-bind="board.whatsappText">WhatsApp par sawal poochein</span></a>
@@ -779,6 +779,6 @@
 
     <script src="site-nav.js?v=1.3.6" defer></script>
     <script src="bright.js?v=1.0.0" defer></script>
-    <script src="script.js?v=1.1.7" defer></script>
+    <script src="script.js?v=1.1.9" defer></script>
 </body>
 </html>

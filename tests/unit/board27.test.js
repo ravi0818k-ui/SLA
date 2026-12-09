@@ -257,7 +257,7 @@ describe('learner-type quiz (QuizQuestions/learner-type.json)', () => {
     });
 });
 
-describe('next batch date (2026-11-27): "Agla batch shuru: Shanivaar, 28 Nov · 7:00 PM IST"', () => {
+describe('next batch date (2026-11-27; Sun, Mon & Wed batches since 2026-12-09): "Agla batch shuru: Ravivaar, 29 Nov · 7:00 PM IST"', () => {
     const IST = (s) => Date.parse(s + '+05:30');
     let SLA;
     beforeEach(() => {
@@ -276,21 +276,21 @@ describe('next batch date (2026-11-27): "Agla batch shuru: Shanivaar, 28 Nov · 
         }
     });
 
-    it('shows the coming Saturday from data.json countdown.weekly and un-hides both lines', () => {
+    it('shows the coming Sunday (batch start) from data.json countdown.weekly and un-hides both lines', () => {
         const iso = SLA.initNextBatch(data, IST('2026-11-27T10:00:00'));   // a Friday
-        expect(iso).toBe('2026-11-28T19:00:00+05:30');
+        expect(iso).toBe('2026-11-29T19:00:00+05:30');
         const wraps = document.querySelectorAll('[data-next-batch-wrap]');
         for (const w of wraps) {
             expect(w.hidden).toBe(false);
-            expect(w.querySelector('[data-next-batch]').textContent).toBe('Shanivaar, 28 Nov · 7:00 PM IST');
+            expect(w.querySelector('[data-next-batch]').textContent).toBe('Ravivaar, 29 Nov · 7:00 PM IST');
         }
-        expect(norm(document.querySelector('.b-next').textContent)).toBe('🗓️ Agla batch shuru: Shanivaar, 28 Nov · 7:00 PM IST');
+        expect(norm(document.querySelector('.b-next').textContent)).toBe('🗓️ Agla batch shuru: Ravivaar, 29 Nov · 7:00 PM IST');
     });
 
-    it('after Saturday 7 PM it moves to the next week, same as the countdown', () => {
-        expect(SLA.initNextBatch(data, IST('2026-11-28T19:00:00'))).toBe('2026-12-05T19:00:00+05:30');
-        expect(document.querySelector('[data-next-batch]').textContent).toBe('Shanivaar, 5 Dec · 7:00 PM IST');
-        expect(SLA.initNextBatch(data, IST('2026-12-31T23:30:00'))).toBe('2027-01-02T19:00:00+05:30');
+    it('after Sunday 7 PM it moves to the next week, same as the countdown', () => {
+        expect(SLA.initNextBatch(data, IST('2026-11-29T19:00:00'))).toBe('2026-12-06T19:00:00+05:30');
+        expect(document.querySelector('[data-next-batch]').textContent).toBe('Ravivaar, 6 Dec · 7:00 PM IST');
+        expect(SLA.initNextBatch(data, IST('2026-12-31T23:30:00'))).toBe('2027-01-03T19:00:00+05:30');
     });
 
     it('formats English and morning times too', () => {
@@ -378,7 +378,7 @@ describe('English twin: index-board27-en.html -> /selfstudy-ads-9-board-2027-eng
         const body = en().body;
         body.querySelectorAll('script, style, .b-lang').forEach((el) => el.remove());
         const text = norm(body.textContent);
-        expect(text).not.toMatch(/\b(hai|hain|karein|kaise|aap|aapka|mein|nahi|kya|kyun|padhai|seekh\w*|sawal|yaad|bhi|toh|din|ghante|Shanivaar|karo|wahi)\b/i);
+        expect(text).not.toMatch(/\b(hai|hain|karein|kaise|aap|aapka|mein|nahi|kya|kyun|padhai|seekh\w*|sawal|yaad|bhi|toh|din|ghante|Shanivaar|Ravivaar|Somvaar|Budhvaar|karo|wahi)\b/i);
         expect(text).toMatch(/Taught in Hinglish/);   // honest: the class itself is in Hinglish
         expect(text).toMatch(/live classes are taught in Hinglish/);
     });
@@ -398,8 +398,8 @@ describe('English twin: index-board27-en.html -> /selfstudy-ads-9-board-2027-eng
         document.documentElement.innerHTML = enHtml;
         new Function(read('script.js'))();
         window.SLA.initNextBatch(data, Date.parse('2026-11-27T10:00:00+05:30'));
-        expect(norm(document.querySelector('.b-next').textContent)).toBe('🗓️ Next batch starts: Saturday, 28 Nov · 7:00 PM IST');
-        expect(document.querySelector('.b-next-sm').textContent).toBe('Next batch: Saturday, 28 Nov · 7:00 PM IST');
+        expect(norm(document.querySelector('.b-next').textContent)).toBe('🗓️ Next batch starts: Sunday, 29 Nov · 7:00 PM IST');
+        expect(document.querySelector('.b-next-sm').textContent).toBe('Next batch: Sunday, 29 Nov · 7:00 PM IST');
     });
 
     it('the "Outside India?" bar on the Hinglish page links to this English twin, not the generic English page', () => {

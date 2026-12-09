@@ -10,7 +10,7 @@ const root = resolve(__dirname, '..', '..');
 const read = (f) => readFileSync(resolve(root, f), 'utf-8');
 const scriptJs = read('script.js');
 const data = JSON.parse(read('data.json'));
-// Wednesday 25 Nov 2026, 12:00 UTC -> next session Saturday 28 Nov, 19:00 IST = 13:30 UTC
+// Wednesday 25 Nov 2026, 12:00 UTC -> next batch starts Sunday 29 Nov, 19:00 IST = 13:30 UTC (Sun, Mon & Wed, 1 hour)
 const NOW = Date.UTC(2026, 10, 25, 12, 0, 0);
 
 function openPage(file) {
@@ -53,7 +53,8 @@ describe('abroad bar on the pages', () => {
     it('data.json has the settings and points at the English page', () => {
         expect(data.abroad.enabled).toBe(true);
         expect(data.abroad.englishPath).toBe('english-ads-1-students/');
-        expect(data.countdown.weekly).toEqual({ day: 6, time: '19:00' });
+        expect(data.countdown.weekly).toEqual({ day: 0, time: '19:00' });
+        expect(data.abroad.durationMinutes).toBe(60);
     });
 
     it('is not shown to visitors in India', () => {
@@ -67,7 +68,7 @@ describe('abroad bar on the pages', () => {
         const bar = SLA.initAbroadBar(data, { tz: 'America/New_York', now: NOW, search: '?utm_source=yt' });
         expect(bar).not.toBeNull();
         expect(bar.textContent).toMatch(/Outside India\?/);
-        expect(bar.textContent).toMatch(/Sat 8:30\sAM – 10:30\sAM EST your time/);
+        expect(bar.textContent).toMatch(/Sun 8:30\sAM – 9:30\sAM EST your time/);
         expect(bar.textContent).toMatch(/IST/);
         const link = bar.querySelector('a.sla-abroad-en');
         expect(link.getAttribute('href')).toBe('english-ads-1-students/?utm_source=yt');
@@ -80,7 +81,7 @@ describe('abroad bar on the pages', () => {
             const bar = SLA.initAbroadBar(data, { tz: 'Europe/London', now: NOW, search: '' });
             expect(bar, f).not.toBeNull();
             expect(bar.querySelector('a.sla-abroad-en'), f).toBeNull();
-            expect(bar.textContent, f).toMatch(/Sat 1:30\sPM – 3:30\sPM GMT your time/);
+            expect(bar.textContent, f).toMatch(/Sun 1:30\sPM – 2:30\sPM GMT your time/);
         }
     });
 

@@ -123,13 +123,13 @@
   "hasCourseInstance": {
     "@type": "CourseInstance",
     "courseMode": "Online",
-    "courseWorkload": "PT6H",
+    "courseWorkload": "PT3H",
     "courseSchedule": {
       "@type": "Schedule",
       "repeatFrequency": "P1W",
-      "byDay": "https://schema.org/Saturday",
+      "byDay": ["https://schema.org/Sunday", "https://schema.org/Monday", "https://schema.org/Wednesday"],
       "startTime": "19:00",
-      "endTime": "21:00",
+      "endTime": "20:00",
       "scheduleTimezone": "Asia/Kolkata"
     },
     "instructor": {
@@ -158,7 +158,7 @@
       "name": "Can my child in Class 4 or 5 join?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes, together with a parent. The sessions are 2 hours on Zoom, so a parent sitting with a younger child helps them follow along and practise at home."
+        "text": "Yes, together with a parent. The sessions are 1 hour each on Zoom, so a parent sitting with a younger child helps them follow along and practise at home."
       }
     },
     {
@@ -222,7 +222,7 @@
       "name": "When and how do the classes happen?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Every Saturday, 7:00 PM – 9:00 PM IST, LIVE on Zoom, not recorded. You get a confirmation after you register, and the joining link is shared in the WhatsApp community group before the first session."
+        "text": "Sunday, Monday & Wednesday, 7:00 PM – 8:00 PM IST, LIVE on Zoom, not recorded. You get a confirmation after you register, and the joining link is shared in the WhatsApp community group before the first session."
       }
     },
     {
@@ -290,7 +290,7 @@
 
     <!-- ========== TOP BAR ========== -->
     <div class="b-topbar" aria-label="Workshop summary">
-        <p>🔥 <span data-bind="master.topBar">3-Day LIVE Learning Workshop</span> · <span data-bind="master.dateRange">Every Saturday</span><span data-paid> · Only <span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></span><span data-free> · Completely FREE</span><span class="b-topbar-extra"> · Limited seats</span></p>
+        <p>🔥 <span data-bind="master.topBar">3-Day LIVE Learning Workshop</span> · <span data-bind="master.dateRangeShort">Sun, Mon &amp; Wed</span><span data-paid> · Only <span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></span><span data-free> · Completely FREE</span><span class="b-topbar-extra"> · Limited seats</span></p>
     </div>
 
     <!-- ========== HEADER ========== -->
@@ -353,13 +353,13 @@
                 </div>
                 <p class="b-lead" data-bind="master.heroSub">Everyone says “study more”. Nobody teaches you how to study. In a 3-day LIVE workshop, learn memory techniques, laser-like focus, smart revision and speed-reading basics, and build a study habit that sticks.</p>
                 <ul class="b-meta">
-                    <li><span aria-hidden="true">📅</span> <span data-bind="master.dateRange">Every Saturday</span></li>
-                    <li><span aria-hidden="true">🕖</span> <span data-bind="workshop.sessionTime">7:00 PM – 9:00 PM IST</span></li>
+                    <li><span aria-hidden="true">📅</span> <span data-bind="master.dateRange">Sunday, Monday &amp; Wednesday</span></li>
+                    <li><span aria-hidden="true">🕖</span> <span data-bind="workshop.sessionTime">7:00 PM – 8:00 PM IST</span></li>
                     <li><span aria-hidden="true">🎥</span> LIVE on Zoom</li>
                     <li><span aria-hidden="true">🗣️</span> Taught in Hinglish</li>
                 </ul>
                 <p class="b-next" data-next-batch-wrap hidden><span aria-hidden="true">🗓️</span> <strong>Next batch starts:</strong> <span data-next-batch="en"></span></p>
-                <p class="b-price" data-paid><s><span data-bind="registration.currency">₹</span><span data-bind="registration.originalPrice">999</span></s> <strong><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></strong> <span>one-time payment</span></p>
+                <p class="b-price" data-paid><s><span data-bind="registration.currency">₹</span><span data-bind="registration.originalPrice">199</span></s> <strong><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></strong> <span>one-time payment</span></p>
                 <p class="b-price" data-free><strong>FREE</strong> <span>no payment</span></p>
                 <p class="b-promise"><span aria-hidden="true">✅</span> <span data-bind="promise.englishShort">The full course for one price · No upsell at the end</span></p>
                 <div class="b-ctas">
@@ -385,7 +385,7 @@
         <div class="b-wrap">
             <h2 id="glance-h">What's inside the workshop</h2>
             <ul class="b-glance-grid">
-                <li><div class="b-glance-card"><span class="b-gi" aria-hidden="true">🎥</span><span class="b-gt"><strong>3-day LIVE class</strong><small>On Zoom, 2 hours each day, live Q&amp;A</small></span></div></li>
+                <li><div class="b-glance-card"><span class="b-gi" aria-hidden="true">🎥</span><span class="b-gt"><strong>3-day LIVE class</strong><small>On Zoom, 1 hour each day, live Q&amp;A</small></span></div></li>
                 <li><div class="b-glance-card"><span class="b-gi" aria-hidden="true">✍️</span><span class="b-gt"><strong>Practical assignments</strong><small>Try every technique on your own study material (PDF worksheets)</small></span></div></li>
                 <li><div class="b-glance-card"><span class="b-gi" aria-hidden="true">🧘</span><span class="b-gt"><strong>Breathing and meditation</strong><small>A short guided practice to calm your mind before studying and exams</small></span></div></li>
                 <li><a class="b-glance-card b-glance-link" href="quiz.html#/username/learner-type"><span class="b-gi" aria-hidden="true">📋</span><span class="b-gt"><strong>Learner-type survey <span aria-hidden="true">→</span></strong><small>3 minutes, free: discover your study habits</small></span></a></li>
@@ -560,7 +560,7 @@
                 <ol class="b-steps">
                     <li><strong>Book your seat</strong><span data-paid><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span>, by UPI or card. Takes 2 minutes.</span><span data-free>Completely free, no payment. Takes 1 minute.</span></li>
                     <li><strong>Confirmation + WhatsApp group</strong><span>You get a confirmation after you register. The Zoom joining link is shared in the WhatsApp community group.</span></li>
-                    <li><strong>LIVE class <span data-bind="master.dateRange">Every Saturday</span></strong><span><span data-bind="workshop.sessionTime">7:00 PM – 9:00 PM IST</span>, with Coach Abhishek. Ask your questions live and clear doubts on the spot.</span></li>
+                    <li><strong>LIVE class <span data-bind="master.dateRange">Sunday, Monday &amp; Wednesday</span></strong><span><span data-bind="workshop.sessionTime">7:00 PM – 8:00 PM IST</span>, with Coach Abhishek. Ask your questions live and clear doubts on the spot.</span></li>
                     <li><strong>Practice + certificate</strong><span>Practise with editable worksheets; get a certificate when you complete all 3 days.</span></li>
                 </ol>
             </div>
@@ -598,7 +598,7 @@
             <p class="b-sub">Many cheap webinars today are just trailers: they teach half, then sell you a big course at the end. We don't do that.</p>
             <div class="b-vs b-vs-promise rv" role="table" aria-label="Our promise">
                 <div class="b-vs-row b-vs-head" role="row"><span class="b-vs-them" role="columnheader">Many cheap webinars</span><span class="b-vs-us" role="columnheader">Super Learner Academy</span></div>
-                <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">A 1–2 hour teaser</span><span class="b-vs-us" role="cell">The full LIVE course: 3 days, 6 hours</span></div>
+                <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">A 1–2 hour teaser</span><span class="b-vs-us" role="cell">The full LIVE course: 3 days, 3 hours</span></div>
                 <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">Half a technique, “the rest is in the paid course”</span><span class="b-vs-us" role="cell">Every technique, in this course</span></div>
                 <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">A pitch for an expensive course at the end</span><span class="b-vs-us" role="cell">No upsell, no sales pitch</span></div>
                 <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">Extra fees for worksheets or a certificate</span><span class="b-vs-us" role="cell">Worksheets, certificate and WhatsApp community included</span></div>
@@ -631,7 +631,7 @@
                     <p class="b-eyebrow">JOIN THE NEXT LIVE BATCH</p>
                     <h2>What you get</h2>
                     <ul class="b-checks">
-                        <li>3 LIVE sessions, 2 hours each, on Zoom</li>
+                        <li>3 LIVE sessions, 1 hour each, on Zoom</li>
                         <li>Real-time Q&amp;A and a doubt-clearing session</li>
                         <li>Practical assignments: editable PDF worksheets, on your own material</li>
                         <li>Guided breathing and meditation practice</li>
@@ -644,7 +644,7 @@
                     </ul>
                 </div>
                 <div class="b-price-right">
-                    <p class="b-was" data-paid>Regular price <s><span data-bind="registration.currency">₹</span><span data-bind="registration.originalPrice">999</span></s></p>
+                    <p class="b-was" data-paid>Regular price <s><span data-bind="registration.currency">₹</span><span data-bind="registration.originalPrice">199</span></s></p>
                     <p class="b-now" data-paid><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></p>
                     <p class="b-once" data-paid>One-time payment · no hidden fees</p>
                     <p class="b-now" data-free>FREE</p>
@@ -672,7 +672,7 @@
                 </div>
                 <div class="faq-item">
                     <div class="faq-question" role="button" aria-expanded="false" tabindex="0"><span>Can my child in Class 4 or 5 join?</span><span class="b-chev" aria-hidden="true"></span></div>
-                    <div class="faq-answer"><div><p>Yes, together with a parent. The sessions are 2 hours on Zoom, so a parent sitting with a younger child helps them follow along and practise at home.</p></div></div>
+                    <div class="faq-answer"><div><p>Yes, together with a parent. The sessions are 1 hour each on Zoom, so a parent sitting with a younger child helps them follow along and practise at home.</p></div></div>
                 </div>
                 <div class="faq-item">
                     <div class="faq-question" role="button" aria-expanded="false" tabindex="0"><span>I'm a working professional. Is this for me?</span><span class="b-chev" aria-hidden="true"></span></div>
@@ -704,7 +704,7 @@
                 </div>
                 <div class="faq-item">
                     <div class="faq-question" role="button" aria-expanded="false" tabindex="0"><span>When and how do the classes happen?</span><span class="b-chev" aria-hidden="true"></span></div>
-                    <div class="faq-answer"><div><p><strong><span data-bind="master.dateRange">Every Saturday</span>, <span data-bind="workshop.sessionTime">7:00 PM – 9:00 PM IST</span></strong>, LIVE on Zoom, not recorded. You get a confirmation after you register, and the joining link is shared in the WhatsApp community group before the first session.</p></div></div>
+                    <div class="faq-answer"><div><p><strong><span data-bind="master.dateRange">Sunday, Monday &amp; Wednesday</span>, <span data-bind="workshop.sessionTime">7:00 PM – 8:00 PM IST</span></strong>, LIVE on Zoom, not recorded. You get a confirmation after you register, and the joining link is shared in the WhatsApp community group before the first session.</p></div></div>
                 </div>
                 <div class="faq-item">
                     <div class="faq-question" role="button" aria-expanded="false" tabindex="0"><span>Is this based on real science?</span><span class="b-chev" aria-hidden="true"></span></div>
@@ -739,7 +739,7 @@
         <div class="b-wrap b-split">
             <div>
                 <h2>Learn how to learn. Use it for life.</h2>
-                <p>3 days, 6 hours, LIVE on Zoom. The next batch starts this Saturday: book your seat now.</p>
+                <p>3 days, 3 hours, LIVE on Zoom. The next batch starts this Sunday: book your seat now.</p>
                 <div class="b-ctas">
                     <a href="https://superprofile.bio/e/XPYcKtFY" class="cta-button b-btn b-btn-white b-btn-lg" data-bind-href="registration.link"><span data-bind="master.buttonText">Book Your Seat – ₹99</span></a>
                     <a href="https://wa.me/919151726759" class="b-btn b-btn-outline-white b-btn-lg" data-bind-href="master.whatsappChat" target="_blank" rel="noopener noreferrer"><span data-bind="master.whatsappText">Ask us on WhatsApp</span></a>
@@ -805,6 +805,6 @@
 
     <script src="site-nav.js?v=1.3.6" defer></script>
     <script src="bright.js?v=1.0.0" defer></script>
-    <script src="script.js?v=1.1.7" defer></script>
+    <script src="script.js?v=1.1.9" defer></script>
 </body>
 </html>

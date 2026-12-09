@@ -118,13 +118,13 @@
   "hasCourseInstance": {
     "@type": "CourseInstance",
     "courseMode": "Online",
-    "courseWorkload": "PT6H",
+    "courseWorkload": "PT3H",
     "courseSchedule": {
       "@type": "Schedule",
       "repeatFrequency": "P1W",
-      "byDay": "https://schema.org/Saturday",
+      "byDay": ["https://schema.org/Sunday", "https://schema.org/Monday", "https://schema.org/Wednesday"],
       "startTime": "19:00",
-      "endTime": "21:00",
+      "endTime": "20:00",
       "scheduleTimezone": "Asia/Kolkata"
     },
     "instructor": {
@@ -169,7 +169,7 @@
       "name": "क्लास कब और कैसे होती है?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "हर शनिवार, शाम 7:00 – 9:00 बजे (IST), Zoom पर LIVE – रिकॉर्डेड नहीं। रजिस्ट्रेशन के बाद कन्फ़र्मेशन मिलता है, और जॉइनिंग लिंक पहले सेशन से पहले WhatsApp कम्युनिटी ग्रुप में शेयर होता है।"
+        "text": "रविवार, सोमवार और बुधवार, शाम 7:00 – 8:00 बजे (IST), Zoom पर LIVE – रिकॉर्डेड नहीं। रजिस्ट्रेशन के बाद कन्फ़र्मेशन मिलता है, और जॉइनिंग लिंक पहले सेशन से पहले WhatsApp कम्युनिटी ग्रुप में शेयर होता है।"
       }
     },
     {
@@ -254,7 +254,7 @@
 
     <!-- ========== TOP BAR ========== -->
     <div class="b-topbar" aria-label="Workshop summary">
-        <p>🔥 <span data-bind="hindi.topBar">3 दिन की LIVE वर्कशॉप</span> · <span data-bind="hindi.dateRange">हर शनिवार</span><span data-paid> · सिर्फ़ <span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></span><span data-free> · बिल्कुल मुफ़्त</span><span class="b-topbar-extra"> · सीटें सीमित</span></p>
+        <p>🔥 <span data-bind="hindi.topBar">3 दिन की LIVE वर्कशॉप</span> · <span data-bind="hindi.dateRangeShort">रवि, सोम और बुध</span><span data-paid> · सिर्फ़ <span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></span><span data-free> · बिल्कुल मुफ़्त</span><span class="b-topbar-extra"> · सीटें सीमित</span></p>
     </div>
 
     <!-- ========== HEADER ========== -->
@@ -311,12 +311,12 @@
                 <h1 data-bind-html="hindi.heroTitle">पढ़ा हुआ याद नहीं रहता? <span class="hl">गलती आपकी नहीं, तरीके की है।</span></h1>
                 <p class="b-lead" data-bind="hindi.heroSub">3 दिन की LIVE वर्कशॉप – याददाश्त, फ़ोकस और आत्मविश्वास के लिए। रटना छोड़िए, समझकर याद रखना सीखिए।</p>
                 <ul class="b-meta">
-                    <li><span aria-hidden="true">📅</span> <span data-bind="hindi.dateRange">हर शनिवार</span></li>
-                    <li><span aria-hidden="true">🕖</span> <span data-bind="hindi.sessionTime">शाम 7:00 – 9:00 बजे (IST)</span></li>
+                    <li><span aria-hidden="true">📅</span> <span data-bind="hindi.dateRange">रविवार, सोमवार और बुधवार</span></li>
+                    <li><span aria-hidden="true">🕖</span> <span data-bind="hindi.sessionTime">शाम 7:00 – 8:00 बजे (IST)</span></li>
                     <li><span aria-hidden="true">🎥</span> Zoom पर LIVE</li>
                     <li><span aria-hidden="true">🗣️</span> आसान हिंदी में</li>
                 </ul>
-                <p class="b-price" data-paid><s><span data-bind="registration.currency">₹</span><span data-bind="registration.originalPrice">999</span></s> <strong><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></strong> <span>एक बार का भुगतान</span></p>
+                <p class="b-price" data-paid><s><span data-bind="registration.currency">₹</span><span data-bind="registration.originalPrice">199</span></s> <strong><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></strong> <span>एक बार का भुगतान</span></p>
                 <p class="b-price" data-free><strong>मुफ़्त</strong> <span>कोई भुगतान नहीं</span></p>
                 <p class="b-promise"><span aria-hidden="true">✅</span> <span data-bind="promise.hindiShort">एक ही क़ीमत में पूरा कोर्स · आख़िर में कोई और कोर्स नहीं बेचते</span></p>
                 <div class="b-ctas">
@@ -516,7 +516,7 @@
                 <ol class="b-steps">
                     <li><strong>सीट बुक करें</strong><span data-paid><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span>, UPI या कार्ड से। बस 2 मिनट।</span><span data-free>बिल्कुल मुफ़्त – कोई भुगतान नहीं। बस 1 मिनट।</span></li>
                     <li><strong>कन्फ़र्मेशन + WhatsApp ग्रुप</strong><span>रजिस्ट्रेशन के बाद कन्फ़र्मेशन मिलता है। Zoom जॉइनिंग लिंक WhatsApp कम्युनिटी ग्रुप में शेयर होता है।</span></li>
-                    <li><strong><span data-bind="hindi.dateRange">हर शनिवार</span> LIVE क्लास</strong><span><span data-bind="hindi.sessionTime">शाम 7:00 – 9:00 बजे (IST)</span>, कोच अभिषेक के साथ। सवाल LIVE पूछिए, डाउट वहीं क्लियर।</span></li>
+                    <li><strong><span data-bind="hindi.dateRange">रविवार, सोमवार और बुधवार</span> LIVE क्लास</strong><span><span data-bind="hindi.sessionTime">शाम 7:00 – 8:00 बजे (IST)</span>, कोच अभिषेक के साथ। सवाल LIVE पूछिए, डाउट वहीं क्लियर।</span></li>
                     <li><strong>अभ्यास + सर्टिफ़िकेट</strong><span>एडिट होने वाली वर्कशीट से अभ्यास; तीनों दिन पूरे करने पर सर्टिफ़िकेट।</span></li>
                 </ol>
             </div>
@@ -600,7 +600,7 @@
             <p class="b-sub">आजकल कई सस्ते वेबिनार सिर्फ़ ट्रेलर होते हैं – आधा सिखाते हैं और आख़िर में बड़ा कोर्स बेचते हैं। हम ऐसा नहीं करते।</p>
             <div class="b-vs b-vs-promise rv" role="table" aria-label="हमारा वादा">
                 <div class="b-vs-row b-vs-head" role="row"><span class="b-vs-them" role="columnheader">अक्सर सस्ते वेबिनार</span><span class="b-vs-us" role="columnheader">सुपर लर्नर एकेडमी</span></div>
-                <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">1–2 घंटे का टीज़र</span><span class="b-vs-us" role="cell">3 दिन, 6 घंटे का पूरा LIVE कोर्स</span></div>
+                <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">1–2 घंटे का टीज़र</span><span class="b-vs-us" role="cell">3 दिन, 3 घंटे का पूरा LIVE कोर्स</span></div>
                 <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">आधी तकनीक, “बाक़ी पेड कोर्स में”</span><span class="b-vs-us" role="cell">सारी तकनीकें इसी कोर्स में</span></div>
                 <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">आख़िर में महंगा कोर्स बेचने की पिच</span><span class="b-vs-us" role="cell">कोई अपसेल नहीं, कोई सेल्स पिच नहीं</span></div>
                 <div class="b-vs-row" role="row"><span class="b-vs-them" role="cell">वर्कशीट या सर्टिफ़िकेट के अलग पैसे</span><span class="b-vs-us" role="cell">वर्कशीट, सर्टिफ़िकेट और WhatsApp कम्युनिटी शामिल</span></div>
@@ -632,7 +632,7 @@
                     <p class="b-eyebrow">अगला LIVE बैच जॉइन करें</p>
                     <h2>आपको क्या मिलेगा</h2>
                     <ul class="b-checks">
-                        <li>3 LIVE सेशन, 2-2 घंटे, Zoom पर</li>
+                        <li>3 LIVE सेशन, हर सेशन 1 घंटा, Zoom पर</li>
                         <li>LIVE सवाल-जवाब और डाउट क्लियर करने का सेशन</li>
                         <li>अभ्यास के लिए एडिट होने वाली PDF वर्कशीट</li>
                         <li>WhatsApp कम्युनिटी में जगह</li>
@@ -643,7 +643,7 @@
                     </ul>
                 </div>
                 <div class="b-price-right">
-                    <p class="b-was" data-paid>सामान्य कीमत <s><span data-bind="registration.currency">₹</span><span data-bind="registration.originalPrice">999</span></s></p>
+                    <p class="b-was" data-paid>सामान्य कीमत <s><span data-bind="registration.currency">₹</span><span data-bind="registration.originalPrice">199</span></s></p>
                     <p class="b-now" data-paid><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></p>
                     <p class="b-once" data-paid>एक बार का भुगतान · कोई छिपा शुल्क नहीं</p>
                     <p class="b-now" data-free>मुफ़्त</p>
@@ -679,7 +679,7 @@
                 </div>
                 <div class="faq-item">
                     <div class="faq-question" role="button" aria-expanded="false" tabindex="0"><span>क्लास कब और कैसे होती है?</span><span class="b-chev" aria-hidden="true"></span></div>
-                    <div class="faq-answer"><div><p><strong><span data-bind="hindi.dateRange">हर शनिवार</span>, <span data-bind="hindi.sessionTime">शाम 7:00 – 9:00 बजे (IST)</span></strong>, Zoom पर LIVE – रिकॉर्डेड नहीं। रजिस्ट्रेशन के बाद कन्फ़र्मेशन मिलता है, और जॉइनिंग लिंक पहले सेशन से पहले WhatsApp कम्युनिटी ग्रुप में शेयर होता है।</p></div></div>
+                    <div class="faq-answer"><div><p><strong><span data-bind="hindi.dateRange">रविवार, सोमवार और बुधवार</span>, <span data-bind="hindi.sessionTime">शाम 7:00 – 8:00 बजे (IST)</span></strong>, Zoom पर LIVE – रिकॉर्डेड नहीं। रजिस्ट्रेशन के बाद कन्फ़र्मेशन मिलता है, और जॉइनिंग लिंक पहले सेशन से पहले WhatsApp कम्युनिटी ग्रुप में शेयर होता है।</p></div></div>
                 </div>
                 <div class="faq-item">
                     <div class="faq-question" role="button" aria-expanded="false" tabindex="0"><span>क्या इससे सच में नंबर बढ़ेंगे?</span><span class="b-chev" aria-hidden="true"></span></div>
@@ -721,8 +721,8 @@
     <section class="b-final">
         <div class="b-wrap b-split">
             <div>
-                <h2>अगला LIVE बैच इस शनिवार</h2>
-                <p>3 दिन, 6 घंटे, पढ़ने का एक नया तरीका। सीट अभी बुक करें।</p>
+                <h2>अगला LIVE बैच इस रविवार</h2>
+                <p>3 दिन, 3 घंटे, पढ़ने का एक नया तरीका। सीट अभी बुक करें।</p>
                 <div class="b-ctas">
                     <a href="https://superprofile.bio/e/XPYcKtFY" class="cta-button b-btn b-btn-white b-btn-lg" data-bind-href="registration.link"><span data-bind="hindi.buttonText">अभी सीट बुक करें – ₹99</span></a>
                     <a href="https://wa.me/919151726759" class="b-btn b-btn-outline-white b-btn-lg" data-bind-href="hindi.whatsappChat" target="_blank" rel="noopener noreferrer"><span data-bind="hindi.whatsappText">WhatsApp पर सवाल पूछें</span></a>
@@ -781,6 +781,6 @@
 
     <script src="../site-nav.js?v=1.3.6" defer></script>
     <script src="../bright.js?v=1.0.0" defer></script>
-    <script src="../script.js?v=1.1.7" defer></script>
+    <script src="../script.js?v=1.1.9" defer></script>
 </body>
 </html>

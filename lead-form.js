@@ -4,13 +4,20 @@
  * web app (data.json leadForm.endpoint, google-apps-script-leads.js), then opens the clicked button's link
  * (the thank-you page, which counts the Google Ads conversion). Wording and class choices come from data.json leadForm.
  * Never blocks a sign-up: if saving fails or takes longer than leadForm.timeoutMs, the visitor still moves on.
+ *
+ * PAID MODE (2026-12-09, data.json paidLeadForm): script.js initPaidLeadForm() calls open(checkoutUrl, { mode: 'paid' }).
+ * Same fields and the same Google Sheet, but the row is tagged "[paid99-form ₹99]" in the Page column (no Apps Script
+ * change needed), the wording comes from paidLeadForm.copy, and on submit the SuperProfile checkout opens in a NEW tab.
+ * The tab is opened synchronously inside the submit handler (popup blockers allow that) and pointed at the checkout once
+ * the save resolves or after paidLeadForm.timeoutMs, so a slow/failed save never blocks payment. The success panel
+ * always shows a "Pay now" link too, in case the new tab was blocked. The free-mode path below is unchanged.
  */
 (function () {
     'use strict';
 
     var TRACK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'gbraid', 'wbraid'];
     var STORE_KEY = 'sla_lead_tracking';
-    var state = { root: null, lastFocus: null, target: '', busy: false };
+    var state = { root: null, lastFocus: null, target: '', busy: false, mode: 'free', builtMode: '', onCheckout: null };
 
     // ---------- pure helpers (tested) ----------
 
@@ -109,7 +116,15 @@
         var k = pickLang(document.documentElement.getAttribute('lang'));
         var c = all[k] || all.en || {};
         var base = all.en || {};
-        return function (key) { return c[key] !== undefined ? c[key] : (base[key] !== undefined ? base[key] : key); };
+        // Paid mode: paidLeadForm.copy (same languages) is laid over the normal wording; {price} = "₹99" from data.json.
+        var paid = (cfg && cfg.paidCopy) || null;
+        var pc = paid ? (paid[k] || {}) : {};
+        var pbase = paid ? (paid.en || {}) : {};
+        var price = (cfg && cfg.priceText) || '';
+        return function (key) {
+            var v = pc[key] !== undefined ? pc[key] : (c[key] !== undefined ? c[key] : (pbase[key] !== undefined ? pbase[key] : (base[key] !== undefined ? base[key] : key)));
+            return typeof v === 'string' ? v.replace(/\{price\}/g, price) : v;
+        };
     }
 
     function build(cfg) {
@@ -242,6 +257,7 @@
         var btn = el('button', 'slaf-submit', t('submit'));
         btn.type = 'submit';
         form.appendChild(btn);
+        if (cfg.paidCopy) form.appendChild(el('p', 'slaf-paynote', t('payNote')));
         var status = el('p', 'slaf-status');
         status.setAttribute('role', 'status');
         status.setAttribute('aria-live', 'polite');
@@ -256,6 +272,19 @@
         form.appendChild(priv);
 
         panel.appendChild(form);
+        if (cfg.paidCopy) {
+            // Paid mode success panel: shown after submit. The pay link is the fallback when the new tab was blocked.
+            var done = el('div', 'slaf-done');
+            done.setAttribute('hidden', '');
+            done.appendChild(el('p', 'slaf-done-icon', '✓'));
+            done.appendChild(el('h3', 'slaf-done-title', t('doneTitle')));
+            done.appendChild(el('p', 'slaf-done-text', ''));
+            var pay = el('a', 'slaf-pay', t('payLink'));
+            pay.target = '_blank'; pay.rel = 'noopener';
+            done.appendChild(pay);
+            done.appendChild(el('p', 'slaf-paynote', t('payNote')));
+            panel.appendChild(done);
+        }
         root.appendChild(back);
         root.appendChild(panel);
         document.body.appendChild(root);
@@ -406,6 +435,8 @@
         var tr = collectTracking(location.search);
         Object.keys(tr).forEach(function (k) { payload[k] = tr[k]; });
 
+        if (state.mode === 'paid') { submitPaid(cfg, payload, values, btn, status, t, preview); return; }
+
         if (preview) {
             btn.textContent = t('submit');
             btn.disabled = false;
@@ -424,10 +455,100 @@
         });
     }
 
-    function open(target) {
+    /** "[paid99-form ₹99]": the tag added to the sheet's Page column for paid-intent rows. */
+    function paidTag(price, currency) {
+        return '[paid' + String(price || '') + '-form ' + String(currency || '₹') + String(price || '') + ']';
+    }
+
+    /** Leadform settings for paid mode: leadForm (fields, sets, endpoint) + paidLeadForm (copy, timeout, endpoint override). */
+    function paidConfig(data) {
+        var lf = data.leadForm || {};
+        var p = data.paidLeadForm || {};
+        var reg = data.registration || {};
+        var cfg = {};
+        Object.keys(lf).forEach(function (k) { cfg[k] = lf[k]; });
+        cfg.endpoint = p.endpoint || lf.endpoint || '';
+        cfg.timeoutMs = Number(p.timeoutMs) || 4000;
+        cfg.paidCopy = p.copy || {};
+        cfg.price = String(reg.price || '');
+        cfg.currency = reg.currency || '₹';
+        cfg.priceText = cfg.currency + cfg.price;
+        return cfg;
+    }
+
+    function submitPaid(cfg, payload, values, btn, status, t, preview) {
+        var form = btn.form || state.root.querySelector('.slaf-form');
+        payload.mode = 'paid' + cfg.price + '-form';
+        payload.price = cfg.price;
+        payload.page = String(payload.page || '') + ' ' + paidTag(cfg.price, cfg.currency);
+
+        // Open the tab NOW, inside the submit event (a user gesture), so popup blockers allow it; point it at the
+        // checkout once the row is saved. Opening it later, after the fetch, would be blocked.
+        var w = null;
+        if (!preview) {
+            try { w = window.open('', '_blank'); } catch (e) { w = null; }
+            if (w) {
+                try { w.opener = null; } catch (e) { /* ignore */ }
+                try { w.document.title = 'SuperProfile'; w.document.body.innerHTML = '<p style="font:18px/1.5 system-ui,sans-serif;padding:32px;text-align:center">' + String(t('opening')).replace(/[<>&]/g, '') + '</p>'; } catch (e) { /* cross-origin or closed */ }
+            }
+        }
+        state.busy = true;
+        btn.disabled = true;
+        btn.textContent = t('saving');
+
+        var finished = false;
+        var finish = function () {
+            if (finished) return;
+            finished = true;
+            if (typeof state.onCheckout === 'function') { try { state.onCheckout(); } catch (e) { /* analytics never blocks payment */ } }
+            gtagEvent('generate_lead', { method: 'paid_lead_form', who: values.who || '', class_name: payload.klass });
+            try { sessionStorage.setItem('sla_lead_name', values.name.split(' ')[0]); } catch (e) { /* storage off */ }
+            var opened = false;
+            if (w && !w.closed) { try { w.location.href = state.target; opened = true; } catch (e) { opened = false; } }
+            state.busy = false;
+            btn.disabled = false;
+            btn.textContent = t('submit');
+            showPaidDone(form, opened, t);
+            if (preview) { var dt = state.root.querySelector('.slaf-done-text'); if (dt) dt.textContent = t('previewDone') + ' ' + dt.textContent; }
+        };
+        if (preview) { finish(); return; }
+        var timeout = new Promise(function (res) { setTimeout(res, cfg.timeoutMs); });
+        Promise.race([send(cfg.endpoint, payload), timeout]).then(finish, finish);
+    }
+
+    function showPaidDone(form, opened, t) {
+        var done = state.root.querySelector('.slaf-done');
+        if (!done) return;
+        done.querySelector('.slaf-done-text').textContent = opened ? t('doneText') : t('blockedText');
+        var pay = done.querySelector('.slaf-pay');
+        pay.href = state.target;
+        form.setAttribute('hidden', '');
+        done.removeAttribute('hidden');
+        setTimeout(function () { try { pay.focus(); } catch (e) { /* ignore */ } }, 30);
+    }
+
+    /**
+     * Opens the popup. target = where to go after submit. opts.mode 'paid' (script.js initPaidLeadForm) = paid-mode
+     * wording + checkout in a new tab; opts.onCheckout runs when the checkout is opened (GA4/Meta + thank-you gate).
+     */
+    function open(target, opts) {
+        opts = opts || {};
         var data = window.SLA_DATA || {};
-        var cfg = data.leadForm || {};
-        if (!state.root) state.root = build(cfg);
+        var mode = opts.mode === 'paid' ? 'paid' : 'free';
+        var cfg = mode === 'paid' ? paidConfig(data) : (data.leadForm || {});
+        if (state.root && state.builtMode !== mode) { if (state.root.parentNode) state.root.parentNode.removeChild(state.root); state.root = null; }
+        if (!state.root) { state.root = build(cfg); state.builtMode = mode; }
+        state.mode = mode;
+        state.onCheckout = opts.onCheckout || null;
+        if (mode === 'paid') {
+            // A visitor who closed the success panel and clicks Register again gets the form again.
+            var f = state.root.querySelector('.slaf-form');
+            var d = state.root.querySelector('.slaf-done');
+            if (f) f.removeAttribute('hidden');
+            if (d) d.setAttribute('hidden', '');
+            var st = state.root.querySelector('.slaf-status');
+            if (st) st.textContent = '';
+        }
         state.target = target || (data.freeSignup && data.freeSignup.link) || 'thank-you.html';
         state.lastFocus = document.activeElement;
         state.root.removeAttribute('hidden');
@@ -455,7 +576,9 @@
         validate: validate,
         pickLang: pickLang,
         pickSet: pickSet,
-        collectTracking: collectTracking
+        collectTracking: collectTracking,
+        paidTag: paidTag,
+        paidConfig: paidConfig
     };
     document.dispatchEvent(new Event('slaf:ready'));
 })();

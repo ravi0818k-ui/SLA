@@ -7,6 +7,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
+import { JSDOM } from 'jsdom';
 
 const read = (f) => readFileSync(resolve(__dirname, '../..', f), 'utf-8');
 const data = JSON.parse(read('data.json'));
@@ -107,9 +108,10 @@ describe('initPaidCheckoutTracking', () => {
         expect(window.SLA.initPaidCheckoutTracking(free)).toBe(false);
     });
 
-    it('marks the checkout visit and reports the click on a Register button', () => {
+    it('marks the checkout visit and reports the click on a Register button (no paid lead form)', () => {
         window.fbq = vi.fn(); window.gtag = vi.fn();
-        expect(window.SLA.initPaidCheckoutTracking(paid)).toBe(true);
+        const direct = { ...paid, paidLeadForm: { ...paid.paidLeadForm, enabled: false } };
+        expect(window.SLA.initPaidCheckoutTracking(direct)).toBe(true);
         document.getElementById('other').click();
         expect(localStorage.getItem('sla_checkout_at')).toBeNull();
         document.querySelector('.cta-button').click();
@@ -117,5 +119,38 @@ describe('initPaidCheckoutTracking', () => {
         const value = Number(paid.registration.price);
         expect(window.gtag).toHaveBeenCalledWith('event', 'begin_checkout', { currency: 'INR', value });
         expect(window.fbq).toHaveBeenCalledWith('trackCustom', 'RegisterClick', { currency: 'INR', value });
+    });
+});
+
+describe('paid lead form (2026-12-09): checkout tracking moves from the click to the form submit', () => {
+    beforeEach(() => {
+        delete window.SLA; delete window.fbq; delete window.gtag; localStorage.clear();
+        document.body.innerHTML = '<a class="cta-button" href="#">Register</a>';
+        new Function(read('script.js'))();
+    });
+
+    it('a Register click only opens the form: no begin_checkout / RegisterClick yet', () => {
+        // fresh window: the earlier tests' document click listeners would otherwise still fire
+        const dom = new JSDOM('<!doctype html><html><body><a class="cta-button" href="#">Register</a></body></html>', { runScripts: 'outside-only', url: 'https://www.superlearneracademy.in/' });
+        const w = dom.window;
+        w.eval(read('script.js'));
+        w.fbq = vi.fn(); w.gtag = vi.fn();
+        const withForm = { ...paid, paidLeadForm: { ...paid.paidLeadForm, enabled: true, endpoint: 'https://script.google.com/macros/s/ABC/exec' } };
+        expect(w.SLA.isPaidLeadFormActive(withForm, '')).toBe(true);
+        w.SLA.initPaidCheckoutTracking(withForm);
+        w.document.querySelector('.cta-button').click();
+        expect(w.localStorage.getItem('sla_checkout_at')).toBeNull();
+        expect(w.fbq).not.toHaveBeenCalled();
+        expect(w.gtag).not.toHaveBeenCalled();
+    });
+
+    it('trackCheckoutStart (run when the form opens the checkout) marks the visit and reports it, no Lead', () => {
+        window.fbq = vi.fn(); window.gtag = vi.fn();
+        window.SLA.trackCheckoutStart(paid);
+        const value = Number(paid.registration.price);
+        expect(Number(localStorage.getItem('sla_checkout_at'))).toBeGreaterThan(0);
+        expect(window.gtag).toHaveBeenCalledWith('event', 'begin_checkout', { currency: 'INR', value });
+        expect(window.fbq).toHaveBeenCalledWith('trackCustom', 'RegisterClick', { currency: 'INR', value });
+        expect(window.fbq).not.toHaveBeenCalledWith('track', 'Lead', expect.anything());
     });
 });

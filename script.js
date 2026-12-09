@@ -240,16 +240,25 @@ function showProtectionAlert() {
         return at > 0 && t - at >= 0 && t - at < CHECKOUT_WINDOW_MS;
     }
 
-    /** Paid mode: a click on any registration button = GA4 begin_checkout + Meta "RegisterClick", and remember it. */
+    /** The visitor is going to the checkout: remember it (thank-you gate) + GA4 begin_checkout + Meta "RegisterClick". */
+    function trackCheckoutStart(data) {
+        var value = Number(data && data.registration && data.registration.price) || 0;
+        try { localStorage.setItem('sla_checkout_at', String(Date.now())); } catch (err) { /* storage blocked */ }
+        if (typeof window.gtag === 'function') window.gtag('event', 'begin_checkout', { currency: 'INR', value: value });
+        if (typeof window.fbq === 'function') window.fbq('trackCustom', 'RegisterClick', { currency: 'INR', value: value });
+    }
+
+    /**
+     * Paid mode: a click on any registration button = trackCheckoutStart. When the paid lead form is on
+     * (paidLeadForm), the click only opens the form, so this runs on form submit instead (initPaidLeadForm).
+     */
     function initPaidCheckoutTracking(data) {
         if (isFreeSignup(data)) return false;
-        var value = Number(data && data.registration && data.registration.price) || 0;
+        var viaForm = isPaidLeadFormActive(data);
         document.addEventListener('click', function (e) {
             var a = e.target.closest && e.target.closest('a.cta-button, a[data-bind-href="registration.link"]');
-            if (!a) return;
-            try { localStorage.setItem('sla_checkout_at', String(Date.now())); } catch (err) { /* storage blocked */ }
-            if (typeof window.gtag === 'function') window.gtag('event', 'begin_checkout', { currency: 'INR', value: value });
-            if (typeof window.fbq === 'function') window.fbq('trackCustom', 'RegisterClick', { currency: 'INR', value: value });
+            if (!a || viaForm) return;
+            trackCheckoutStart(data);
         });
         return true;
     }
@@ -272,7 +281,44 @@ function showProtectionAlert() {
         return !!lf.endpoint || /[?&]leadform=1(&|$)/.test(q);
     }
 
-    var LEAD_FORM_VERSION = '1.2.0';
+    // ========================
+    // PAID MODE: LEAD FORM BEFORE CHECKOUT (data.json -> paidLeadForm, 2026-12-09)
+    // ========================
+    // Separate from free mode (freeSignup + leadForm, untouched): only when freeSignup.enabled is false.
+    // Register button -> the same popup (lead-form.js, paid wording) -> row saved to the same Google Sheet, tagged
+    // "[paid99-form ₹99]" in its Page column -> SuperProfile checkout (registration.link) opens in a NEW tab.
+
+    /** True when paid-mode Register buttons should open the lead form first. ?leadform=1 previews, ?leadform=0 = off. */
+    function isPaidLeadFormActive(data, search) {
+        if (!data || isFreeSignup(data)) return false;
+        var p = data.paidLeadForm;
+        if (!p || p.enabled !== true) return false;
+        var q = String(search === undefined ? window.location.search : search);
+        if (/[?&]leadform=0(&|$)/.test(q)) return false;
+        var endpoint = p.endpoint || (data.leadForm && data.leadForm.endpoint) || '';
+        return !!endpoint || /[?&]leadform=1(&|$)/.test(q);
+    }
+
+    /** Paid mode: Register buttons open the popup; on submit the checkout opens in a new tab. No popup = straight to checkout. */
+    function initPaidLeadForm(data) {
+        if (!isPaidLeadFormActive(data)) return false;
+        document.addEventListener('click', function (e) {
+            if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            var a = e.target.closest && e.target.closest('a.cta-button, a[data-bind-href="registration.link"]');
+            if (!a || !a.href) return;
+            e.preventDefault();
+            var href = a.href;
+            loadLeadForm()
+                .then(function (lf) { lf.open(href, { mode: 'paid', onCheckout: function () { trackCheckoutStart(data); } }); })
+                .catch(function () { trackCheckoutStart(data); window.location.href = href; });
+        });
+        var warm = function () { loadLeadForm().catch(function () { /* the click handler falls back */ }); };
+        if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 3000 });
+        else setTimeout(warm, 1500);
+        return true;
+    }
+
+    var LEAD_FORM_VERSION = '1.3.0';
     var leadFormLoading = null;
 
     /** Loads lead-form.css + lead-form.js once (only pages that need the popup download it). */
@@ -449,7 +495,7 @@ function showProtectionAlert() {
     function updateCountdownDisplay() {
         var remaining = calculateTimeRemaining(countdownEndDate);
 
-        // Weekly batch: when this Saturday's slot passes, roll to next week's.
+        // Weekly batch: when this week's start slot (countdown.weekly) passes, roll to next week's.
         var weekly = countdownData && countdownData.countdown && countdownData.countdown.weekly;
         if (remaining === null && weekly && typeof weekly.day === 'number') {
             countdownEndDate = getNextWeeklyOccurrence(weekly.day, weekly.time);
@@ -1283,14 +1329,14 @@ function showProtectionAlert() {
     }
 
     /**
-     * The weekly IST session in the visitor's own time, e.g. "Sat 9:30 AM – 11:30 AM EST".
+     * The weekly IST session in the visitor's own time, e.g. "Sun 8:30 AM – 9:30 AM EST".
      * @param {string} startIso - next session start, ISO with +05:30 (from getNextWeeklyOccurrence)
      * @param {number} minutes - session length
      * @param {string} tz - the visitor's IANA timezone
      */
     function formatLocalSession(startIso, minutes, tz) {
         var start = new Date(startIso);
-        var end = new Date(start.getTime() + (minutes || 120) * 60000);
+        var end = new Date(start.getTime() + (minutes || 60) * 60000);
         if (isNaN(start.getTime())) return '';
         try {
             var a = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(start);
@@ -1346,7 +1392,7 @@ function showProtectionAlert() {
             var startIso = getNextWeeklyOccurrence(weekly.day, weekly.time, opts.now);
             local = formatLocalSession(startIso, cfg.durationMinutes, tz || 'UTC');
         }
-        var ist = (data.workshop && data.workshop.sessionTime) || '7:00 PM – 9:00 PM IST';
+        var ist = (data.workshop && data.workshop.sessionTime) || '7:00 PM – 8:00 PM IST';
 
         abroadStyles();
         var bar = document.createElement('div');
@@ -1401,6 +1447,89 @@ function showProtectionAlert() {
     }
 
     // ========================
+    // RECENT JOINS STRIP (data.json -> recentJoins, 2026-12-09)
+    // ========================
+    // Real people from past batches, first name only. Time label is computed from the real date:
+    // 'today' / 'yesterday' / '5 Dec', never an invented 'just now'.
+
+    /** Pure: when-label for a YYYY-MM-DD date relative to `now`. */
+    function recentJoinTime(dateStr, now, lang) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
+        if (!m) return '';
+        var d = new Date(+m[1], +m[2] - 1, +m[3]);
+        var n = now || new Date();
+        var t = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+        var days = Math.round((t - d) / 86400000);
+        var hi = lang === 'hi', hl = lang === 'hi-Latn';
+        if (days === 0) return hi ? 'आज' : (hl ? 'aaj' : 'today');
+        if (days === 1) return hi ? 'कल' : (hl ? 'kal' : 'yesterday');
+        var mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
+        return d.getDate() + ' ' + mon;
+    }
+
+    function initRecentJoins(data, opts) {
+        var cfg = data && data.recentJoins;
+        if (!cfg || cfg.enabled !== true || !cfg.items || !cfg.items.length) return null;
+        // only on pages that sell the workshop
+        if (!document.querySelector('[data-bind^="registration."], .sticky-cta')) return null;
+        try { if (sessionStorage.getItem('sla_rj_off') === '1') return null; } catch (e) { /* storage blocked */ }
+        opts = opts || {};
+        var lang = (document.documentElement.getAttribute('lang') || 'en');
+        lang = lang === 'hi' ? 'hi' : (lang.indexOf('hi') === 0 ? 'hi-Latn' : 'en');
+        var verb = (cfg.verb && (cfg.verb[lang] || cfg.verb.en)) || 'joined the workshop';
+        var items = cfg.items.filter(function (it) { return it && it.name; });
+        var max = Math.min(cfg.maxPerVisit || 6, items.length);
+
+        if (!document.getElementById('sla-rj-style')) {
+            var st = document.createElement('style');
+            st.id = 'sla-rj-style';
+            st.textContent =
+                '.sla-rj{position:fixed;left:16px;bottom:16px;z-index:9000;max-width:330px;display:flex;gap:10px;align-items:center;' +
+                'background:#fff;color:#1b1f3b;border:2px solid #1b1f3b;border-radius:14px;box-shadow:4px 4px 0 #1b1f3b;padding:10px 34px 10px 12px;' +
+                'font:500 14px/1.35 Poppins,system-ui,sans-serif;opacity:0;transform:translateY(20px);transition:opacity .35s,transform .35s;pointer-events:none}' +
+                '.sla-rj.show{opacity:1;transform:none;pointer-events:auto}' +
+                '.sla-rj-ic{flex:0 0 36px;height:36px;border-radius:50%;background:#e9fbf3;display:flex;align-items:center;justify-content:center;font-size:18px}' +
+                '.sla-rj b{font-weight:700}.sla-rj small{display:block;color:#6b7090;font-size:12px;margin-top:2px}' +
+                '.sla-rj-x{position:absolute;top:4px;right:6px;border:0;background:none;font-size:18px;line-height:1;color:#6b7090;cursor:pointer;padding:4px}' +
+                '@media (max-width:640px){.sla-rj{left:10px;right:10px;max-width:none;bottom:86px;font-size:13px}}' +
+                '@media (prefers-reduced-motion:reduce){.sla-rj{transition:none}}';
+            document.head.appendChild(st);
+        }
+        var box = document.createElement('div');
+        box.className = 'sla-rj';
+        box.setAttribute('role', 'status');
+        box.setAttribute('aria-live', 'polite');
+        box.innerHTML = '<span class="sla-rj-ic" aria-hidden="true">\u2705</span><span class="sla-rj-tx"></span>' +
+            '<button type="button" class="sla-rj-x" aria-label="Close">\u00D7</button>';
+        document.body.appendChild(box);
+        var tx = box.querySelector('.sla-rj-tx'), shown = 0, i = 0, timer = null, stopped = false;
+
+        function esc(v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+        function render(it) {
+            var when = recentJoinTime(it.date, opts.now, lang);
+            tx.innerHTML = '<b>' + esc(it.name) + '</b>' + (it.who ? ' \u00B7 ' + esc(it.who) : '') + '<br>' + esc(verb) +
+                (when ? '<small>' + esc(when) + '</small>' : '');
+        }
+        function modalOpen() { return document.documentElement.classList.contains('slaf-open'); }
+        function next() {
+            if (stopped || shown >= max) return;
+            if (modalOpen()) { timer = setTimeout(next, 3000); return; }
+            render(items[i % items.length]); i++; shown++;
+            box.classList.add('show');
+            timer = setTimeout(function () {
+                box.classList.remove('show');
+                timer = setTimeout(next, (cfg.gapSec || 12) * 1000);
+            }, (cfg.showSec || 6) * 1000);
+        }
+        box.querySelector('.sla-rj-x').addEventListener('click', function () {
+            stopped = true; clearTimeout(timer); box.classList.remove('show');
+            try { sessionStorage.setItem('sla_rj_off', '1'); } catch (e) { /* ignore */ }
+        });
+        timer = setTimeout(next, (cfg.firstDelaySec || 8) * 1000);
+        return box;
+    }
+
+    // ========================
     // INITIALIZATION
     // ========================
 
@@ -1430,10 +1559,12 @@ function showProtectionAlert() {
                 initFreeSignupTracking(data);
                 initPaidCheckoutTracking(data);
                 initLeadForm(data);
+                initPaidLeadForm(data);
                 initCoachImageFallback();
                 initQuotesSlider();
                 initHeroQuotes();
                 initAbroadBar(data);
+                initRecentJoins(data);
             }
         }
     });
@@ -1453,6 +1584,8 @@ function showProtectionAlert() {
     }
 
     window.SLA = {
+        recentJoinTime: recentJoinTime,
+        initRecentJoins: initRecentJoins,
         isOutsideIndia: isOutsideIndia,
         formatLocalSession: formatLocalSession,
         initAbroadBar: initAbroadBar,
@@ -1494,7 +1627,10 @@ function showProtectionAlert() {
         trackPurchaseConversion: trackPurchaseConversion,
         trackFBLead: trackFBLead,
         cameFromCheckout: cameFromCheckout,
-        initPaidCheckoutTracking: initPaidCheckoutTracking
+        initPaidCheckoutTracking: initPaidCheckoutTracking,
+        trackCheckoutStart: trackCheckoutStart,
+        isPaidLeadFormActive: isPaidLeadFormActive,
+        initPaidLeadForm: initPaidLeadForm
     };
 
 })();

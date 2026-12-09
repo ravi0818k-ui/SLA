@@ -170,3 +170,118 @@ describe('google-apps-script-leads.js', () => {
         for (const v of ['9876543210', '+91 98765 43210', '09876543210', '12345', '5876543210']) expect(phone_(v)).toBe(L.normalizePhone(v));
     });
 });
+
+describe('paid mode: lead form before the SuperProfile checkout (data.json paidLeadForm, 2026-12-09)', () => {
+    const URL_ = 'https://script.google.com/macros/s/ABC/exec';
+    const mk = (free, paidOn, endpoint) => {
+        const d = data();
+        d.freeSignup.enabled = free;
+        d.paidLeadForm.enabled = paidOn;
+        d.paidLeadForm.endpoint = '';
+        d.leadForm.endpoint = endpoint;
+        return d;
+    };
+
+    it('has its own switch and wording in all three languages, and leaves free mode alone', () => {
+        const d = data();
+        expect(typeof d.paidLeadForm.enabled).toBe('boolean');
+        expect(d.paidLeadForm.timeoutMs).toBeGreaterThanOrEqual(2000);
+        expect(d.paidLeadForm.timeoutMs).toBeLessThanOrEqual(6000);
+        const keys = Object.keys(d.paidLeadForm.copy.en).sort();
+        for (const l of ['hinglish', 'hi']) expect(Object.keys(d.paidLeadForm.copy[l]).sort()).toEqual(keys);
+        for (const k of ['title', 'submit', 'payNote', 'payLink', 'doneText', 'blockedText']) expect(keys).toContain(k);
+        expect(JSON.stringify(d.paidLeadForm.copy)).not.toMatch(/limited seats|hurry|jaldi|जल्दी|only \d+ seats|marks|rank|topper|guarantee|₹\d/i);
+        expect(d.freeSignup.copy).toBeTruthy(); // free wording kept for switching back
+    });
+
+    it('is on only in paid mode, independent of the free-mode leadForm switch', () => {
+        const w = win();
+        expect(w.SLA.isPaidLeadFormActive(mk(false, true, URL_), '')).toBe(true);
+        expect(w.SLA.isPaidLeadFormActive(mk(true, true, URL_), '')).toBe(false); // free mode: the free popup handles it
+        expect(w.SLA.isPaidLeadFormActive(mk(false, false, URL_), '')).toBe(false);
+        expect(w.SLA.isPaidLeadFormActive(mk(false, true, ''), '')).toBe(false);
+        expect(w.SLA.isPaidLeadFormActive(mk(false, true, ''), '?leadform=1')).toBe(true);
+        expect(w.SLA.isPaidLeadFormActive(mk(false, true, URL_), '?leadform=0')).toBe(false);
+        const off = mk(false, true, URL_); off.leadForm.enabled = false;
+        expect(w.SLA.isPaidLeadFormActive(off, '')).toBe(true);
+        expect(w.SLA.isLeadFormActive(mk(false, true, URL_), '')).toBe(false); // the free popup stays off in paid mode
+    });
+
+    function paidPopup(lang, openImpl) {
+        const dom = new JSDOM(`<!doctype html><html lang="${lang}"><body></body></html>`, { runScripts: 'outside-only', url: 'https://www.superlearneracademy.in/english-ads-1-students/?utm_source=meta' });
+        const w = dom.window;
+        w.eval(read('lead-form.js'));
+        const d = mk(false, true, URL_);
+        w.SLA_DATA = d;
+        const sent = [];
+        w.fetch = (url, opts) => { sent.push({ url, body: JSON.parse(opts.body) }); return Promise.resolve({}); };
+        w.open = openImpl;
+        return { w, d, sent };
+    }
+    function fill(w) {
+        const doc = w.document;
+        doc.querySelector('.slaf input[name="who"][value="Student"]').checked = true;
+        doc.querySelector('#slaf-name').value = 'Asha Rao';
+        doc.querySelector('#slaf-phone').value = '9876543210';
+        doc.querySelector('#slaf-klass').value = '10';
+        doc.querySelector('.slaf-form').dispatchEvent(new w.Event('submit', { cancelable: true }));
+    }
+    const tick = () => new Promise((r) => setTimeout(r, 20));
+    const CHECKOUT = 'https://superprofile.bio/e/XPYcKtFY';
+
+    it('opens the new tab inside the submit, saves a paid-tagged row, then sends the tab to the checkout', async () => {
+        const tab = { closed: false, opener: {}, location: { href: '' }, document: { title: '', body: { innerHTML: '' } } };
+        let openedWith = null;
+        const { w, d, sent } = paidPopup('en', (...args) => { openedWith = args; return tab; });
+        let tracked = 0;
+        w.SLALeadForm.open(CHECKOUT, { mode: 'paid', onCheckout: () => { tracked++; } });
+        const doc = w.document;
+        expect(doc.querySelector('.slaf-title').textContent).toBe(`Reserve your seat: ₹${d.registration.price}`);
+        expect(doc.querySelector('.slaf-submit').textContent).toBe(`Continue to payment ₹${d.registration.price}`);
+        expect(doc.querySelector('.slaf-form .slaf-paynote').textContent).toBe('Payment opens in a new tab (SuperProfile)');
+        fill(w);
+        expect(openedWith).toEqual(['', '_blank']); // synchronously, in the submit handler
+        expect(tab.opener).toBeNull();
+        await tick();
+        expect(sent.length).toBe(1);
+        expect(sent[0].url).toBe(URL_);
+        expect(sent[0].body.mode).toBe(`paid${d.registration.price}-form`);
+        expect(sent[0].body.price).toBe(d.registration.price);
+        expect(sent[0].body.page).toBe(`/english-ads-1-students/ [paid${d.registration.price}-form ₹${d.registration.price}]`);
+        expect(sent[0].body.utm_source).toBe('meta');
+        expect(sent[0].body.phone).toBe('9876543210');
+        expect(tab.location.href).toBe(CHECKOUT);
+        expect(tracked).toBe(1);
+        const done = doc.querySelector('.slaf-done');
+        expect(done.hasAttribute('hidden')).toBe(false);
+        expect(doc.querySelector('.slaf-form').hasAttribute('hidden')).toBe(true);
+        const pay = doc.querySelector('.slaf-pay');
+        expect(pay.getAttribute('href')).toBe(CHECKOUT);
+        expect(pay.getAttribute('target')).toBe('_blank');
+        expect(pay.getAttribute('rel')).toBe('noopener');
+    });
+
+    it('a blocked new tab still leaves a visible "Pay now" link (Hinglish wording on a Hinglish page)', async () => {
+        const { w, d } = paidPopup('hi-Latn', () => null);
+        w.SLALeadForm.open(CHECKOUT, { mode: 'paid' });
+        fill(w);
+        await tick();
+        const pay = w.document.querySelector('.slaf-pay');
+        expect(w.document.querySelector('.slaf-done').hasAttribute('hidden')).toBe(false);
+        expect(pay.textContent).toBe(`Abhi ₹${d.registration.price} pay karein →`);
+        expect(pay.getAttribute('href')).toBe(CHECKOUT);
+        expect(w.document.querySelector('.slaf-done-text').textContent).toBe(d.paidLeadForm.copy.hinglish.blockedText);
+    });
+
+    it('a failed save never blocks payment', async () => {
+        const tab = { closed: false, opener: {}, location: { href: '' }, document: { title: '', body: { innerHTML: '' } } };
+        const { w } = paidPopup('en', () => tab);
+        w.fetch = () => Promise.reject(new Error('offline'));
+        w.navigator.sendBeacon = () => false;
+        w.SLALeadForm.open(CHECKOUT, { mode: 'paid' });
+        fill(w);
+        await tick();
+        expect(tab.location.href).toBe(CHECKOUT);
+    });
+});
+

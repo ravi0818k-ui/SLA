@@ -130,3 +130,21 @@ html.slaf-open, html.slaf-open body { overflow: hidden; }
     .slaf-back, .slaf-panel { animation: none; }
     .slaf-submit { transition: none; }
 }
+
+/* Paid mode (2026-12-09): "Payment opens in a new tab" note + the success panel with the pay link */
+.slaf-paynote { margin: -4px 0 0; text-align: center; font-size: .84rem; font-weight: 500; color: var(--slaf-muted); }
+.slaf-done { display: grid; gap: 12px; text-align: center; padding: 6px 0 2px; }
+.slaf-done[hidden], .slaf-form[hidden] { display: none; }
+.slaf-done-icon {
+    margin: 0 auto; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--slaf-mint-l); border: 3px solid var(--slaf-ink); color: #0E8A5F; font-size: 1.7rem; font-weight: 800;
+}
+.slaf-done-title { margin: 0; font-family: var(--fh, 'Montserrat Alternates', 'Poppins', system-ui, sans-serif); font-weight: 800; font-size: 1.35rem; color: var(--slaf-ink); }
+.slaf-done-text { margin: 0; color: var(--slaf-muted); font-size: .95rem; }
+.slaf-pay {
+    display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 12px 20px; border-radius: 999px;
+    border: 3px solid var(--slaf-ink); background: #12B886; color: #FFFFFF; box-shadow: 4px 5px 0 var(--slaf-ink);
+    font-weight: 700; font-size: 1.1rem; text-decoration: none;
+}
+.slaf-pay:hover { background: #0E9F74; color: #FFFFFF; }
+.slaf-pay:focus-visible { outline: 3px solid var(--slaf-yel); outline-offset: 3px; }
