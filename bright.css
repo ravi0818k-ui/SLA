@@ -128,6 +128,14 @@ body[data-design="bright"] .site-nav-toggle:hover { background: var(--pink); }
 .b-action .b-meta { margin: 10px 0 12px; }
 .b-action .b-meta li { background: #fff; }
 .b-action .b-next { margin: 0 0 12px; }
+/* Hero 4-minute timer (2026-12-09), next to the Book button */
+.b-hold { display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px; background: var(--yel-l); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 3px 3px 0 var(--ink); }
+.b-hold-ico { font-size: 1.5rem; line-height: 1; }
+.b-hold-txt { display: flex; flex-direction: column; line-height: 1.15; }
+.b-hold-txt small { font-size: .85rem; font-weight: 600; color: var(--ink); }
+.b-hold-txt strong { font-family: var(--fh); font-size: 1.7rem; color: var(--blue); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.b-hold.is-done .b-hold-txt strong { display: none; }
+.b-hold.is-done .b-hold-txt small { font-size: .95rem; }
 .b-hero-art { position: relative; }
 .b-hero-blob {
     position: absolute; inset: 4% -6% 2% 2%; z-index: 0;
@@ -359,7 +367,7 @@ body[data-design="bright"] .site-nav-toggle:hover { background: var(--pink); }
     .b-section { padding: 56px 0; }
     .b-grid3, .b-ba { grid-template-columns: 1fr; }
     .b-panel { padding: 20px; border-radius: 24px; }
-    .b-ctas .b-btn { width: 100%; }
+    .b-ctas .b-btn, .b-ctas .b-hold { width: 100%; }
     .b-tabs { gap: 8px; }
     .b-tab { flex: 1 1 calc(50% - 8px); padding: 10px 12px; font-size: .92rem; }
     .b-tab:last-child { flex-basis: 100%; }

@@ -279,7 +279,7 @@
 
     <link rel="preload" as="image" href="Images/photos/board-final.webp" type="image/webp">
     <link rel="stylesheet" href="site-nav.css?v=1.2.2">
-    <link rel="stylesheet" href="bright.css?v=1.1.3">
+    <link rel="stylesheet" href="bright.css?v=1.1.4">
     <!-- Free signup switch (data.json -> freeSignup.enabled, applied by script.js): [data-paid] blocks show only when the
          workshop is paid, [data-free] blocks only when it is free. Until data.json has loaded ("sla-wait", max 3 s) both and
          the price-bearing button texts stay invisible, so the paid price never flashes before the free version. -->
@@ -368,7 +368,11 @@
                 <p class="b-price" data-free><strong>FREE</strong> <span>no payment</span></p>
                 <div class="b-ctas">
                     <a href="https://superprofile.bio/e/XPYcKtFY" class="cta-button b-btn b-btn-primary b-btn-lg" data-bind-href="registration.link"><span data-bind="master.buttonText">Book Your Seat @ ₹99</span></a>
-                    <a href="https://wa.me/919151726759" class="b-btn b-btn-ghost b-btn-lg b-wa" data-bind-href="master.whatsappChat" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M8.6 7.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3 0 .2 0 .9-.3 1.6-.3.7-1.7 1.4-2.3 1.4-.6.1-1.2.3-4-.8-3.4-1.4-5.5-4.9-5.7-5.1-.2-.2-1.4-1.8-1.4-3.4 0-1.6.8-2.4 1.1-2.8z"/></svg><span data-bind="master.whatsappText">Ask us on WhatsApp</span></a>
+                    <!-- 4-minute timer (user, 2026-12-09) in place of the WhatsApp button. Honest wording: it never says the price or the seat expires. The WhatsApp circle in the sticky bar and the footer links stay. -->
+                    <div class="b-hold" data-hold-timer data-hold-sec="240" role="timer" aria-live="off">
+                        <span class="b-hold-ico" aria-hidden="true">⏱️</span>
+                        <span class="b-hold-txt"><small data-hold-label>Book your seat in</small><strong data-hold-clock>04:00</strong></span>
+                    </div>
                 </div>
                 <p class="b-promise"><span aria-hidden="true">✅</span> <span data-bind="promise.englishShort">The full course for one price · No upsell at the end</span></p>
                 <p class="b-trust" data-bind="master.trustLine">Pay by UPI / card · 24-hour refund policy · Certificate included</p>
@@ -382,6 +386,55 @@
                     <span class="b-sticker b-tag-r" aria-hidden="true">Focus</span>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- ========== WHO IT'S FOR: everyone (master page, 2026-11-28). Freepik photos = models, never "our students". ========== -->
+    <section class="b-section" id="who-its-for">
+        <div class="b-wrap">
+            <p class="b-eyebrow">WHO IT'S FOR</p>
+            <h2>Who can join the workshop?</h2>
+            <p class="b-sub">Anyone who wants to learn faster and remember more: students from Class 4 to graduation, parents, and working professionals. Any board, Hindi or English medium.</p>
+            <div class="b-who-grid">
+                <article class="b-who-card rv">
+                    <div class="b-who-photo">
+                        <img src="Images/photos/who-students.webp" alt="A smiling young woman with a backpack holds her books" width="720" height="540" loading="lazy" decoding="async">
+                        <span class="b-sticker b-who-tag b-who-tag-1" aria-hidden="true">Class 4 to graduation</span>
+                    </div>
+                    <h3><span aria-hidden="true">🎒</span> Students</h3>
+                    <ul class="b-checks">
+                        <li>Class 4 to graduation (Class 4&ndash;5 join along with a parent)</li>
+                        <li>CBSE, ICSE or State Board; Hindi or English medium</li>
+                        <li>College students and competitive-exam aspirants</li>
+                        <li>With tuition, coaching or self-study</li>
+                    </ul>
+                </article>
+                <article class="b-who-card rv">
+                    <div class="b-who-photo">
+                        <img src="Images/photos/who-parents.webp" alt="A father helps his young daughter write in her notebook" width="720" height="540" loading="lazy" decoding="async">
+                        <span class="b-sticker b-who-tag b-who-tag-2" aria-hidden="true">Parents</span>
+                    </div>
+                    <h3><span aria-hidden="true">👪</span> Parents</h3>
+                    <ul class="b-checks">
+                        <li>Learn the method with your child, so you can help at home</li>
+                        <li>Parents of Class 4&ndash;5 children join along with them</li>
+                        <li>Parents of older students are welcome to sit in</li>
+                    </ul>
+                </article>
+                <article class="b-who-card rv">
+                    <div class="b-who-photo">
+                        <img src="Images/photos/who-pros.webp" alt="A smiling young professional in a blue blazer" width="720" height="540" loading="lazy" decoding="async">
+                        <span class="b-sticker b-who-tag b-who-tag-3" aria-hidden="true">Working professionals</span>
+                    </div>
+                    <h3><span aria-hidden="true">💼</span> Working professionals</h3>
+                    <ul class="b-checks">
+                        <li>Learning new skills or tools for work</li>
+                        <li>Preparing for a certification or an exam part-time</li>
+                        <li>Starting to study again after a long gap</li>
+                    </ul>
+                </article>
+            </div>
+            <p class="b-who-cta"><a href="https://superprofile.bio/e/XPYcKtFY" class="cta-button b-btn b-btn-primary b-btn-lg" data-bind-href="registration.link"><span data-bind="master.buttonText">Book Your Seat – ₹99</span></a></p>
         </div>
     </section>
 
@@ -496,55 +549,6 @@
                 <a class="b-btn b-btn-primary b-btn-lg b-survey-btn" href="quiz.html#/username/learner-type">Start the free survey</a>
                 <p class="b-survey-note">This is your habit today, not how your brain is wired. Habits can change.</p>
             </div>
-        </div>
-    </section>
-
-    <!-- ========== WHO IT'S FOR: everyone (master page, 2026-11-28). Freepik photos = models, never "our students". ========== -->
-    <section class="b-section" id="who-its-for">
-        <div class="b-wrap">
-            <p class="b-eyebrow">WHO IT'S FOR</p>
-            <h2>Who can join the workshop?</h2>
-            <p class="b-sub">Anyone who wants to learn faster and remember more: students from Class 4 to graduation, parents, and working professionals. Any board, Hindi or English medium.</p>
-            <div class="b-who-grid">
-                <article class="b-who-card rv">
-                    <div class="b-who-photo">
-                        <img src="Images/photos/who-students.webp" alt="A smiling young woman with a backpack holds her books" width="720" height="540" loading="lazy" decoding="async">
-                        <span class="b-sticker b-who-tag b-who-tag-1" aria-hidden="true">Class 4 to graduation</span>
-                    </div>
-                    <h3><span aria-hidden="true">🎒</span> Students</h3>
-                    <ul class="b-checks">
-                        <li>Class 4 to graduation (Class 4&ndash;5 join along with a parent)</li>
-                        <li>CBSE, ICSE or State Board; Hindi or English medium</li>
-                        <li>College students and competitive-exam aspirants</li>
-                        <li>With tuition, coaching or self-study</li>
-                    </ul>
-                </article>
-                <article class="b-who-card rv">
-                    <div class="b-who-photo">
-                        <img src="Images/photos/who-parents.webp" alt="A father helps his young daughter write in her notebook" width="720" height="540" loading="lazy" decoding="async">
-                        <span class="b-sticker b-who-tag b-who-tag-2" aria-hidden="true">Parents</span>
-                    </div>
-                    <h3><span aria-hidden="true">👪</span> Parents</h3>
-                    <ul class="b-checks">
-                        <li>Learn the method with your child, so you can help at home</li>
-                        <li>Parents of Class 4&ndash;5 children join along with them</li>
-                        <li>Parents of older students are welcome to sit in</li>
-                    </ul>
-                </article>
-                <article class="b-who-card rv">
-                    <div class="b-who-photo">
-                        <img src="Images/photos/who-pros.webp" alt="A smiling young professional in a blue blazer" width="720" height="540" loading="lazy" decoding="async">
-                        <span class="b-sticker b-who-tag b-who-tag-3" aria-hidden="true">Working professionals</span>
-                    </div>
-                    <h3><span aria-hidden="true">💼</span> Working professionals</h3>
-                    <ul class="b-checks">
-                        <li>Learning new skills or tools for work</li>
-                        <li>Preparing for a certification or an exam part-time</li>
-                        <li>Starting to study again after a long gap</li>
-                    </ul>
-                </article>
-            </div>
-            <p class="b-who-cta"><a href="https://superprofile.bio/e/XPYcKtFY" class="cta-button b-btn b-btn-primary b-btn-lg" data-bind-href="registration.link"><span data-bind="master.buttonText">Book Your Seat – ₹99</span></a></p>
         </div>
     </section>
 
@@ -810,6 +814,6 @@
 
     <script src="site-nav.js?v=1.3.6" defer></script>
     <script src="bright.js?v=1.0.0" defer></script>
-    <script src="script.js?v=1.1.9" defer></script>
+    <script src="script.js?v=1.2.0" defer></script>
 </body>
 </html>

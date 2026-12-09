@@ -1467,6 +1467,48 @@ function showProtectionAlert() {
         return d.getDate() + ' ' + mon;
     }
 
+    /**
+     * mm:ss for the hero timer, e.g. 240 -> "04:00", 5 -> "00:05", negative -> "00:00".
+     */
+    function formatHoldClock(sec) {
+        sec = Math.max(0, Math.floor(sec || 0));
+        var m = Math.floor(sec / 60), r = sec % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+    }
+
+    /**
+     * Hero 4-minute timer (user, 2026-12-09) in [data-hold-timer], next to the Book button.
+     * Starts once per browser tab (sessionStorage 'sla_hold_start'), so a refresh does not restart it.
+     * At 00:00 it says the seat is still waiting: it never claims the price or the seat expires.
+     * @returns {number} seconds left when it started, or -1 when there is no timer on the page
+     */
+    function initHoldTimer(opts) {
+        opts = opts || {};
+        var el = document.querySelector('[data-hold-timer]');
+        if (!el) return -1;
+        var total = parseInt(el.getAttribute('data-hold-sec'), 10) || 240;
+        var clock = el.querySelector('[data-hold-clock]'), label = el.querySelector('[data-hold-label]');
+        var now = typeof opts.now === 'function' ? opts.now : function () { return Date.now(); };
+        var start = null;
+        try { start = parseInt(sessionStorage.getItem('sla_hold_start'), 10) || null; } catch (e) {}
+        if (!start) { start = now(); try { sessionStorage.setItem('sla_hold_start', String(start)); } catch (e) {} }
+        var timerId = null;
+        function tick() {
+            var left = total - Math.floor((now() - start) / 1000);
+            if (clock) clock.textContent = formatHoldClock(left);
+            if (left <= 0) {
+                el.classList.add('is-done');
+                if (label) label.textContent = 'Still deciding? Your seat in the next batch is waiting.';
+                if (timerId) clearInterval(timerId);
+                return false;
+            }
+            return true;
+        }
+        var first = total - Math.floor((now() - start) / 1000);
+        if (tick() && !opts.noInterval) timerId = setInterval(tick, 1000);
+        return Math.max(0, first);
+    }
+
     function initRecentJoins(data, opts) {
         var cfg = data && data.recentJoins;
         if (!cfg || cfg.enabled !== true || !cfg.items || !cfg.items.length) return null;
@@ -1565,6 +1607,7 @@ function showProtectionAlert() {
                 initHeroQuotes();
                 initAbroadBar(data);
                 initRecentJoins(data);
+                initHoldTimer();
             }
         }
     });
@@ -1586,6 +1629,8 @@ function showProtectionAlert() {
     window.SLA = {
         recentJoinTime: recentJoinTime,
         initRecentJoins: initRecentJoins,
+        formatHoldClock: formatHoldClock,
+        initHoldTimer: initHoldTimer,
         isOutsideIndia: isOutsideIndia,
         formatLocalSession: formatLocalSession,
         initAbroadBar: initAbroadBar,
