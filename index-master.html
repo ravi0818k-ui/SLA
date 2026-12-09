@@ -279,7 +279,7 @@
 
     <link rel="preload" as="image" href="Images/photos/board-final.webp" type="image/webp">
     <link rel="stylesheet" href="site-nav.css?v=1.2.2">
-    <link rel="stylesheet" href="bright.css?v=1.1.2">
+    <link rel="stylesheet" href="bright.css?v=1.1.3">
     <!-- Free signup switch (data.json -> freeSignup.enabled, applied by script.js): [data-paid] blocks show only when the
          workshop is paid, [data-free] blocks only when it is free. Until data.json has loaded ("sla-wait", max 3 s) both and
          the price-bearing button texts stay invisible, so the paid price never flashes before the free version. -->
@@ -344,30 +344,35 @@
         <div class="b-wrap b-hero-grid">
             <div class="b-hero-text">
                 <p class="b-chip"><span class="b-dot" aria-hidden="true"></span><span data-bind="master.heroEyebrow">Class 4 to graduation · Parents · Working professionals</span></p>
-                <h1 data-bind-html="master.heroTitle">Stop forgetting <span class="hl">what you study.</span></h1>
+                <!-- IDEA → ACTION → OFFER (coach's hero formula, 2026-12-09). IDEA: the result the visitor wants + a "without" line -->
+                <h1 data-bind-html="master.heroTitle">Learn how to <span class="hl">remember what you study,</span> stay focused &amp; read faster in 3 days</h1>
                 <!-- Hero photo, phones only (2026-11-28): same file as the desktop one, so it downloads once -->
                 <div class="b-tagged b-hero-mob">
                     <img src="Images/photos/board-final.webp" alt="A smiling girl pointing upwards with both hands" width="1200" height="900" fetchpriority="high" decoding="async">
                     <span class="b-sticker b-tag-l" aria-hidden="true">Memory</span>
                     <span class="b-sticker b-tag-r" aria-hidden="true">Focus</span>
                 </div>
-                <p class="b-lead" data-bind="master.heroSub">Everyone says “study more”. Nobody teaches you how to study. In a 3-day LIVE workshop, learn memory techniques, laser-like focus, smart revision and speed-reading basics, and build a study habit that sticks.</p>
-                <ul class="b-meta">
-                    <li><span aria-hidden="true">📅</span> <span data-bind="master.dateRange">Sunday, Monday &amp; Wednesday</span></li>
-                    <li><span aria-hidden="true">🕖</span> <span data-bind="workshop.sessionTime">7:00 PM – 8:00 PM IST</span></li>
-                    <li><span aria-hidden="true">🎥</span> LIVE on Zoom</li>
-                    <li><span aria-hidden="true">🗣️</span> Taught in Hinglish</li>
-                </ul>
-                <p class="b-next" data-next-batch-wrap hidden><span aria-hidden="true">🗓️</span> <strong>Next batch starts:</strong> <span data-next-batch="en"></span></p>
+                <p class="b-lead b-without" data-bind="master.heroSub">Without longer study hours, reading the same page again and again, or last-minute cramming.</p>
+                <!-- ACTION: what the class is and when it runs -->
+                <div class="b-action">
+                    <p class="b-action-h"><span aria-hidden="true">🎥</span> <span data-bind="master.actionTitle">3-Day LIVE Class on Zoom · 1 hour a day</span></p>
+                    <ul class="b-meta">
+                        <li><span aria-hidden="true">📅</span> <span data-bind="master.dateRange">Sunday, Monday &amp; Wednesday</span></li>
+                        <li><span aria-hidden="true">🕖</span> <span data-bind="workshop.sessionTime">7:00 PM – 8:00 PM IST</span></li>
+                        <li><span aria-hidden="true">🗣️</span> Hindi + English</li>
+                    </ul>
+                    <p class="b-next" data-next-batch-wrap hidden><span aria-hidden="true">🗓️</span> <strong>Next batch starts:</strong> <span data-next-batch="en"></span></p>
+                </div>
+                <!-- OFFER: price, one main button, then the reassurance -->
                 <p class="b-price" data-paid><s><span data-bind="registration.currency">₹</span><span data-bind="registration.originalPrice">199</span></s> <strong><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span></strong> <span>one-time payment</span></p>
                 <p class="b-price" data-free><strong>FREE</strong> <span>no payment</span></p>
-                <p class="b-promise"><span aria-hidden="true">✅</span> <span data-bind="promise.englishShort">The full course for one price · No upsell at the end</span></p>
                 <div class="b-ctas">
-                    <a href="https://superprofile.bio/e/XPYcKtFY" class="cta-button b-btn b-btn-primary b-btn-lg" data-bind-href="registration.link"><span data-bind="master.buttonText">Book Your Seat – ₹99</span></a>
+                    <a href="https://superprofile.bio/e/XPYcKtFY" class="cta-button b-btn b-btn-primary b-btn-lg" data-bind-href="registration.link"><span data-bind="master.buttonText">Book Your Seat @ ₹99</span></a>
                     <a href="https://wa.me/919151726759" class="b-btn b-btn-ghost b-btn-lg b-wa" data-bind-href="master.whatsappChat" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M8.6 7.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3 0 .2 0 .9-.3 1.6-.3.7-1.7 1.4-2.3 1.4-.6.1-1.2.3-4-.8-3.4-1.4-5.5-4.9-5.7-5.1-.2-.2-1.4-1.8-1.4-3.4 0-1.6.8-2.4 1.1-2.8z"/></svg><span data-bind="master.whatsappText">Ask us on WhatsApp</span></a>
                 </div>
-                <p class="b-survey-line"><a class="b-survey-link" href="quiz.html#/username/learner-type"><span data-bind="master.surveyText">Take the 3-minute survey first: What type of learner are you?</span> <span aria-hidden="true">→</span></a></p>
+                <p class="b-promise"><span aria-hidden="true">✅</span> <span data-bind="promise.englishShort">The full course for one price · No upsell at the end</span></p>
                 <p class="b-trust" data-bind="master.trustLine">Pay by UPI / card · 24-hour refund policy · Certificate included</p>
+                <p class="b-survey-line"><a class="b-survey-link" href="quiz.html#/username/learner-type"><span data-bind="master.surveyText">Take the 3-minute survey first: What type of learner are you?</span> <span aria-hidden="true">→</span></a></p>
                 <p class="b-lang"><a href="hinglish-ads-2-students/" lang="hi-Latn" hreflang="hi-Latn">Hinglish mein padhein <span aria-hidden="true">→</span></a></p>
             </div>
             <div class="b-hero-art b-hero-card">

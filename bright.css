@@ -121,6 +121,13 @@ body[data-design="bright"] .site-nav-toggle:hover { background: var(--pink); }
 .b-price > span { color: var(--muted); font-size: .95rem; }
 .b-ctas { display: flex; flex-wrap: wrap; gap: 16px 18px; margin-bottom: 16px; }
 .b-trust { font-size: .92rem; color: var(--muted); }
+/* Home hero, Idea → Action → Offer (2026-12-09): "without" line + boxed class details */
+.b-lead.b-without { color: var(--ink); font-weight: 500; }
+.b-action { margin: 18px 0 18px; padding: 14px 16px 4px; background: var(--cloud); border: 1px solid var(--line); border-radius: 16px; max-width: 560px; }
+.b-action-h { margin: 0; font-family: var(--fh); font-weight: 800; font-size: 1.1rem; color: var(--ink); }
+.b-action .b-meta { margin: 10px 0 12px; }
+.b-action .b-meta li { background: #fff; }
+.b-action .b-next { margin: 0 0 12px; }
 .b-hero-art { position: relative; }
 .b-hero-blob {
     position: absolute; inset: 4% -6% 2% 2%; z-index: 0;
