@@ -379,7 +379,7 @@
     },
     "freeSignup": {
         "enabled": false,
-        "_help": "FREE SIGNUP SWITCH for every page. true = the workshop shows as FREE everywhere (no price, no payment, no refund text) and every Register button opens freeSignup.link: the thank-you page, which counts the Google Ads conversion (value 0 in free mode) and shows the 'Join WhatsApp Group' button (whatsapp.link, where the Zoom link is shared). false = back to the paid price (registration.price) and registration.link. 'copy' = the free wording for each data.json path; the paid wording stays where it is, so switching back needs no other change.",
+        "_help": "NOTE (2026-12-10): enabled is OVERRIDDEN by site-settings.json freeBatch (Pages CMS); switch it there. FREE SIGNUP SWITCH for every page. true = the workshop shows as FREE everywhere (no price, no payment, no refund text) and every Register button opens freeSignup.link: the thank-you page, which counts the Google Ads conversion (value 0 in free mode) and shows the 'Join WhatsApp Group' button (whatsapp.link, where the Zoom link is shared). false = back to the paid price (registration.price) and registration.link. 'copy' = the free wording for each data.json path; the paid wording stays where it is, so switching back needs no other change.",
         "link": "https://www.superlearneracademy.in/thank-you.html",
         "copy": {
             "registration.buttonText": "Reserve My Free Seat",
@@ -520,6 +520,7 @@
         ]
     },
     "registration": {
+        "_help": "NOTE (2026-12-10): price, originalPrice and link are OVERRIDDEN by site-settings.json (edited in Pages CMS, .pages.yml). Change them there, not here; the values here are only the fallback.",
         "price": "99",
         "originalPrice": "199",
         "currency": "₹",
@@ -541,7 +542,7 @@
         "schedule": "Sun, Mon & Wed • 7:00 PM–8:00 PM IST • Live on Zoom"
     },
     "certificate": {
-        "_help": "get-certificate.html (menu: Get Certificate). After a live session, tell attendees the session code; they type it + their name and download a Certificate of Participation (PDF/JPG/PNG). Add a session: run  node scripts/cert-code-hash.js YOURCODE  and paste the codeHash below with the workshop title (printed on the certificate), the session date (YYYY-MM-DD; the code works from this day) and openUntil (last day the code works). Optional heldOn replaces the printed date, e.g. \"5, 6 & 8 December 2026\" for a multi-day batch. Never put the code itself in this file. enabled:false closes the page for everyone.",
+        "_help": "NOTE (2026-12-10): enabled and sessions are OVERRIDDEN by site-settings.json certificatePageOpen / certificateBatches (edited in Pages CMS; make the hash at cert-code.html). Add or change batches there, not here. get-certificate.html (menu: Get Certificate). After a live session, tell attendees the session code; they type it + their name and download a Certificate of Participation (PDF/JPG/PNG). Add a session: run  node scripts/cert-code-hash.js YOURCODE  and paste the codeHash below with the workshop title (printed on the certificate), the session date (YYYY-MM-DD; the code works from this day) and openUntil (last day the code works). Optional heldOn replaces the printed date, e.g. \"5, 6 & 8 December 2026\" for a multi-day batch. Never put the code itself in this file. enabled:false closes the page for everyone.",
         "enabled": true,
         "sessions": [
             {
@@ -561,6 +562,7 @@
         ]
     },
     "whatsapp": {
+        "_help": "NOTE (2026-12-10): link is OVERRIDDEN by site-settings.json whatsappGroupLink (Pages CMS); change it there.",
         "link": "https://chat.whatsapp.com/DBEP6WQJCNA436AYQpiAzS",
         "buttonText": "Join WhatsApp Group"
     },

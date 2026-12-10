@@ -207,7 +207,11 @@
 
         function say(text, kind) { msg.textContent = text; msg.className = 'cert-msg' + (kind ? ' is-' + kind : ''); msg.hidden = !text; }
 
-        var cfgReady = fetch('data.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { cfg = d.certificate || null; })
+        // site-settings.json (Pages CMS) is laid over data.json -> certificate (see applyCertSettings).
+        var settingsReady = fetch('site-settings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+        var cfgReady = fetch('data.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })
+            .then(function (d) { cfg = d.certificate || null; return settingsReady; })
+            .then(function (s) { cfg = applyCertSettings(cfg, s); })
             .catch(function () { cfg = null; });
         function loadBg() {
             if (bg) return Promise.resolve(bg);
@@ -267,7 +271,33 @@
         });
     }
 
-    window.SLACert = { SPEC: SPEC, sha256: sha256, normalizeCode: normalizeCode, codeHash: codeHash, cleanName: cleanName, nameError: nameError,
+    /**
+     * site-settings.json (2026-12-10, edited in Pages CMS): certificatePageOpen (true/false) and certificateBatches[]
+     * ({ codeHash, workshop, date, heldOn, openUntil }) replace data.json -> certificate.enabled / sessions.
+     * The list replaces the data.json sessions completely (deleting a batch in the form really closes it).
+     * Invalid batches are skipped; no settings file = data.json as before. Never the code itself: only its hash.
+     */
+    function applyCertSettings(cert, s) {
+        var out = {}, k;
+        for (k in (cert || {})) out[k] = cert[k];
+        if (!s || typeof s !== 'object') return cert ? out : null;
+        if (typeof s.certificatePageOpen === 'boolean') out.enabled = s.certificatePageOpen;
+        if (Array.isArray(s.certificateBatches)) {
+            var day = /^\d{4}-\d{2}-\d{2}$/;
+            out.sessions = s.certificateBatches.filter(function (b) {
+                return b && /^[0-9a-f]{64}$/.test(String(b.codeHash || '').trim()) && day.test(String(b.date || '')) &&
+                    (!b.openUntil || day.test(String(b.openUntil))) && String(b.workshop || '').trim();
+            }).map(function (b) {
+                var o = { codeHash: String(b.codeHash).trim(), workshop: String(b.workshop).trim(), date: b.date };
+                if (b.heldOn && String(b.heldOn).trim()) o.heldOn = String(b.heldOn).trim();
+                if (b.openUntil) o.openUntil = b.openUntil;
+                return o;
+            });
+        }
+        return out;
+    }
+
+    window.SLACert = { SPEC: SPEC, sha256: sha256, normalizeCode: normalizeCode, codeHash: codeHash, cleanName: cleanName, nameError: nameError, applyCertSettings: applyCertSettings,
         formatDate: formatDate, todayISO: todayISO, findSession: findSession, makeCertNo: makeCertNo, certNoFor: certNoFor, jpegToPdf: jpegToPdf, fileBase: fileBase, drawCertificate: drawCertificate };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

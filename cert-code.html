@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!-- CERTIFICATE CODE HASHER (2026-12-10). Admin helper for Pages CMS (.pages.yml -> Certificate batches).
+     Type a new session code -> copy the hash -> paste it into Pages CMS "Session code (hashed)".
+     Same hash as scripts/cert-code-hash.js (SHA-256 of "sla-cert:" + the normalised code, via certificate.js).
+     The code never leaves this browser: nothing is sent or stored. Not linked from the menu; noindex. -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate code hash | Super Learner Academy</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#3A5BFF">
+    <link rel="icon" type="image/svg+xml" href="Images/favicon/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="Images/favicon/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="Images/favicon/apple-touch-icon.png">
+    <style>
+        body { margin: 0; font-family: Poppins, "Segoe UI", system-ui, sans-serif; background: #F4F6FF; color: #141A3A; }
+        main { max-width: 560px; margin: 40px auto; padding: 28px; background: #fff; border-radius: 16px; box-shadow: 0 6px 24px rgba(20, 26, 58, .08); }
+        h1 { font-size: 1.4rem; margin: 0 0 8px; }
+        p, li { line-height: 1.55; }
+        label { display: block; font-weight: 600; margin: 18px 0 6px; }
+        input, textarea { width: 100%; box-sizing: border-box; padding: 12px; font: inherit; border: 2px solid #CBD2F5; border-radius: 10px; }
+        textarea { font-family: Consolas, monospace; font-size: .9rem; height: 70px; resize: none; background: #F8F9FF; }
+        button { margin-top: 12px; padding: 12px 20px; font: inherit; font-weight: 700; color: #fff; background: #3A5BFF; border: 0; border-radius: 10px; cursor: pointer; }
+        .note { font-size: .9rem; color: #555B7A; }
+        .ok { color: #1E8E3E; font-weight: 600; }
+        .err { color: #C62828; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Certificate session code &rarr; hash</h1>
+        <p class="note">For the admin only. Make up a new code for a batch (at least 6 letters or numbers, for example BRIGHT5127), copy the hash, and paste it into Pages CMS &rarr; Site settings &rarr; Certificate batches &rarr; <strong>Session code (hashed)</strong>. Tell attendees the code itself at the end of the session. The code is never sent or saved anywhere.</p>
+        <label for="code">New session code</label>
+        <input id="code" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. BRIGHT5127">
+        <p id="msg" class="note" aria-live="polite"></p>
+        <label for="hash">Hash to paste into Pages CMS</label>
+        <textarea id="hash" readonly></textarea>
+        <button type="button" id="copy">Copy hash</button>
+    </main>
+    <script src="certificate.js?v=1.0.1"></script>
+    <script>
+        (function () {
+            var code = document.getElementById('code'), hash = document.getElementById('hash'), msg = document.getElementById('msg');
+            function update() {
+                var n = window.SLACert.normalizeCode(code.value);
+                if (!n) { hash.value = ''; msg.textContent = ''; msg.className = 'note'; return; }
+                if (n.length < 6) { hash.value = ''; msg.textContent = 'Use at least 6 letters or numbers.'; msg.className = 'err'; return; }
+                hash.value = window.SLACert.codeHash(code.value);
+                msg.textContent = 'Attendees can type: ' + n + ' (capitals, spaces and dashes don’t matter).';
+                msg.className = 'ok';
+            }
+            code.addEventListener('input', update);
+            document.getElementById('copy').addEventListener('click', function () {
+                if (!hash.value) return;
+                hash.select();
+                if (navigator.clipboard) navigator.clipboard.writeText(hash.value).then(function () { msg.textContent = 'Copied. Paste it into Pages CMS.'; msg.className = 'ok'; });
+                else document.execCommand('copy');
+            });
+        })();
+    </script>
+</body>
+</html>

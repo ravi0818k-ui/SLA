@@ -1,0 +1,87 @@
+# Pages CMS (https://app.pagescms.org): a simple form for the 5 settings changed most often.
+# It edits ONLY site-settings.json. data.json is never edited by Pages CMS (Pages CMS rewrites a whole file
+# from its form and drops keys that are not in the form, so it must never point at data.json).
+# script.js reads site-settings.json on top of data.json; a missing file or an invalid value falls back to data.json.
+# Each Save = one commit to the branch; GitHub Pages publishes it, live in about 5-7 minutes.
+content:
+  - name: site-settings
+    label: Site settings (free / paid, price, links)
+    type: file
+    path: site-settings.json
+    fields:
+      - name: freeBatch
+        label: Free batch ON
+        type: boolean
+        description: "ON = the whole site shows the workshop as FREE (no payment, lead form). OFF = paid version with the price below."
+      - name: price
+        label: Price in ₹ (numbers only)
+        type: string
+        required: true
+        description: "Shown on every page and button, e.g. 99. Also change the price on the SuperProfile product, or people will pay a different amount."
+        pattern:
+          regex: '^[0-9]{1,5}$'
+          message: Numbers only, for example 99
+      - name: regularPrice
+        label: Regular price in ₹ (shown struck out)
+        type: string
+        required: true
+        description: "The ~~₹199~~ price. Keep it genuine: a price that is really charged."
+        pattern:
+          regex: '^[0-9]{1,5}$'
+          message: Numbers only, for example 199
+      - name: paymentLink
+        label: Payment link (SuperProfile)
+        type: string
+        required: true
+        description: "Where the Book / Pay buttons send people in the paid version."
+        pattern:
+          regex: '^https://\S+$'
+          message: Must be a full link starting with https://
+      - name: whatsappGroupLink
+        label: WhatsApp group link (thank-you page)
+        type: string
+        required: true
+        description: "The Join WhatsApp Group button on the thank-you page."
+        pattern:
+          regex: '^https://chat\.whatsapp\.com/\S+$'
+          message: Must start with https://chat.whatsapp.com/
+      - name: certificatePageOpen
+        label: Certificate page open
+        type: boolean
+        description: "ON = attendees can make their certificate on Get Certificate. OFF = the page is closed for everyone."
+      - name: certificateBatches
+        label: Certificate batches (one per session code)
+        type: object
+        list: true
+        description: "One entry per session code. The certificate number is made automatically: SLA-YYMMDD-XXXXXX, where YYMMDD is the Start date below. Deleting an entry closes that code."
+        fields:
+          - name: codeHash
+            label: Session code (hashed)
+            type: string
+            required: true
+            description: "Never type the code itself here. Open superlearneracademy.in/cert-code.html, type your new code (e.g. BRIGHT5127), and paste the long hash it shows."
+            pattern:
+              regex: '^[0-9a-f]{64}$'
+              message: Paste the 64-character hash from cert-code.html, not the code itself
+          - name: workshop
+            label: Workshop title (printed on the certificate)
+            type: string
+            required: true
+          - name: date
+            label: Start date (YYYY-MM-DD) - the code works from this day
+            type: string
+            required: true
+            pattern:
+              regex: '^\d{4}-\d{2}-\d{2}$'
+              message: Use YYYY-MM-DD, for example 2026-12-13
+          - name: heldOn
+            label: Printed date text (optional)
+            type: string
+            description: "Printed as 'held on ...', e.g. 13, 14 & 16 December 2026. Empty = the start date is printed."
+          - name: openUntil
+            label: Code works until (YYYY-MM-DD)
+            type: string
+            required: true
+            pattern:
+              regex: '^\d{4}-\d{2}-\d{2}$'
+              message: Use YYYY-MM-DD, for example 2027-01-31

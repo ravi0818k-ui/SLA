@@ -135,16 +135,42 @@ function showProtectionAlert() {
     }
 
     /**
-     * Fetches data.json, parses it, and injects content into the DOM.
+     * site-settings.json (2026-12-10): the 5 values edited in Pages CMS (.pages.yml) are laid over data.json.
+     * Pages CMS only ever writes site-settings.json, so data.json can't be damaged from the form.
+     * Each value is checked; a missing file or an invalid value keeps the data.json value.
+     * @returns {string[]} the data.json paths that were overridden
+     */
+    function applySiteSettings(data, s) {
+        var done = [];
+        if (!data || !s || typeof s !== 'object') return done;
+        var price = /^[0-9]{1,5}$/;
+        if (typeof s.freeBatch === 'boolean') { setNestedValue(data, 'freeSignup.enabled', s.freeBatch); done.push('freeSignup.enabled'); }
+        if (price.test(String(s.price == null ? '' : s.price).trim())) { setNestedValue(data, 'registration.price', String(s.price).trim()); done.push('registration.price'); }
+        if (price.test(String(s.regularPrice == null ? '' : s.regularPrice).trim())) { setNestedValue(data, 'registration.originalPrice', String(s.regularPrice).trim()); done.push('registration.originalPrice'); }
+        if (/^https:\/\/\S+$/.test(String(s.paymentLink || '').trim())) { setNestedValue(data, 'registration.link', String(s.paymentLink).trim()); done.push('registration.link'); }
+        if (/^https:\/\/chat\.whatsapp\.com\/\S+$/.test(String(s.whatsappGroupLink || '').trim())) { setNestedValue(data, 'whatsapp.link', String(s.whatsappGroupLink).trim()); done.push('whatsapp.link'); }
+        return done;
+    }
+
+    function loadSiteSettings() {
+        return fetch(siteRoot() + 'site-settings.json?v=' + cacheBucket())
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .catch(function () { return null; });
+    }
+
+    /**
+     * Fetches data.json (+ site-settings.json on top), parses it, and injects content into the DOM.
      * Returns the parsed data object on success, or undefined on failure.
      */
     async function loadData() {
         try {
+            var settingsP = loadSiteSettings();
             var response = await fetch(siteRoot() + 'data.json?v=' + cacheBucket());
             if (!response.ok) {
                 throw new Error('HTTP ' + response.status);
             }
             var data = await response.json();
+            applySiteSettings(data, await settingsP);
             applyFreeSignup(data);
             injectContent(data);
             return data;
@@ -1629,6 +1655,7 @@ function showProtectionAlert() {
     window.SLA = {
         recentJoinTime: recentJoinTime,
         initRecentJoins: initRecentJoins,
+        applySiteSettings: applySiteSettings,
         formatHoldClock: formatHoldClock,
         initHoldTimer: initHoldTimer,
         isOutsideIndia: isOutsideIndia,
