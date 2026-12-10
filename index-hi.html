@@ -591,8 +591,8 @@
         </div>
     </section>
 
-    <!-- ========== OUR PROMISE (USP): one low price = the full course, no upsell at the end. Price comes from data.json registration.price ========== -->
-    <section class="b-section b-soft" id="vaada">
+    <!-- ========== OUR PROMISE (USP): one low price = the full course, no upsell at the end. Price comes from data.json registration.price. PAID MODE ONLY (data-paid): free batches end with an optional full-course offer on Day 3 (2026-12-10) ========== -->
+    <section class="b-section b-soft" id="vaada" data-paid>
         <div class="b-wrap">
             <p class="b-eyebrow">हमारा वादा</p>
             <h2><span data-paid><span data-bind="registration.currency">₹</span><span data-bind="registration.price">99</span> में पूरा कोर्स।</span><span data-free>पूरा कोर्स बिल्कुल मुफ़्त।</span> <span class="hl">आख़िर में कोई “असली कोर्स” नहीं बेचते।</span></h2>
@@ -636,7 +636,7 @@
                         <li>अभ्यास के लिए एडिट होने वाली PDF वर्कशीट</li>
                         <li>WhatsApp कम्युनिटी में जगह</li>
                         <li data-paid><strong>पूरा कोर्स इसी क़ीमत में – आख़िर में कोई अपसेल नहीं</strong></li>
-                        <li data-free><strong>पूरा कोर्स मुफ़्त – आख़िर में कोई अपसेल नहीं</strong></li>
+                        <li data-free><strong>तीनों LIVE दिन मुफ़्त – Day 3 पर एक वैकल्पिक फ़ुल कोर्स के बारे में बताया जाएगा</strong></li>
                         <li>वर्कशॉप पूरी करने का सर्टिफ़िकेट</li>
                         <li>आसान हिंदी में, शुरुआत करने वालों के लिए भी</li>
                     </ul>
@@ -668,7 +668,7 @@
                     <div class="faq-question" role="button" aria-expanded="false" tabindex="0"><span>यह वर्कशॉप किसके लिए है?</span><span class="b-chev" aria-hidden="true"></span></div>
                     <div class="faq-answer"><div><p>कक्षा 6 से ग्रेजुएशन तक के छात्र, और बोर्ड या प्रतियोगी परीक्षा (JEE, NEET, UPSC, CA, लॉ) की तैयारी करने वाले – जो पढ़ा हुआ भूल जाते हैं, जल्दी ध्यान खो देते हैं, या रिवीज़न का सिस्टम चाहते हैं। माता-पिता बच्चे के साथ बैठ सकते हैं।</p></div></div>
                 </div>
-                <div class="faq-item">
+                <div class="faq-item" data-paid>
                     <div class="faq-question" role="button" aria-expanded="false" tabindex="0"><span>क्या आख़िर में कोई और कोर्स बेचेंगे?</span><span class="b-chev" aria-hidden="true"></span></div>
                     <div class="faq-answer"><div><p>नहीं। यही पूरा कोर्स है – तीनों दिन की सारी तकनीकें, वर्कशीट, सर्टिफ़िकेट और WhatsApp कम्युनिटी इसी फ़ीस में शामिल हैं। सेशन के आख़िर में कोई सेल्स पिच नहीं होती।</p></div></div>
                 </div>
@@ -694,7 +694,7 @@
                 </div>
                 <div class="faq-item" data-free>
                     <div class="faq-question" role="button" aria-expanded="false" tabindex="0"><span>यह मुफ़्त क्यों है? कोई शर्त है?</span><span class="b-chev" aria-hidden="true"></span></div>
-                    <div class="faq-answer"><div><p>कोई शर्त नहीं। हम नई अकादमी हैं, इसलिए पहले बैच मुफ़्त रखे हैं – ताकि छात्र इस तरीके को ठीक से आज़मा सकें। तीनों LIVE दिन, वर्कशीट, WhatsApp कम्युनिटी और सर्टिफ़िकेट सब मुफ़्त है। वर्कशॉप से फ़ायदा हो तो आख़िर में हम आपका सच्चा फ़ीडबैक माँगेंगे – बस इतना।</p></div></div>
+                    <div class="faq-answer"><div><p>कोई छिपी शर्त नहीं। हम नई अकादमी हैं, इसलिए पहले बैच मुफ़्त रखे हैं – ताकि छात्र इस तरीके को ठीक से आज़मा सकें। तीनों LIVE दिन, वर्कशीट, WhatsApp कम्युनिटी और सर्टिफ़िकेट सब मुफ़्त है। Day 3 पर हम अपने फ़ुल कोर्स के बारे में भी बताएँगे, उनके लिए जो आगे सीखना चाहते हैं। यह पूरी तरह आपकी मर्ज़ी है, किसी पर कोई दबाव नहीं।</p></div></div>
                 </div>
                 <div class="faq-item">
                     <div class="faq-question" role="button" aria-expanded="false" tabindex="0"><span>जॉइन करने के लिए क्या चाहिए?</span><span class="b-chev" aria-hidden="true"></span></div>
@@ -778,7 +778,7 @@
 
     <button class="scroll-to-top" id="scroll-to-top" aria-label="Scroll to top"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
-    <script src="site-nav.js?v=1.3.6" defer></script>
+    <script src="site-nav.js?v=1.3.7" defer></script>
     <script src="bright.js?v=1.0.0" defer></script>
     <script src="script.js?v=1.2.1" defer></script>
 </body>

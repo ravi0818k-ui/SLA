@@ -379,7 +379,7 @@
     },
     "freeSignup": {
         "enabled": false,
-        "_help": "NOTE (2026-12-10): enabled is OVERRIDDEN by site-settings.json freeBatch (Pages CMS); switch it there. FREE SIGNUP SWITCH for every page. true = the workshop shows as FREE everywhere (no price, no payment, no refund text) and every Register button opens freeSignup.link: the thank-you page, which counts the Google Ads conversion (value 0 in free mode) and shows the 'Join WhatsApp Group' button (whatsapp.link, where the Zoom link is shared). false = back to the paid price (registration.price) and registration.link. 'copy' = the free wording for each data.json path; the paid wording stays where it is, so switching back needs no other change.",
+        "_help": "NOTE (2026-12-10): enabled is OVERRIDDEN by site-settings.json freeBatch (Pages CMS); switch it there. FREE SIGNUP SWITCH for every page. true = the workshop shows as FREE everywhere (no price, no payment, no refund text) and every Register button opens freeSignup.link: the thank-you page, which counts the Google Ads conversion (value 0 in free mode) and shows the 'Join WhatsApp Group' button (whatsapp.link, where the Zoom link is shared). false = back to the paid price (registration.price) and registration.link. 'copy' = the free wording for each data.json path (2026-12-10: free batches end with an optional full-course offer on Day 3, so the free copy says so; the paid copy keeps 'no upsell'); the paid wording stays where it is, so switching back needs no other change.",
         "link": "https://www.superlearneracademy.in/thank-you.html",
         "copy": {
             "registration.buttonText": "Reserve My Free Seat",
@@ -410,13 +410,13 @@
             "pro.stickyText": "Book My Free Seat",
             "pro.trustLine": "Free · After you register, the Zoom link is shared in our WhatsApp group",
             "simple.buttonText": "Register Free",
-            "promise.hinglishShort": "Poora workshop bilkul free · End mein koi course nahi bechte",
-            "promise.hindiShort": "पूरी वर्कशॉप बिल्कुल मुफ़्त · आख़िर में कोई कोर्स नहीं बेचते",
-            "promise.englishShort": "The full workshop, free · No sales pitch at the end",
+            "promise.hinglishShort": "Teeno LIVE din bilkul free · Day 3 par optional full course",
+            "promise.hindiShort": "तीनों LIVE दिन बिल्कुल मुफ़्त · Day 3 पर वैकल्पिक फ़ुल कोर्स",
+            "promise.englishShort": "All 3 LIVE days free · Optional full course offered on Day 3",
             "faq.price.question": "Why is the workshop free? What's the catch?",
-            "faq.price.answer": "We are a new academy, so the first batches are free: we want students to try the method properly. There is no catch and no payment. All 3 LIVE days, the worksheets, the WhatsApp community and the certificate are included. If the workshop helps you, we will ask for your honest feedback at the end, that's all.",
+            "faq.price.answer": "We are a new academy, so these batches are free: we want students to try the method properly. All 3 LIVE days, the worksheets, the WhatsApp community and the certificate are free. On Day 3 we'll also tell you about our full course, for anyone who wants to go further. It's optional, and nobody is pushed to buy.",
             "faq.registrationClose.answer": "Registration for each week's batch stays open until <strong>{{countdown.closesText}}</strong>, when the first live session begins. Free seats are limited, so we recommend registering early.",
-            "faq.noUpsell.answer": "No. This is the full course: every technique from all 3 days, the worksheets, the certificate and the WhatsApp community are included free. There is no sales pitch at the end of the sessions."
+            "faq.noUpsell.answer": "Only briefly, and only on Day 3. In the last few minutes we'll tell you about our full course, for anyone who wants to go further. It's optional: the 3 free days are useful on their own, and nobody is pushed to buy."
         }
     },
     "recentJoins": {

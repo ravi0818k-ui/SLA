@@ -138,3 +138,12 @@ describe('thank-you page (where the free Register buttons land)', () => {
         expect(calls.find((c) => c[0] === 'event' && c[1] === 'conversion')).toBeUndefined();
     });
 });
+
+// 2026-12-10: free batches end with an optional full-course offer on Day 3, so free mode must not promise "no pitch".
+describe.each(PAGES)('%s in free mode is honest about the Day-3 course offer', (file) => {
+    it('never says "no upsell / no sales pitch / nothing sold at the end"', () => {
+        const { doc } = render(file, true);
+        const text = visibleText(doc, true);
+        expect(text).not.toMatch(/upsell|sales pitch|no pitch|koi (?:aur|extra) course nahi|course nahi bechte|“asli course”|“real course”|अपसेल|कोई और कोर्स नहीं|that's all|bas itna|– बस इतना/i);
+    });
+});

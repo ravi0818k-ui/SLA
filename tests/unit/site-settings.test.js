@@ -2,7 +2,7 @@
  * site-settings.json + .pages.yml (2026-12-10): Pages CMS edits only site-settings.json (5 values);
  * script.js lays them over data.json. Pages CMS must never point at data.json (it would drop unlisted keys).
  */
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
@@ -20,15 +20,21 @@ describe('Pages CMS config', () => {
     });
     it('has a form field for every key in site-settings.json, and nothing else', () => {
         const top = [...yml.matchAll(/^      - name:\s*(\S+)/gm)].map((m) => m[1]);
-        expect(top.sort()).toEqual(Object.keys(settings).sort());
+        for (const k of Object.keys(settings)) expect(top, k).toContain(k); // every saved value has a form field
+        // fields that may be missing from the file until the first save (missing = default)
+        expect(top.filter((k) => !(k in settings)).every((k) => ['hideMenu'].includes(k))).toBe(true);
         const batch = [...yml.matchAll(/^          - name:\s*(\S+)/gm)].map((m) => m[1]);
         for (const b of settings.certificateBatches) expect(batch).toEqual(expect.arrayContaining(Object.keys(b)));
     });
-    it('certificate batches start equal to data.json and never hold a plain code', () => {
-        const data = JSON.parse(read('data.json'));
-        expect(settings.certificatePageOpen).toBe(data.certificate.enabled);
-        expect(settings.certificateBatches).toEqual(data.certificate.sessions);
-        for (const b of settings.certificateBatches) expect(b.codeHash).toMatch(/^[0-9a-f]{64}$/);
+    it('certificate settings are valid (Pages CMS is the source of truth) and never hold a plain code', () => {
+        expect(typeof settings.certificatePageOpen).toBe('boolean');
+        expect(settings.certificateBatches.length).toBeGreaterThan(0);
+        for (const b of settings.certificateBatches) {
+            expect(b.codeHash).toMatch(/^[0-9a-f]{64}$/);
+            expect(b.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+            expect(b.openUntil).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+            expect(String(b.workshop).trim()).not.toBe('');
+        }
     });
     it('cert-code.html makes the same hash as scripts/cert-code-hash.js and is noindex', () => {
         const html = read('cert-code.html');
@@ -36,13 +42,9 @@ describe('Pages CMS config', () => {
         expect(html).toMatch(/certificate\.js\?v=/);
         expect(read('sitemap.xml')).not.toContain('cert-code.html');
     });
-    it('site-settings.json starts with the same values as data.json, so adding it changes nothing', () => {
-        const data = JSON.parse(read('data.json'));
-        expect(settings.freeBatch).toBe(data.freeSignup.enabled);
-        expect(settings.price).toBe(String(data.registration.price));
-        expect(settings.regularPrice).toBe(String(data.registration.originalPrice));
-        expect(settings.paymentLink).toBe(data.registration.link);
-        expect(settings.whatsappGroupLink).toBe(data.whatsapp.link);
+    it('site-settings.json values are valid, so every one of them overrides data.json', () => {
+        const d = { freeSignup: {}, registration: {}, whatsapp: {} };
+        expect(window.SLA.applySiteSettings(d, settings).length).toBe(5);
     });
 });
 
@@ -93,5 +95,38 @@ describe('applyCertSettings (certificate.js)', () => {
     });
     it('the session date sets the certificate number (SLA-YYMMDD-XXXXXX)', () => {
         expect(window.SLACert.makeCertNo('2026-12-13')).toMatch(/^SLA-261213-[A-Z2-9]{6}$/);
+    });
+});
+
+describe('hideMenu (site-nav.js)', () => {
+    beforeEach(() => { // tests/setup.js resets the page before every test
+        global.fetch = () => Promise.resolve({ ok: false });
+        document.body.innerHTML = '<button id="site-nav-toggle" class="site-nav-toggle" aria-expanded="false"></button><div id="site-nav-panel" class="site-nav-panel" hidden></div>';
+        new Function(read('site-nav.js'))();
+    });
+    it('is a field in the Pages CMS form', () => {
+        expect(yml).toMatch(/- name: hideMenu\s+label: Hide menu[^\n]*\s+type: boolean/);
+    });
+    it('hides the menu only when hideMenu is true; missing or false = shown', () => {
+        const h = document.documentElement;
+        expect(window.SLAMenuSetting.apply({ hideMenu: true })).toBe(false);
+        expect(h.classList.contains('sla-menu-off')).toBe(true);
+        expect(h.classList.contains('sla-menu-wait')).toBe(false);
+        expect(window.SLAMenuSetting.apply({ hideMenu: false })).toBe(true);
+        expect(h.classList.contains('sla-menu-off')).toBe(false);
+        expect(window.SLAMenuSetting.apply(null)).toBe(true);
+        expect(window.SLAMenuSetting.apply({ hideMenu: 'yes' })).toBe(true);
+    });
+    it('a hidden menu cannot be opened', () => {
+        window.SLAMenuSetting.apply({ hideMenu: true });
+        document.getElementById('site-nav-toggle').click();
+        expect(document.getElementById('site-nav-toggle').getAttribute('aria-expanded')).toBe('false');
+        window.SLAMenuSetting.apply({ hideMenu: false });
+        document.getElementById('site-nav-toggle').click();
+        expect(document.getElementById('site-nav-toggle').getAttribute('aria-expanded')).toBe('true');
+    });
+    it('the hiding CSS covers the button, panel and backdrop', () => {
+        const css = document.getElementById('sla-menu-css').textContent;
+        for (const c of ['.site-nav-toggle', '.site-nav-panel', '.site-nav-backdrop']) expect(css).toContain('html.sla-menu-off ' + c);
     });
 });

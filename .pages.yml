@@ -13,6 +13,10 @@ content:
         label: Free batch ON
         type: boolean
         description: "ON = the whole site shows the workshop as FREE (no payment, lead form). OFF = paid version with the price below."
+      - name: hideMenu
+        label: Hide menu (☰)
+        type: boolean
+        description: "ON = the ☰ menu button is hidden on every page. Turn it OFF when you want visitors to see the menu again. Pages still open from their links."
       - name: price
         label: Price in ₹ (numbers only)
         type: string
@@ -25,7 +29,7 @@ content:
         label: Regular price in ₹ (shown struck out)
         type: string
         required: true
-        description: "The ~~₹199~~ price. Keep it genuine: a price that is really charged."
+        description: "The old price shown with a line through it, e.g. 199. Keep it genuine: a price that is really charged."
         pattern:
           regex: '^[0-9]{1,5}$'
           message: Numbers only, for example 199

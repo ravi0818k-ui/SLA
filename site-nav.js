@@ -246,6 +246,7 @@
         }
 
         function open() {
+            if (document.documentElement.classList.contains('sla-menu-off')) return; // hidden from Pages CMS (hideMenu)
             lastFocused = document.activeElement;
             toggle.setAttribute('aria-expanded', 'true');
             toggle.setAttribute('aria-label', 'Close menu');
@@ -315,6 +316,43 @@
             }
         });
     }
+
+    /*
+     * MENU SWITCH (2026-12-10): site-settings.json -> hideMenu (Pages CMS: "Hide menu (☰)").
+     * true = the ☰ button and its panel are hidden on every page; false or missing = shown.
+     * While site-settings.json loads (max 3 s) the button is invisible, so it never flashes on a hidden-menu day.
+     * Only hides the menu: every page still opens from its URL.
+     */
+    var MENU_CSS = 'html.sla-menu-wait .site-nav-toggle{visibility:hidden}' +
+        'html.sla-menu-off .site-nav-toggle,html.sla-menu-off .site-nav-panel,html.sla-menu-off .site-nav-backdrop{display:none!important}';
+
+    function applyMenuSetting(settings) {
+        var h = document.documentElement, hide = !!(settings && settings.hideMenu === true);
+        h.classList.remove('sla-menu-wait');
+        h.classList.toggle('sla-menu-off', hide);
+        return !hide;
+    }
+
+    function loadMenuSetting() {
+        var h = document.documentElement;
+        if (!document.getElementById('sla-menu-css')) {
+            var st = document.createElement('style');
+            st.id = 'sla-menu-css';
+            st.textContent = MENU_CSS;
+            (document.head || h).appendChild(st);
+        }
+        h.classList.add('sla-menu-wait');
+        var done = false;
+        function finish(s) { if (!done) { done = true; applyMenuSetting(s); } }
+        setTimeout(function () { finish(null); }, 3000);
+        if (!window.fetch) { finish(null); return; }
+        fetch(rootPrefix() + 'site-settings.json?v=' + Math.floor(Date.now() / 300000))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(finish, function () { finish(null); });
+    }
+
+    window.SLAMenuSetting = { apply: applyMenuSetting, load: loadMenuSetting };
+    loadMenuSetting();
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initSiteNav);
