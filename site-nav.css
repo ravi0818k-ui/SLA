@@ -694,16 +694,59 @@ footer .sla-follow span {
     font-weight: 500;
 }
 
-/* Footer line on pages without the bright Contact column */
-footer .sla-review {
-    margin: 0 0 12px;
+/* Footer review line (2026-12-11): "Attended a workshop? Review us on [G Google] [★ Trustpilot]".
+   Icons: Simple Icons (CC0) paths in the brands' own colours, inline SVG. */
+footer p.sla-review {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 10px;
+    margin: 0 0 14px;
     font-size: 0.84rem;
     text-align: center;
 }
 
-footer .sla-review a {
-    color: inherit;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+footer .sla-review a.sla-rv {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #141A3A;
+    font-weight: 700;
+    text-decoration: none;
+    line-height: 1.2;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
 }
+
+footer .sla-review a.sla-rv:hover,
+footer .sla-review a.sla-rv:focus-visible {
+    background: #FFE7A3;
+}
+
+footer .sla-review a.sla-rv svg {
+    flex: none;
+}
+
+/* MSME Udyam line: our own text badge (no government logo: the Ministry's logo needs its permission). */
+.sla-udyam-badge {
+    display: inline-block;
+    margin-right: 4px;
+    padding: 1px 8px;
+    border: 1.5px solid currentColor;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    vertical-align: 1px;
+}
+
+/* Bright footers fade the whole .b-copy block (bright.css opacity .7); keep that look for the text but show
+   the Google / Trustpilot pills at full strength (2026-12-11). */
+.b-copy:has(> .sla-review) { opacity: 1; }
+.b-copy:has(> .sla-review) > * { opacity: 0.7; }
+.b-copy:has(> .sla-review) > .sla-review { opacity: 1; }
+.b-copy:has(> .sla-review) > .sla-review > span { opacity: 0.7; }
+footer.om-footer p.sla-review { justify-content: flex-start; margin: 10px 0; }

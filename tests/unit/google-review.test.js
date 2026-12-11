@@ -7,7 +7,8 @@ import { readFileSync, readdirSync } from 'fs';
 import { resolve } from 'path';
 
 const root = resolve(__dirname, '..', '..');
-const REVIEW = 'https://g.page/r/CaHWZVTPGzDFEAI/review';
+const REVIEW = 'https://g.page/r/CaHWZVTPGzDFEAE/review';
+const TRUSTPILOT = 'https://www.trustpilot.com/evaluate/superlearneracademy.in';
 const pages = readdirSync(root, { recursive: true }).map(String)
     .filter((f) => f.endsWith('.html') && !/node_modules|(^|[\/])\./.test(f) && !/Favicon SLA|Resources-pdf|QuizQuestions/.test(f));
 const read = (f) => readFileSync(resolve(root, f), 'utf-8');
@@ -16,6 +17,7 @@ describe('Google review link', () => {
     it('data.json has the review URL', () => {
         const data = JSON.parse(read('data.json'));
         expect(data.contact.googleReview).toBe(REVIEW);
+        expect(data.contact.trustpilotReview).toBe(TRUSTPILOT);
     });
 
     it('every menu has the review link, opening in a new tab', () => {
@@ -33,6 +35,8 @@ describe('Google review link', () => {
             const foot = html.slice(html.lastIndexOf('<footer'));
             if (!/class="(?:sla-follow|b-foot-head)"/.test(html)) continue; // site footers only (not the mind-map editor's status bar)
             expect(foot, f).toContain(`href="${REVIEW}"`);
+            expect(foot, f).toContain(`href="${TRUSTPILOT}"`);   // footer review line: Google + Trustpilot (2026-12-11)
+            expect(foot, f).toMatch(/class="sla-review"/);
         }
     });
 

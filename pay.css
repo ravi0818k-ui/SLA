@@ -1,0 +1,44 @@
+/* pay.html (2026-12-11). Uses bright.css tokens (--blue, --ink, --line, --shadow ...). */
+.pay-hero { padding: 48px 0 56px; background: var(--cloud); }
+.pay-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: start; }
+.pay-intro h1 { font-family: var(--fh); font-weight: 800; font-size: clamp(2.2rem, 4.6vw, 3.4rem); line-height: 1.08; margin: 14px 0 16px; color: var(--ink); }
+.pay-intro h1 .hl { color: var(--blue); }
+.pay-steps { list-style: none; counter-reset: s; padding: 0; margin: 24px 0 0; display: grid; gap: 14px; }
+.pay-steps li { counter-increment: s; background: var(--white); border: 2px solid var(--ink); border-radius: 18px; padding: 16px 18px 16px 62px; position: relative; }
+.pay-steps li::before { content: counter(s); position: absolute; left: 16px; top: 16px; width: 32px; height: 32px; border-radius: 50%; background: var(--yel); border: 2px solid var(--ink); font: 800 1rem var(--fh); display: grid; place-items: center; }
+.pay-steps strong { display: block; color: var(--ink); margin-bottom: 2px; }
+.pay-steps span { color: var(--muted); font-size: .95rem; }
+.pay-safe { margin: 20px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--mint-l); color: var(--ink); font-size: .95rem; }
+
+.pay-card { background: var(--white); border: 2px solid var(--ink); border-radius: var(--r); box-shadow: var(--shadow); padding: 26px; text-align: center; }
+.pay-edited { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--yel-l); color: var(--ink); font-size: .9rem; font-weight: 600; }
+.pay-scan { font-family: var(--fh); font-weight: 800; font-size: 1.5rem; margin: 0 0 12px; color: var(--ink); }
+.pay-qr { display: block; width: min(100%, 320px); height: auto; aspect-ratio: 1; margin: 0 auto; border: 2px solid var(--line); border-radius: 16px; background: #fff; image-rendering: pixelated; }
+.pay-details { margin: 18px 0 0; display: grid; gap: 8px; text-align: left; }
+.pay-details div { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.pay-details dt { color: var(--muted); font-size: .9rem; }
+.pay-details dd { margin: 0; color: var(--ink); font-weight: 600; word-break: break-all; }
+.pay-amount { font-family: var(--fh); font-size: 1.5rem; font-weight: 800; color: var(--blue); }
+.pay-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.pay-actions .b-btn { flex: 1 1 200px; justify-content: center; }
+.pay-small { font-size: .84rem; color: var(--muted); margin: 12px 0 0; }
+.pay-mini { background: var(--blue-xxl); border: 1.5px solid var(--blue-xl); color: var(--blue-d); border-radius: 999px; padding: 4px 12px; font: 600 .82rem var(--fb); cursor: pointer; }
+.pay-mini:hover { background: var(--blue-xl); }
+
+.pay-edit { margin-top: 22px; text-align: left; border-top: 2px dashed var(--line); padding-top: 14px; }
+.pay-edit summary { cursor: pointer; font-weight: 700; color: var(--ink); padding: 6px 0; }
+.pay-form label { display: block; font-weight: 600; margin: 14px 0 6px; color: var(--ink); font-size: .95rem; }
+.pay-form input { width: 100%; box-sizing: border-box; font: 500 1.02rem var(--fb); color: var(--ink); padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--white); }
+.pay-form input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-xl); }
+.pay-handles { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .84rem; color: var(--muted); }
+.pay-err { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; background: #FFE3EA; color: #8A1230; font-size: .86rem; }
+.pay-form-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
+
+@media (max-width: 880px) {
+    .pay-grid { grid-template-columns: 1fr; }
+    .pay-card { order: -1; }
+}
+@media (max-width: 480px) {
+    .pay-hero { padding-top: 28px; }
+    .pay-card { padding: 18px; }
+}

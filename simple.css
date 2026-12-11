@@ -127,5 +127,7 @@ h2 { font-size: 1.65rem; text-align: center; }
 .s-foot .sla-follow { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 16px; margin: 10px 0 0; font-size: .84rem; }
 .s-foot .sla-follow a { color: rgba(255, 255, 255, .85); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .s-foot .sla-follow span { font-weight: 600; }
-.s-foot .sla-review { margin: 8px 0 0; font-size: .84rem; text-align: center; }
-.s-foot .sla-review a { color: rgba(255, 255, 255, .9); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.s-foot .sla-review { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 10px; margin: 10px 0 0; font-size: .84rem; text-align: center; }
+.s-foot .sla-review a.sla-rv { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 999px; background: #fff; color: #141A3A; font-weight: 700; text-decoration: none; line-height: 1.2; }
+.s-foot .sla-review a.sla-rv:hover { background: #FFE7A3; }
+.s-foot .sla-udyam-badge { display: inline-block; margin-right: 4px; padding: 1px 8px; border: 1.5px solid currentColor; border-radius: 6px; font-weight: 800; font-size: .72rem; letter-spacing: .06em; }

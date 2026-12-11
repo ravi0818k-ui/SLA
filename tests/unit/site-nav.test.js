@@ -97,8 +97,8 @@ describe('site map in the hamburger menu', () => {
             'about.html', 'quiz.html', 'resources.html', 'thank-you.html', 'mindmap/index.html', 'generatenotes/index.html',
             'privacy-policy.html', 'terms.html', 'refund-policy.html']) {
             const html = read(f);
-            expect(html, f).toMatch(/site-nav\.js\?v=1.3.7/);
-            expect(html, f).toMatch(/site-nav\.css\?v=1\.2\.2/);
+            expect(html, f).toMatch(/site-nav\.js\?v=1.3.8/);
+            expect(html, f).toMatch(/site-nav\.css\?v=1\.2\.3/);
         }
     });
 
@@ -191,7 +191,7 @@ describe('LinkedIn + Instagram + YouTube + Facebook links (2026-11-26; Facebook 
 describe('standard footer: policy links on every page (2026-11-26)', () => {
     const POLICIES = ['privacy-policy.html', 'terms.html', 'refund-policy.html'];
     const SOURCES = ['index.html', 'index-classic.html', 'index-hi.html', 'index-parents.html', 'index-board.html', 'index-board27.html', 'index-board27-en.html', 'index-pro.html', 'index-simple.html'];
-    const OTHER = ['about.html', 'quiz.html', 'resources.html', 'thank-you.html', 'generatenotes/index.html', ...POLICIES];
+    const OTHER = ['about.html', 'quiz.html', 'resources.html', 'thank-you.html', 'generatenotes/index.html', 'get-certificate.html', 'pay.html', 'speed-reading.html', ...POLICIES];
     const lastFooter = () => { const all = document.querySelectorAll('footer'); return all[all.length - 1]; };
 
     it('the three policy pages exist, are indexable and are in the sitemap', () => {
@@ -212,6 +212,7 @@ describe('standard footer: policy links on every page (2026-11-26)', () => {
             expect(hrefs, f).toEqual([...POLICIES, 'about.html#contact']);
             expect(foot.textContent, f).toMatch(/© 2026 Super Learner Academy/);
             expect(foot.querySelector('.sla-foot-note'), f).not.toBeNull();
+            expect(foot.textContent, f).toMatch(/UDYAM-BR-08-0016565/);   // MSME Udyam registration (2026-12-11)
         }
     });
 

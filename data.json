@@ -579,8 +579,10 @@
         "linkedinLabel": "LinkedIn",
         "facebook": "https://www.facebook.com/superlearneracademy",
         "facebookLabel": "Facebook",
-        "googleReview": "https://g.page/r/CaHWZVTPGzDFEAI/review",
-        "googleReviewLabel": "Review us on Google"
+        "googleReview": "https://g.page/r/CaHWZVTPGzDFEAE/review",
+        "googleReviewLabel": "Review us on Google",
+        "trustpilotReview": "https://www.trustpilot.com/evaluate/superlearneracademy.in",
+        "trustpilotReviewLabel": "Review us on Trustpilot"
     },
     "faq": {
         "attend": {

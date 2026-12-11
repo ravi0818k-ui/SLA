@@ -1,4 +1,4 @@
-# Pages CMS (https://app.pagescms.org): a simple form for the 5 settings changed most often.
+# Pages CMS (https://app.pagescms.org): a simple form for the settings changed most often.
 # It edits ONLY site-settings.json. data.json is never edited by Pages CMS (Pages CMS rewrites a whole file
 # from its form and drops keys that are not in the form, so it must never point at data.json).
 # script.js reads site-settings.json on top of data.json; a missing file or an invalid value falls back to data.json.
@@ -49,6 +49,30 @@ content:
         pattern:
           regex: '^https://chat\.whatsapp\.com/\S+$'
           message: Must start with https://chat.whatsapp.com/
+      - name: upiId
+        label: "Payment QR: UPI ID"
+        type: string
+        required: true
+        description: "Shown on the Pay by UPI page (superlearneracademy.in/pay.html) and inside its QR. Mobile number + your UPI app's ending, e.g. 8210731080@ybl. Check it in your UPI app: a wrong ID sends money to nobody or to someone else."
+        pattern:
+          regex: '^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9.-]{1,63}$'
+          message: "Must look like 9876543210@ybl (number or name, then @ and the app's ending)"
+      - name: upiName
+        label: "Payment QR: name"
+        type: string
+        required: true
+        description: "The name students see, e.g. Super Learner Academy. Their UPI app also shows the real bank-account name."
+      - name: upiAmount
+        label: "Payment QR: amount in ₹ (empty = student types it)"
+        type: string
+        description: "e.g. 455. Leave empty for no fixed amount."
+        pattern:
+          regex: '^([0-9]{1,6}(\.[0-9]{1,2})?)?$'
+          message: Numbers only, for example 455
+      - name: upiNote
+        label: "Payment QR: note"
+        type: string
+        description: "Shows in the payment, e.g. Super Learner Academy Course (max 50 characters)."
       - name: certificatePageOpen
         label: Certificate page open
         type: boolean
