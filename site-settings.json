@@ -1,6 +1,6 @@
 {
   "freeBatch": true,
-  "hideMenu": false,
+  "hideMenu": true,
   "price": "99",
   "regularPrice": "199",
   "paymentLink": "https://superprofile.bio/e/XPYcKtFY",
