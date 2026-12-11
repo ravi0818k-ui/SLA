@@ -70,9 +70,10 @@ describe('bright Hinglish page (index-home-hinglish.html)', () => {
             if (src.includes('Images/story/')) expect(img.getAttribute('alt').length).toBeGreaterThan(10);
         });
     });
-    it('reviews stay hidden (no fabricated testimonials) and FAQ markup matches script.js', () => {
+    it('the old placeholder reviews block is gone; real Google reviews load from google-reviews.json; FAQ markup matches script.js', () => {
         loadPage('index-home-hinglish.html');
-        expect(document.getElementById('reviews').hasAttribute('hidden')).toBe(true);
+        expect(document.getElementById('reviews')).toBeNull();   // placeholder cards replaced by real Google reviews (2026-12-11)
+        expect(document.querySelector('[data-g-reviews="hinglish"]')).not.toBeNull();
         expect(document.querySelectorAll('.faq-item .faq-question[role="button"]').length).toBeGreaterThanOrEqual(8);
         for (const id of ['countdown-days', 'countdown-hours', 'countdown-minutes', 'countdown-seconds', 'countdown-timer', 'countdown-expired', 'scroll-to-top']) {
             expect(document.getElementById(id)).not.toBeNull();
@@ -80,6 +81,7 @@ describe('bright Hinglish page (index-home-hinglish.html)', () => {
     });
     it('bright.js reveals reviews only when the flag is true', () => {
         loadPage('index-home-hinglish.html');
+        document.body.insertAdjacentHTML('beforeend', '<section id="reviews" hidden></section>');   // the flag still works if a #reviews block is added again
         new Function(read('bright.js'))();
         const reviews = document.getElementById('reviews');
         window.SLABright.applyFlags({ bright: { showTestimonials: false } });

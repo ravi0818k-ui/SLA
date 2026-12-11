@@ -73,6 +73,14 @@ content:
         label: "Payment QR: note"
         type: string
         description: "Shows in the payment, e.g. Super Learner Academy Course (max 50 characters)."
+      - name: googleRating
+        label: "Google rating shown near the Book buttons (e.g. 4.9)"
+        type: string
+        required: true
+        description: "Type exactly the rating your Google Business Profile shows today (open Google Maps / Search for Super Learner Academy). Never round it up."
+        pattern:
+          regex: '^[1-5]\.[0-9]$'
+          message: "One digit, a dot, one digit, e.g. 4.9"
       - name: certificatePageOpen
         label: Certificate page open
         type: boolean

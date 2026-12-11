@@ -1,0 +1,107 @@
+/* Google reviews carousel (g-reviews.js, 2026-12-11). Standalone: works on bright, classic, simple and about pages.
+   Cards follow Google's own review look (white card, round avatar, name + review count, yellow stars, grey date). */
+.g-reviews { padding: 56px 0 48px; background: #F5F7FF; color: #202124; }
+.g-reviews[hidden] { display: none !important; }
+.g-reviews .g-wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; }
+.g-reviews *, .g-reviews *::before, .g-reviews *::after { box-sizing: border-box; }
+
+.g-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 24px; }
+.g-eyebrow { margin: 0 0 6px; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #3A5BFF; }
+.g-title { margin: 0; font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.15; font-weight: 800; color: #141A3A; }
+.g-summary { display: inline-flex; align-items: center; gap: 12px; padding: 10px 18px 10px 14px; background: #fff; border: 1px solid #DADCE0;
+    border-radius: 999px; color: #202124; text-decoration: none; box-shadow: 0 1px 2px rgba(60, 64, 67, .12); }
+.g-summary:hover { box-shadow: 0 2px 8px rgba(60, 64, 67, .18); }
+.g-sum-text { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.g-avg { font-size: 1.25rem; font-weight: 700; }
+.g-count { font-size: .9rem; color: #5F6368; }
+.g-logo path { fill: #4285F4; }
+.g-logo { flex: none; }
+
+.g-stage { position: relative; }
+.g-track { list-style: none; margin: 0; padding: 4px 2px 12px; display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory;
+    scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+.g-track::-webkit-scrollbar { display: none; }
+.g-track:focus-visible { outline: 3px solid #FFC93C; outline-offset: 4px; border-radius: 12px; }
+.g-card { flex: 0 0 calc((100% - 32px) / 3); scroll-snap-align: start; display: flex; flex-direction: column; background: #fff;
+    border: 1px solid #DADCE0; border-radius: 16px; padding: 18px 18px 14px; box-shadow: 0 1px 3px rgba(60, 64, 67, .10); min-height: 240px; }
+.g-card-head { display: flex; align-items: center; gap: 12px; }
+.g-avatar { width: 40px; height: 40px; border-radius: 50%; flex: none; object-fit: cover; background: #E8EAED; }
+.g-avatar-letter { display: inline-grid; place-items: center; background: #8D6E63; color: #fff; font-weight: 600; font-size: 1.1rem; }
+.g-who { flex: 1; min-width: 0; }
+.g-name { margin: 0; font-size: .98rem; font-weight: 600; color: #202124; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-meta { margin: 1px 0 0; font-size: .8rem; color: #70757A; }
+.g-card-head .g-logo { align-self: flex-start; }
+.g-rating-row { display: flex; align-items: center; gap: 10px; margin: 12px 0 8px; }
+.g-stars { display: inline-flex; gap: 1px; line-height: 0; }
+.g-star path { fill: #FBBC04; }
+.g-star-off path { fill: #DADCE0; }
+.g-date { font-size: .82rem; color: #70757A; }
+.g-text { margin: 0; font-size: .95rem; line-height: 1.55; color: #3C4043; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.g-card.is-open .g-text { -webkit-line-clamp: unset; display: block; }
+.g-card-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: auto; padding-top: 10px; }
+.g-more, .g-full { background: none; border: 0; padding: 2px 0; font: inherit; font-size: .88rem; font-weight: 600; color: #1A73E8; cursor: pointer; text-decoration: none; }
+.g-more:hover, .g-full:hover { text-decoration: underline; }
+.g-more[hidden] { display: none; }
+
+.g-nav { position: absolute; top: 50%; z-index: 2; width: 44px; height: 44px; margin-top: -28px; border-radius: 50%; border: 1px solid #DADCE0; background: #fff;
+    color: #202124; font-size: 1.7rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 6px rgba(60, 64, 67, .2); display: grid; place-items: center; padding: 0 0 4px; }
+.g-nav:hover { background: #F1F3F4; }
+.g-nav:focus-visible, .g-dot:focus-visible, .g-summary:focus-visible, .g-all:focus-visible { outline: 3px solid #FFC93C; outline-offset: 2px; }
+.g-prev { left: -22px; }
+.g-next { right: -22px; }
+.g-nav[hidden] { display: none; }
+.g-dots { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.g-dots[hidden] { display: none; }
+.g-dot { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 0; background: #C5CAE9; cursor: pointer; transition: width .2s, background .2s; }
+.g-dot[aria-current="true"] { width: 24px; border-radius: 6px; background: #3A5BFF; }
+.g-dot[hidden] { display: none; }
+.g-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 16px; margin: 18px 0 0; text-align: center; }
+.g-all { display: inline-flex; align-items: center; padding: 10px 18px; border-radius: 999px; background: #fff; border: 1px solid #DADCE0; color: #1A73E8;
+    font-weight: 600; text-decoration: none; }
+.g-all:hover { background: #F1F3F4; }
+.g-note { font-size: .82rem; color: #5F6368; }
+
+@media (max-width: 1240px) { .g-prev { left: 4px; } .g-next { right: 4px; } }
+@media (max-width: 900px) { .g-card { flex-basis: calc((100% - 16px) / 2); } }
+@media (max-width: 640px) {
+    .g-reviews { padding: 40px 0 36px; }
+    .g-card { flex-basis: 86%; }
+    .g-nav { display: none; }
+    .g-head { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { .g-track { scroll-behavior: auto; } .g-dot { transition: none; } }
+
+/* Inside another section (classic page's testimonials block, About page column): no own band. */
+.g-reviews.g-reviews-inline { background: transparent; padding: 0 0 28px; }
+.g-reviews.g-reviews-inline .g-wrap { padding: 0; }
+.g-reviews.g-reviews-about { margin: 0 0 24px; }
+.g-reviews.g-reviews-about .g-card { flex-basis: calc((100% - 16px) / 2); }
+@media (max-width: 640px) { .g-reviews.g-reviews-about .g-card { flex-basis: 88%; } }
+/* Embedded layouts (classic, About): arrows sit beside the dots, not over the card text. */
+.g-reviews.g-reviews-inline .g-nav { top: auto; bottom: -32px; margin: 0; width: 36px; height: 36px; font-size: 1.4rem; }
+.g-reviews.g-reviews-inline .g-prev { left: calc(50% - 128px); }
+.g-reviews.g-reviews-inline .g-next { right: calc(50% - 128px); }
+.g-reviews.g-reviews-inline .g-dots { min-height: 36px; align-items: center; margin-top: 2px; }
+/* Classic page: the block sits on the dark .testimonials-section band. */
+.testimonials-section .g-reviews-inline .g-title { color: #fff; }
+.testimonials-section .g-reviews-inline .g-eyebrow { color: #FFC93C; }
+.testimonials-section .g-reviews-inline .g-note { color: rgba(255, 255, 255, .75); }
+/* Wide screens: arrows sit outside the cards. */
+@media (min-width: 1300px) { .g-reviews:not(.g-reviews-inline) .g-prev { left: -60px; } .g-reviews:not(.g-reviews-inline) .g-next { right: -60px; } }
+
+/* Google rating badge near every Book / Register button (2026-12-11). Static HTML (works before JS);
+   g-reviews.js sets the number from site-settings.json googleRating. Tapping it scrolls to the reviews on the page. */
+.g-trust-row { margin: 12px 0 4px; }
+.g-trust-row-center { text-align: center; }
+.g-trust-row-price { margin-top: 14px; }
+.g-trust { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; border-radius: 999px; background: #fff;
+    border: 1px solid #DADCE0; box-shadow: 0 1px 3px rgba(60, 64, 67, .15); color: #202124; text-decoration: none; line-height: 1;
+    font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif; white-space: nowrap; }
+.g-trust:hover { box-shadow: 0 2px 8px rgba(60, 64, 67, .25); }
+.g-trust:focus-visible { outline: 3px solid #FFC93C; outline-offset: 2px; }
+.g-trust-g { flex: none; }
+.g-trust-score { font-weight: 700; font-size: 1.05rem; color: #202124; }
+.g-trust-stars { font-size: 1.05rem; letter-spacing: 1px; background: linear-gradient(90deg, #FBBC04 var(--g-fill, 100%), #DADCE0 0);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+.g-trust-label { font-size: .86rem; font-weight: 500; color: #5F6368; }
+@media (max-width: 360px) { .g-trust-label { display: none; } }

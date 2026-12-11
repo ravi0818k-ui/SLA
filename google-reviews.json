@@ -1,0 +1,81 @@
+{
+  "_help": "REAL reviews from our Google Business Profile, copied word for word (typos and all) from screenshots in G-Reviews-img/ on 11 Dec 2026. Never edit a review's words, never add one that isn't on Google, keep every review (also critical ones) and keep `truncated: true` where Google cut the text with '… More'. Avatars: Images/google-reviews/<id>.png cropped from the screenshots. 'date' is the month the review was posted (Google showed 'a week ago' / '3 days ago' on 11 Dec 2026). Rendered by g-reviews.js on every landing page + about.html.",
+  "profileLink": "https://g.page/r/CaHWZVTPGzDFEAE/review",
+  "capturedOn": "2026-12-11",
+  "reviews": [
+    {
+      "id": "pranoy-patra",
+      "name": "Pranoy Patra",
+      "meta": "3 reviews",
+      "rating": 5,
+      "date": "Dec 2026",
+      "text": "A great platform for learning how to learn faster! The techniques for improving memory, speed reading, better concentration, and effective learning are really useful. I especially liked the practical tips and methods that can be applied in everyday life to improve productivity and retain information for longer. Highly recommended for anyone looking to boost their learning skills and mental performance!",
+      "truncated": false
+    },
+    {
+      "id": "owais-sanadi",
+      "name": "OWAIS SANADI",
+      "meta": "1 review",
+      "rating": 5,
+      "date": "Dec 2026",
+      "text": "Very nicely explained And explained very well and cleared all my doubts",
+      "truncated": false
+    },
+    {
+      "id": "faisal",
+      "name": "Faisal",
+      "meta": "3 reviews",
+      "rating": 5,
+      "date": "Dec 2026",
+      "text": "The speaker series was well-organised and easy to understand. Ranjan explained the concepts clearly, using simple language and practical examples, which made the sessions engaging and informative. Overall, it was a great learning experience.",
+      "truncated": false
+    },
+    {
+      "id": "prateek-p-y",
+      "name": "Prateek P Y",
+      "meta": "1 review",
+      "rating": 5,
+      "date": "Dec 2026",
+      "text": "The instructors are incredibly knowledgeable and supportive. I highly recommend this academy!",
+      "truncated": false
+    },
+    {
+      "id": "kiran-b-chitari",
+      "name": "Kiran B Chitari",
+      "meta": "Local Guide · 6 reviews",
+      "localGuide": true,
+      "rating": 5,
+      "date": "Dec 2026",
+      "text": "Super Learner Academy is a great platform for anyone who wants to improve their learning skills, memory, focus and overall personal growth. The concepts are explained in a simple, practical and easy-to-understand manner. I really appreciate",
+      "truncated": true
+    },
+    {
+      "id": "dharamveer-verma",
+      "name": "dharamveer verma",
+      "meta": "Local Guide · 5 reviews",
+      "localGuide": true,
+      "rating": 5,
+      "date": "Dec 2026",
+      "text": "Really it's too much helpful and beneficial for me",
+      "truncated": false
+    },
+    {
+      "id": "rishi-ranjan",
+      "name": "Rishi Ranjan",
+      "meta": "4 reviews",
+      "rating": 5,
+      "date": "Dec 2026",
+      "text": "Attending the 3-day live workshop at Super Learner Academy completely changed how I approach learning. Instead of passive reading, Coach Abhishek Ranjan teaches practical, science-backed methods for active recall, memory techniques, and",
+      "truncated": true
+    },
+    {
+      "id": "rima-sharma",
+      "name": "Rima Sharma",
+      "meta": "1 review",
+      "rating": 5,
+      "date": "Dec 2026",
+      "text": "I enjoyed this session very much and I got to know about myself 😊",
+      "truncated": true
+    }
+  ]
+}

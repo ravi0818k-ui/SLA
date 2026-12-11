@@ -225,6 +225,7 @@
         .about-founder img { width: 110px; height: 110px; flex-basis: 110px; }
     }
     </style>
+    <link rel="stylesheet" href="g-reviews.css?v=1.1.0">
 </head>
 <body data-page="about">
 
@@ -352,6 +353,9 @@
         </section>
 
         <!-- Contact -->
+        <!-- ========== GOOGLE REVIEWS (2026-12-11): REAL reviews from our Google profile, word for word. Data: google-reviews.json, carousel: g-reviews.js + g-reviews.css. Hidden until loaded. ========== -->
+        <section class="g-reviews g-reviews-inline g-reviews-about" id="google-reviews" data-g-reviews="en" hidden></section>
+
         <section class="about-card" id="contact">
             <h2>Contact us</h2>
             <p>A real person reads every message. For anything at all &mdash; workshop questions, payment or refund issues, a correction to something on this site, or media and collaboration requests &mdash; use the email below.</p>
@@ -455,5 +459,6 @@
     </footer>
 
     <script src="site-nav.js?v=1.3.8" defer></script>
+    <script src="g-reviews.js?v=1.1.0" defer></script>
 </body>
 </html>
