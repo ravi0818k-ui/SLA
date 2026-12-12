@@ -1,9 +1,9 @@
 {
-  "freeBatch": true,
+  "freeBatch": false,
   "hideMenu": true,
-  "price": "99",
-  "regularPrice": "199",
-  "seatOffer": true,
+  "price": "199",
+  "regularPrice": "455",
+  "seatOffer": false,
   "seatOfferSeats": "10",
   "seatOfferPrice": "199",
   "urgencyLine": true,
@@ -13,7 +13,11 @@
   "holdTimerMinutes": "4",
   "heroTitle": "Learn how to *remember what you study,* stay focused & read faster in 3 days",
   "heroDescription": "Learn to remember faster, stay focused longer, and revise smarter — in just 1 hour a day for 3 days on Zoom.",
-  "heroBullets": ["Memory techniques — no more rote learning", "Focus & concentration drills", "Smart revision — revise once, remember longer"],
+  "heroBullets": [
+    "Memory techniques — no more rote learning",
+    "Focus & concentration drills",
+    "Smart revision — revise once, remember longer"
+  ],
   "paymentLink": "https://superprofile.bio/e/XPYcKtFY",
   "paymentGateway": "razorpay",
   "razorpayEndpoint": "https://script.google.com/macros/s/AKfycbzTBZrIzO9kvyUQIW5v8tQ8-7MsPFKHAbiWc69Cw07yqr1KhzQm35m8FBXkKDcnEMpo/exec",
