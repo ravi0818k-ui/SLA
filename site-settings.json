@@ -4,7 +4,7 @@
   "price": "99",
   "regularPrice": "199",
   "paymentLink": "https://superprofile.bio/e/XPYcKtFY",
-  "paymentGateway": "superprofile",
+  "paymentGateway": "razorpay",
   "razorpayEndpoint": "https://script.google.com/macros/s/AKfycbzTBZrIzO9kvyUQIW5v8tQ8-7MsPFKHAbiWc69Cw07yqr1KhzQm35m8FBXkKDcnEMpo/exec",
   "whatsappGroupLink": "https://chat.whatsapp.com/DBEP6WQJCNA436AYQpiAzS",
   "upiId": "8210731080@ybl",
