@@ -134,6 +134,9 @@ function showProtectionAlert() {
         return r && /^(\.\.\/)+$/.test(r) ? r : '';
     }
 
+    /** Razorpay backend URL: the Apps Script web app (or /api/razorpay on a local test server). Same rule as razorpay.js. */
+    var RAZORPAY_ENDPOINT = /^(https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec|\/api\/razorpay)$/;
+
     /**
      * site-settings.json (2026-12-10): the 5 values edited in Pages CMS (.pages.yml) are laid over data.json.
      * Pages CMS only ever writes site-settings.json, so data.json can't be damaged from the form.
@@ -149,6 +152,9 @@ function showProtectionAlert() {
         if (price.test(String(s.regularPrice == null ? '' : s.regularPrice).trim())) { setNestedValue(data, 'registration.originalPrice', String(s.regularPrice).trim()); done.push('registration.originalPrice'); }
         if (/^https:\/\/\S+$/.test(String(s.paymentLink || '').trim())) { setNestedValue(data, 'registration.link', String(s.paymentLink).trim()); done.push('registration.link'); }
         if (/^https:\/\/chat\.whatsapp\.com\/\S+$/.test(String(s.whatsappGroupLink || '').trim())) { setNestedValue(data, 'whatsapp.link', String(s.whatsappGroupLink).trim()); done.push('whatsapp.link'); }
+        // Razorpay (2026-12-12): paymentGateway "razorpay" | "superprofile", razorpayEndpoint = the Apps Script /exec URL.
+        if (s.paymentGateway === 'razorpay' || s.paymentGateway === 'superprofile') { setNestedValue(data, 'razorpay.enabled', s.paymentGateway === 'razorpay'); done.push('razorpay.enabled'); }
+        if (RAZORPAY_ENDPOINT.test(String(s.razorpayEndpoint || '').trim())) { setNestedValue(data, 'razorpay.endpoint', String(s.razorpayEndpoint).trim()); done.push('razorpay.endpoint'); }
         return done;
     }
 
@@ -280,7 +286,7 @@ function showProtectionAlert() {
      */
     function initPaidCheckoutTracking(data) {
         if (isFreeSignup(data)) return false;
-        var viaForm = isPaidLeadFormActive(data);
+        var viaForm = isPaidLeadFormActive(data) || isRazorpayActive(data);
         document.addEventListener('click', function (e) {
             var a = e.target.closest && e.target.closest('a.cta-button, a[data-bind-href="registration.link"]');
             if (!a || viaForm) return;
@@ -325,9 +331,49 @@ function showProtectionAlert() {
         return !!endpoint || /[?&]leadform=1(&|$)/.test(q);
     }
 
-    /** Paid mode: Register buttons open the popup; on submit the checkout opens in a new tab. No popup = straight to checkout. */
+    /**
+     * RAZORPAY (2026-12-12): paid mode + razorpay.enabled (site-settings paymentGateway "razorpay") + a valid endpoint.
+     * ?razorpay=1 tries it before flipping the setting; ?razorpay=0 = off. /api/razorpay only counts on localhost.
+     * Mirrors razorpay.js isActive() (tests check both agree).
+     */
+    function isRazorpayActive(data, search, host) {
+        if (!data || isFreeSignup(data)) return false;
+        var r = data.razorpay || {};
+        var ep = String(r.endpoint || '').trim();
+        var h = host === undefined ? window.location.hostname : host;
+        if (!RAZORPAY_ENDPOINT.test(ep)) return false;
+        if (ep.charAt(0) === '/' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(String(h))) return false;
+        var q = String(search === undefined ? window.location.search : search);
+        if (/[?&]razorpay=0(&|$)/.test(q)) return false;
+        return r.enabled === true || /[?&]razorpay=1(&|$)/.test(q);
+    }
+
+    var RAZORPAY_VERSION = '1.0.0';
+    var razorpayLoading = null;
+
+    /** Loads razorpay.js once (it loads Razorpay's checkout.js itself). */
+    function loadRazorpay() {
+        if (window.SLARazorpay) return Promise.resolve(window.SLARazorpay);
+        if (razorpayLoading) return razorpayLoading;
+        razorpayLoading = new Promise(function (resolve, reject) {
+            var js = document.createElement('script');
+            js.src = siteRoot() + 'razorpay.js?v=' + RAZORPAY_VERSION;
+            js.async = true;
+            js.onload = function () { if (window.SLARazorpay) resolve(window.SLARazorpay); else reject(new Error('razorpay missing')); };
+            js.onerror = function () { razorpayLoading = null; reject(new Error('razorpay failed to load')); };
+            document.head.appendChild(js);
+        });
+        return razorpayLoading;
+    }
+
+    /**
+     * Paid mode: Register buttons open the popup; on submit the checkout opens in a new tab (SuperProfile) or, with
+     * Razorpay on, the Razorpay modal opens on the page. No popup = straight to checkout.
+     */
     function initPaidLeadForm(data) {
-        if (!isPaidLeadFormActive(data)) return false;
+        var rzp = isRazorpayActive(data);
+        if (!isPaidLeadFormActive(data) && !rzp) return false;
+        var rzOpts = rzp ? { endpoint: String(data.razorpay.endpoint).trim(), load: loadRazorpay } : null;
         document.addEventListener('click', function (e) {
             if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             var a = e.target.closest && e.target.closest('a.cta-button, a[data-bind-href="registration.link"]');
@@ -335,16 +381,19 @@ function showProtectionAlert() {
             e.preventDefault();
             var href = a.href;
             loadLeadForm()
-                .then(function (lf) { lf.open(href, { mode: 'paid', onCheckout: function () { trackCheckoutStart(data); } }); })
+                .then(function (lf) { lf.open(href, { mode: 'paid', razorpay: rzOpts, onCheckout: function () { trackCheckoutStart(data); } }); })
                 .catch(function () { trackCheckoutStart(data); window.location.href = href; });
         });
-        var warm = function () { loadLeadForm().catch(function () { /* the click handler falls back */ }); };
+        var warm = function () {
+            loadLeadForm().catch(function () { /* the click handler falls back */ });
+            if (rzp) loadRazorpay().then(function (r) { return r.loadCheckout(); }).catch(function () { /* loaded again on submit */ });
+        };
         if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 3000 });
         else setTimeout(warm, 1500);
         return true;
     }
 
-    var LEAD_FORM_VERSION = '1.3.0';
+    var LEAD_FORM_VERSION = '1.4.0';
     var leadFormLoading = null;
 
     /** Loads lead-form.css + lead-form.js once (only pages that need the popup download it). */
@@ -1069,6 +1118,11 @@ function showProtectionAlert() {
      * Guarded by sessionStorage so a refresh/reload of the thank-you page
      * doesn't double-fire the same conversion.
      */
+    /** Razorpay payment id saved by razorpay.js after a verified payment: Google Ads de-duplicates on it. */
+    function paymentIdForConversion() {
+        try { var id = sessionStorage.getItem('sla_payment_id') || ''; return /^pay_[A-Za-z0-9]+$/.test(id) ? id : ''; } catch (e) { return ''; }
+    }
+
     function trackPurchaseConversion(data) {
         if (typeof window.gtag !== 'function') return;
         if (!isFreeSignup(data) && !cameFromCheckout()) return; // paid mode: thank-you opened without the checkout
@@ -1083,7 +1137,7 @@ function showProtectionAlert() {
             'send_to': 'AW-18417193820/GmoECPGNmOocENymgM5E',
             'value': isFreeSignup(data) ? 0 : (Number(data.registration && data.registration.price) || 0), // free mode: a sign-up, not a sale
             'currency': 'INR',
-            'transaction_id': String(Date.now())
+            'transaction_id': paymentIdForConversion() || String(Date.now())
         });
 
         try {
@@ -1702,7 +1756,9 @@ function showProtectionAlert() {
         initPaidCheckoutTracking: initPaidCheckoutTracking,
         trackCheckoutStart: trackCheckoutStart,
         isPaidLeadFormActive: isPaidLeadFormActive,
-        initPaidLeadForm: initPaidLeadForm
+        initPaidLeadForm: initPaidLeadForm,
+        isRazorpayActive: isRazorpayActive,
+        paymentIdForConversion: paymentIdForConversion
     };
 
 })();

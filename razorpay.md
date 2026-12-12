@@ -1,3 +1,5 @@
+> **2026-12-12: superseded.** Razorpay Standard Checkout (order + signature verification) is now built: see CLAUDE.md → "Razorpay Standard Checkout", `razorpay.js`, `google-apps-script-razorpay.js`. The Payment-Links plan below is kept only for reference.
+
 # Razorpay Payment Gateway — Future Implementation
 
 ## Overview

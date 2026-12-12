@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Razorpay test payment | Super Learner Academy</title>
+    <link rel="icon" type="image/svg+xml" href="Images/favicon/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="Images/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="Images/favicon/favicon-16x16.png">
+    <link rel="icon" href="Images/favicon/favicon.ico" sizes="48x48">
+    <link rel="apple-touch-icon" sizes="180x180" href="Images/favicon/apple-touch-icon.png">
+    <!--
+        Razorpay TEST page (2026-12-12): not linked from anywhere, noindex.
+        Uses the same razorpay.js + Apps Script backend (site-settings.json razorpayEndpoint) as the real checkout, whatever
+        "Payment by" is set to. Price = the backend's price (site-settings.json "price"). Test card 4100 2800 0000 1007,
+        12/26, CVV 123 (demo bank page: Success / Failure); test UPI test@razorpay.
+    -->
+    <style>
+        body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: #F3F5FF; color: #0B1030; }
+        main { max-width: 440px; margin: 40px auto; padding: 0 16px; }
+        .card { background: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 6px 24px rgba(11, 16, 48, .08); }
+        h1 { font-size: 22px; margin: 0 0 4px; }
+        .sub { margin: 0 0 18px; color: #5F6368; font-size: 14px; }
+        label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+        input { box-sizing: border-box; width: 100%; padding: 11px 12px; border: 1.5px solid #D6DAEA; border-radius: 10px; font: inherit; }
+        button { width: 100%; margin-top: 18px; padding: 14px; border: 0; border-radius: 12px; background: #4262FF; color: #fff; font: 700 17px system-ui, sans-serif; cursor: pointer; }
+        button:disabled { opacity: .6; cursor: wait; }
+        #status { margin: 14px 0 0; min-height: 24px; font-weight: 600; }
+        .ok { color: #0E8F68; } .bad { color: #C5221F; }
+        .hint { margin-top: 18px; padding: 12px; background: #FFF8E1; border-radius: 10px; font-size: 13px; }
+        .hint code { font-size: 13px; }
+        #backend { font-size: 12px; color: #5F6368; margin-top: 10px; word-break: break-all; }
+    </style>
+</head>
+<body>
+<main>
+    <div class="card">
+        <h1>Razorpay test payment</h1>
+        <p class="sub">Super Learner Academy · amount comes from the server (site settings price)</p>
+        <form id="f">
+            <label for="name">Name</label>
+            <input id="name" value="Test Student" required>
+            <label for="phone">Mobile (10 digits)</label>
+            <input id="phone" value="9000090000" inputmode="numeric" maxlength="10" required>
+            <label for="email">Email (optional)</label>
+            <input id="email" type="email" placeholder="you@example.com">
+            <button id="pay" type="submit">Pay now</button>
+        </form>
+        <p id="status" role="status" aria-live="polite"></p>
+        <div class="hint">
+            <b>Test card:</b> <code>4100 2800 0000 1007</code> · Expiry <code>12/26</code> · CVV <code>123</code><br>
+            On the demo bank page choose <b>Success</b> or <b>Failure</b>.<br>
+            <b>Test UPI:</b> <code>test@razorpay</code> · Test keys: no real money.
+        </div>
+        <p id="backend"></p>
+    </div>
+</main>
+<script src="razorpay.js?v=1.0.0"></script>
+<script>
+(function () {
+    'use strict';
+    var form = document.getElementById('f');
+    var btn = document.getElementById('pay');
+    var out = document.getElementById('status');
+    var endpoint = '';
+    var say = function (msg, cls) { out.textContent = msg; out.className = cls || ''; };
+
+    fetch('site-settings.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (s) {
+            endpoint = String((s && s.razorpayEndpoint) || '').trim();
+            if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') endpoint = endpoint || '/api/razorpay';
+            document.getElementById('backend').textContent = endpoint ? 'Backend: ' + endpoint : '';
+            if (!SLARazorpay.isEndpoint(endpoint)) { say('No Razorpay endpoint in site settings.', 'bad'); btn.disabled = true; return; }
+            // health check: tells you at once if the Apps Script keys are missing
+            if (endpoint.indexOf('https://') === 0) {
+                fetch(endpoint).then(function (r) { return r.json(); }).then(function (h) {
+                    if (h && h.configured === false) say('Backend is online but the Razorpay keys are missing in its Script Properties.', 'bad');
+                    else if (h && h.mode) say('Backend ready (' + h.mode + ' keys).', 'ok');
+                }).catch(function () { /* the pay button still reports errors */ });
+            }
+        })
+        .catch(function () { say('Could not read site settings.', 'bad'); });
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var phone = document.getElementById('phone').value.replace(/\D/g, '').slice(-10);
+        if (!/^[6-9]\d{9}$/.test(phone)) { say('Enter a valid 10-digit mobile number.', 'bad'); return; }
+        btn.disabled = true;
+        btn.textContent = 'Opening payment…';
+        say('');
+        SLARazorpay.pay({
+            endpoint: endpoint,
+            name: document.getElementById('name').value.trim(),
+            phone: phone,
+            email: document.getElementById('email').value.trim(),
+            page: '/razorpay-test.html',
+            description: 'TEST payment',
+            onStatus: function (s) {
+                if (s === 'open') btn.textContent = 'Complete the payment in the window…';
+                if (s === 'verifying') say('Verifying the payment signature…');
+            }
+        }).then(function (r) {
+            btn.disabled = false;
+            btn.textContent = 'Pay now';
+            if (r.state === 'paid') say('✓ Payment verified: ' + r.paymentId + ' (order ' + r.orderId + '). Check the Payments sheet.', 'ok');
+            else if (r.state === 'dismissed') say('Payment window closed. Nothing was charged.', 'bad');
+            else if (r.state === 'failed') say('Payment failed: ' + (r.message || ''), 'bad');
+            else if (r.state === 'unverified') say('Razorpay says paid (' + r.paymentId + ') but the server could NOT verify it: ' + r.error, 'bad');
+            else say('Could not start the payment: ' + (r.error || 'error') + (r.status ? ' (' + r.status + ')' : ''), 'bad');
+        });
+    });
+})();
+</script>
+</body>
+</html>

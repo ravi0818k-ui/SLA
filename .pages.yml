@@ -21,7 +21,7 @@ content:
         label: Price in ₹ (numbers only)
         type: string
         required: true
-        description: "Shown on every page and button, e.g. 99. Also change the price on the SuperProfile product, or people will pay a different amount."
+        description: "Shown on every page and button, e.g. 99. Razorpay charges this same price automatically (within about 5-10 minutes). With SuperProfile, also change the price on the SuperProfile product, or people will pay a different amount."
         pattern:
           regex: '^[0-9]{1,5}$'
           message: Numbers only, for example 99
@@ -41,6 +41,20 @@ content:
         pattern:
           regex: '^https://\S+$'
           message: Must be a full link starting with https://
+      - name: paymentGateway
+        label: Payment by (paid version)
+        type: select
+        required: true
+        description: "superprofile = buttons go to the SuperProfile link above. razorpay = the payment opens on our page (Razorpay) and only verified payments reach the thank-you page. Needs the Razorpay endpoint below. The Razorpay price is the Price field above."
+        options:
+          values: [superprofile, razorpay]
+      - name: razorpayEndpoint
+        label: Razorpay endpoint (Apps Script web app URL)
+        type: string
+        description: "The Web app URL of google-apps-script-razorpay.js, ending in /exec. Never paste the Razorpay key secret here: it lives only in the Apps Script's Script Properties."
+        pattern:
+          regex: '^(https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec)?$'
+          message: Must be the Apps Script web app URL ending in /exec (or empty)
       - name: whatsappGroupLink
         label: WhatsApp group link (thank-you page)
         type: string

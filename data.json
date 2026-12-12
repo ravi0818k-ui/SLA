@@ -377,6 +377,52 @@
             }
         }
     },
+    "razorpay": {
+        "_note": "Razorpay Standard Checkout (2026-12-12). ON/OFF + backend URL come from site-settings.json (Pages CMS: paymentGateway, razorpayEndpoint). Backend: google-apps-script-razorpay.js. This copy is laid over paidLeadForm.copy when Razorpay is on.",
+        "enabled": false,
+        "endpoint": "",
+        "copy": {
+            "en": {
+                "sub": "Step 1: your details. Step 2: pay {price} securely right here (UPI, cards, net banking).",
+                "submit": "Pay {price} securely",
+                "payNote": "Secure payment by Razorpay · UPI, cards, net banking",
+                "rzpOpening": "Opening secure payment…",
+                "rzpWaiting": "Complete the payment in the window…",
+                "rzpVerifying": "Confirming your payment…",
+                "rzpPaid": "Payment successful! Opening the next step…",
+                "rzpCancelled": "Payment cancelled. Your seat is not booked yet. Tap the button to try again.",
+                "rzpFailed": "Payment failed:",
+                "rzpUnverified": "Your payment ({id}) went through, but we could not confirm it automatically. Please send this payment ID to us on WhatsApp and we will add you.",
+                "rzpError": "The payment could not open. Check your internet and try again."
+            },
+            "hinglish": {
+                "sub": "Step 1: apni details. Step 2: yahin par {price} ka secure payment (UPI, card, net banking).",
+                "submit": "{price} secure payment karein",
+                "payNote": "Razorpay se secure payment · UPI, card, net banking",
+                "rzpOpening": "Secure payment khul raha hai…",
+                "rzpWaiting": "Window mein payment poora karein…",
+                "rzpVerifying": "Aapka payment confirm ho raha hai…",
+                "rzpPaid": "Payment ho gaya! Agla step khul raha hai…",
+                "rzpCancelled": "Payment cancel ho gaya. Seat abhi book nahi hui. Dobara try karne ke liye button dabayein.",
+                "rzpFailed": "Payment fail ho gaya:",
+                "rzpUnverified": "Aapka payment ({id}) ho gaya hai, par hum use apne aap confirm nahi kar paaye. Yeh payment ID humein WhatsApp par bhejein, hum aapko jod denge.",
+                "rzpError": "Payment nahi khul paaya. Internet check karke dobara try karein."
+            },
+            "hi": {
+                "sub": "पहला कदम: आपकी जानकारी। दूसरा कदम: यहीं {price} का सुरक्षित भुगतान (UPI, कार्ड, नेट बैंकिंग)।",
+                "submit": "{price} का सुरक्षित भुगतान करें",
+                "payNote": "Razorpay से सुरक्षित भुगतान · UPI, कार्ड, नेट बैंकिंग",
+                "rzpOpening": "सुरक्षित भुगतान खुल रहा है…",
+                "rzpWaiting": "विंडो में भुगतान पूरा करें…",
+                "rzpVerifying": "आपका भुगतान कन्फ़र्म हो रहा है…",
+                "rzpPaid": "भुगतान हो गया! अगला कदम खुल रहा है…",
+                "rzpCancelled": "भुगतान रद्द हुआ। सीट अभी बुक नहीं हुई। दोबारा कोशिश के लिए बटन दबाएँ।",
+                "rzpFailed": "भुगतान नहीं हो पाया:",
+                "rzpUnverified": "आपका भुगतान ({id}) हो गया है, पर हम उसे अपने-आप कन्फ़र्म नहीं कर पाए। यह पेमेंट ID हमें WhatsApp पर भेजें, हम आपको जोड़ देंगे।",
+                "rzpError": "भुगतान नहीं खुल पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।"
+            }
+        }
+    },
     "freeSignup": {
         "enabled": false,
         "_help": "NOTE (2026-12-10): enabled is OVERRIDDEN by site-settings.json freeBatch (Pages CMS); switch it there. FREE SIGNUP SWITCH for every page. true = the workshop shows as FREE everywhere (no price, no payment, no refund text) and every Register button opens freeSignup.link: the thank-you page, which counts the Google Ads conversion (value 0 in free mode) and shows the 'Join WhatsApp Group' button (whatsapp.link, where the Zoom link is shared). false = back to the paid price (registration.price) and registration.link. 'copy' = the free wording for each data.json path (2026-12-10: free batches end with an optional full-course offer on Day 3, so the free copy says so; the paid copy keeps 'no upsell'); the paid wording stays where it is, so switching back needs no other change.",

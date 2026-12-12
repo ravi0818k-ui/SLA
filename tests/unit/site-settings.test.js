@@ -44,7 +44,10 @@ describe('Pages CMS config', () => {
     });
     it('site-settings.json values are valid, so every one of them overrides data.json', () => {
         const d = { freeSignup: {}, registration: {}, whatsapp: {} };
-        expect(window.SLA.applySiteSettings(d, settings).length).toBe(5);
+        const done = window.SLA.applySiteSettings(d, settings);
+        expect(done).toEqual(expect.arrayContaining(['freeSignup.enabled', 'registration.price', 'registration.originalPrice', 'registration.link', 'whatsapp.link']));
+        // Razorpay (2026-12-12): the gateway switch always applies; the endpoint only once it holds an Apps Script /exec URL
+        expect(done.length).toBe(6 + (settings.razorpayEndpoint ? 1 : 0));
     });
 });
 

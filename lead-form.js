@@ -11,13 +11,18 @@
  * The tab is opened synchronously inside the submit handler (popup blockers allow that) and pointed at the checkout once
  * the save resolves or after paidLeadForm.timeoutMs, so a slow/failed save never blocks payment. The success panel
  * always shows a "Pay now" link too, in case the new tab was blocked. The free-mode path below is unchanged.
+ *
+ * RAZORPAY (2026-12-12, site-settings.json paymentGateway "razorpay"): script.js passes opts.razorpay = { endpoint, load }.
+ * Then submit saves the same row in the background (tagged "[paid99-razorpay ₹99]") and opens the Razorpay modal ON THIS
+ * PAGE (razorpay.js SLARazorpay.pay, no new tab); wording comes from data.json razorpay.copy laid over paidLeadForm.copy.
+ * Verified payment -> thank-you page. Cancel / failure / error -> a message in the form, and the button works again.
  */
 (function () {
     'use strict';
 
     var TRACK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'gbraid', 'wbraid'];
     var STORE_KEY = 'sla_lead_tracking';
-    var state = { root: null, lastFocus: null, target: '', busy: false, mode: 'free', builtMode: '', onCheckout: null };
+    var state = { root: null, lastFocus: null, target: '', busy: false, mode: 'free', builtMode: '', onCheckout: null, razorpay: null };
 
     // ---------- pure helpers (tested) ----------
 
@@ -460,8 +465,28 @@
         return '[paid' + String(price || '') + '-form ' + String(currency || '₹') + String(price || '') + ']';
     }
 
-    /** Leadform settings for paid mode: leadForm (fields, sets, endpoint) + paidLeadForm (copy, timeout, endpoint override). */
-    function paidConfig(data) {
+    /** "[paid99-razorpay ₹99]": Page-column tag for rows saved before a Razorpay payment. */
+    function razorpayTag(price, currency) {
+        return '[paid' + String(price || '') + '-razorpay ' + String(currency || '₹') + String(price || '') + ']';
+    }
+
+    /** Per-language merge: razorpay.copy[lang] laid over paidLeadForm.copy[lang]. */
+    function mergeCopy(base, over) {
+        var out = {};
+        [base || {}, over || {}].forEach(function (src) {
+            Object.keys(src).forEach(function (lang) {
+                out[lang] = out[lang] || {};
+                Object.keys(src[lang] || {}).forEach(function (k) { out[lang][k] = src[lang][k]; });
+            });
+        });
+        return out;
+    }
+
+    /**
+     * Leadform settings for paid mode: leadForm (fields, sets, endpoint) + paidLeadForm (copy, timeout, endpoint override).
+     * withRazorpay: data.json razorpay.copy is laid over the paid wording.
+     */
+    function paidConfig(data, withRazorpay) {
         var lf = data.leadForm || {};
         var p = data.paidLeadForm || {};
         var reg = data.registration || {};
@@ -469,7 +494,7 @@
         Object.keys(lf).forEach(function (k) { cfg[k] = lf[k]; });
         cfg.endpoint = p.endpoint || lf.endpoint || '';
         cfg.timeoutMs = Number(p.timeoutMs) || 4000;
-        cfg.paidCopy = p.copy || {};
+        cfg.paidCopy = withRazorpay ? mergeCopy(p.copy, (data.razorpay || {}).copy) : (p.copy || {});
         cfg.price = String(reg.price || '');
         cfg.currency = reg.currency || '₹';
         cfg.priceText = cfg.currency + cfg.price;
@@ -477,6 +502,7 @@
     }
 
     function submitPaid(cfg, payload, values, btn, status, t, preview) {
+        if (state.razorpay) { submitRazorpay(cfg, payload, values, btn, status, t, preview); return; }
         var form = btn.form || state.root.querySelector('.slaf-form');
         payload.mode = 'paid' + cfg.price + '-form';
         payload.price = cfg.price;
@@ -516,6 +542,52 @@
         Promise.race([send(cfg.endpoint, payload), timeout]).then(finish, finish);
     }
 
+    /**
+     * Razorpay: the lead row is saved in the background (never blocks payment), then the modal opens on this page.
+     * Only a payment whose signature the backend verified goes on to the thank-you page.
+     */
+    function submitRazorpay(cfg, payload, values, btn, status, t, preview) {
+        var rz = state.razorpay;
+        payload.mode = 'paid' + cfg.price + '-razorpay';
+        payload.price = cfg.price;
+        payload.page = String(payload.page || '') + ' ' + razorpayTag(cfg.price, cfg.currency);
+        state.busy = true;
+        btn.disabled = true;
+        btn.textContent = t('rzpOpening');
+        status.textContent = '';
+        if (!preview) send(cfg.endpoint, payload);
+        if (typeof state.onCheckout === 'function') { try { state.onCheckout(); } catch (e) { /* analytics never blocks payment */ } }
+        gtagEvent('generate_lead', { method: 'paid_lead_form_razorpay', who: values.who || '', class_name: payload.klass });
+        try { sessionStorage.setItem('sla_lead_name', values.name.split(' ')[0]); } catch (e) { /* storage off */ }
+
+        var reset = function (msg) {
+            state.busy = false;
+            btn.disabled = false;
+            btn.textContent = t('submit');
+            status.textContent = msg || '';
+        };
+        var onStatus = function (s) {
+            if (s === 'creating') btn.textContent = t('rzpOpening');
+            else if (s === 'open') btn.textContent = t('rzpWaiting');
+            else if (s === 'verifying') { btn.textContent = t('rzpVerifying'); status.textContent = t('rzpVerifying'); }
+        };
+        Promise.resolve().then(function () { return rz.load(); }).then(function (R) {
+            return R.pay({ endpoint: rz.endpoint, name: values.name, phone: payload.phone, email: values.email, page: payload.page, leadId: payload.leadId, onStatus: onStatus })
+                .then(function (r) {
+                    if (r.state === 'paid') {
+                        btn.textContent = t('rzpPaid');
+                        status.textContent = t('rzpPaid');
+                        R.goToThankYou(r);
+                        return;
+                    }
+                    if (r.state === 'dismissed') reset(t('rzpCancelled'));
+                    else if (r.state === 'failed') reset(t('rzpFailed') + ' ' + (r.message || ''));
+                    else if (r.state === 'unverified') reset(String(t('rzpUnverified')).replace(/\{id\}/g, r.paymentId || ''));
+                    else reset(t('rzpError'));
+                });
+        }).catch(function () { reset(t('rzpError')); });
+    }
+
     function showPaidDone(form, opened, t) {
         var done = state.root.querySelector('.slaf-done');
         if (!done) return;
@@ -535,9 +607,12 @@
         opts = opts || {};
         var data = window.SLA_DATA || {};
         var mode = opts.mode === 'paid' ? 'paid' : 'free';
-        var cfg = mode === 'paid' ? paidConfig(data) : (data.leadForm || {});
-        if (state.root && state.builtMode !== mode) { if (state.root.parentNode) state.root.parentNode.removeChild(state.root); state.root = null; }
-        if (!state.root) { state.root = build(cfg); state.builtMode = mode; }
+        var rz = mode === 'paid' && opts.razorpay && opts.razorpay.endpoint && typeof opts.razorpay.load === 'function' ? opts.razorpay : null;
+        var built = mode + (rz ? '-razorpay' : '');
+        var cfg = mode === 'paid' ? paidConfig(data, !!rz) : (data.leadForm || {});
+        if (state.root && state.builtMode !== built) { if (state.root.parentNode) state.root.parentNode.removeChild(state.root); state.root = null; }
+        if (!state.root) { state.root = build(cfg); state.builtMode = built; }
+        state.razorpay = rz;
         state.mode = mode;
         state.onCheckout = opts.onCheckout || null;
         if (mode === 'paid') {
@@ -578,6 +653,8 @@
         pickSet: pickSet,
         collectTracking: collectTracking,
         paidTag: paidTag,
+        razorpayTag: razorpayTag,
+        mergeCopy: mergeCopy,
         paidConfig: paidConfig
     };
     document.dispatchEvent(new Event('slaf:ready'));

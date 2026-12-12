@@ -6,7 +6,8 @@
   "scripts": {
     "test": "vitest --run",
     "test:watch": "vitest",
-    "build:ads": "node scripts/build-ad-pages.js"
+    "build:ads": "node scripts/build-ad-pages.js",
+    "pay:dev": "node scripts/razorpay-dev-server.mjs"
   },
   "devDependencies": {
     "vitest": "^3.2.3",
