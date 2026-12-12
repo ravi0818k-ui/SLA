@@ -160,6 +160,11 @@ function showProtectionAlert() {
         if (title && title.length <= 200) { setNestedValue(data, 'master.heroTitle', heroTitleHtml(title)); done.push('master.heroTitle'); }
         var sub = String(s.heroDescription == null ? '' : s.heroDescription).trim();
         if (sub && sub.length <= 400) { setNestedValue(data, 'master.heroSub', sub.replace(/\{\{/g, '{ {')); done.push('master.heroSub'); }
+        if (Array.isArray(s.heroBullets)) {
+            var pts = s.heroBullets.map(function (x) { return String(x == null ? '' : x).trim(); })
+                .filter(function (x) { return x && x.length <= 100; }).slice(0, 6);
+            setNestedValue(data, 'master.heroBullets', pts); done.push('master.heroBullets');
+        }
         if (typeof s.batchCountdown === 'boolean') { setNestedValue(data, 'heroCountdown.enabled', s.batchCountdown); done.push('heroCountdown.enabled'); }
         if (typeof s.seatOffer === 'boolean') { setNestedValue(data, 'seatOffer.enabled', s.seatOffer); done.push('seatOffer.enabled'); }
         var seats = String(s.seatOfferSeats == null ? '' : s.seatOfferSeats).trim();
@@ -1762,6 +1767,30 @@ function showProtectionAlert() {
         return added;
     }
 
+    /**
+     * Home hero ✅ bullets ([data-hero-bullets]) from data.master.heroBullets (Pages CMS heroBullets, 2026-12-12).
+     * Text only (never HTML). An empty list hides them; a missing list keeps the page's own bullets.
+     * @returns {number} bullets shown, or -1 when the page has none / no list is set
+     */
+    function initHeroBullets(data) {
+        var ul = document.querySelector('[data-hero-bullets]');
+        var list = data && data.master && data.master.heroBullets;
+        if (!ul || !Array.isArray(list)) return -1;
+        while (ul.firstChild) ul.removeChild(ul.firstChild);
+        for (var i = 0; i < list.length; i++) {
+            var li = document.createElement('li'), ic = document.createElement('span'), tx = document.createElement('span');
+            ic.setAttribute('aria-hidden', 'true');
+            ic.textContent = '✅';
+            tx.textContent = String(list[i]);
+            li.appendChild(ic);
+            li.appendChild(document.createTextNode(' '));
+            li.appendChild(tx);
+            ul.appendChild(li);
+        }
+        ul.hidden = list.length === 0;
+        return list.length;
+    }
+
     function initRecentJoins(data, opts) {
         var cfg = data && data.recentJoins;
         if (!cfg || cfg.enabled !== true || !cfg.items || !cfg.items.length) return null;
@@ -1864,6 +1893,7 @@ function showProtectionAlert() {
                 initHeroCountdown(data);
                 initSeatOffer(data);
                 initUrgency(data);
+                initHeroBullets(data);
             }
         }
     });
@@ -1892,6 +1922,7 @@ function showProtectionAlert() {
         initHeroCountdown: initHeroCountdown,
         initSeatOffer: initSeatOffer,
         initUrgency: initUrgency,
+        initHeroBullets: initHeroBullets,
         isOutsideIndia: isOutsideIndia,
         formatLocalSession: formatLocalSession,
         initAbroadBar: initAbroadBar,

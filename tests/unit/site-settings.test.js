@@ -47,8 +47,8 @@ describe('Pages CMS config', () => {
         const done = window.SLA.applySiteSettings(d, settings);
         expect(done).toEqual(expect.arrayContaining(['freeSignup.enabled', 'registration.price', 'registration.originalPrice', 'registration.link', 'whatsapp.link']));
         // Razorpay (2026-12-12): the gateway switch always applies; the endpoint only once it holds an Apps Script /exec URL
-        // + 10 hero / seat offer / urgency / countdown / hold timer values (2026-12-12, tests/unit/hero-cms.test.js)
-        expect(done.length).toBe(6 + 10 + (settings.razorpayEndpoint ? 1 : 0));
+        // + 11 hero (title, line, bullets) / seat offer / urgency / countdown / hold timer values (2026-12-12, tests/unit/hero-cms.test.js)
+        expect(done.length).toBe(6 + 11 + (settings.razorpayEndpoint ? 1 : 0));
     });
 });
 

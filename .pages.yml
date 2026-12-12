@@ -85,6 +85,11 @@ content:
         label: "Home page line under the headline"
         type: text
         description: "e.g. Without longer study hours, reading the same page again and again, or last-minute cramming. Empty = the default line. Max 400 characters."
+      - name: heroBullets
+        label: "Home page bullet points (under the line)"
+        type: string
+        list: true
+        description: "One point per row, each gets a ✅ in front, e.g. Memory techniques — no more rote learning. Add, remove or drag to reorder (max 6, 100 characters each). Remove all rows = no bullets. No school subjects, marks or rank promises."
       - name: paymentLink
         label: Payment link (SuperProfile)
         type: string

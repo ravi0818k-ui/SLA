@@ -22,7 +22,7 @@ describe('applySiteSettings: hero text, seat offer, countdown, hold timer', () =
         const d = {};
         const done = window.SLA.applySiteSettings(d, settings);
         expect(done).toEqual(expect.arrayContaining(['master.heroTitle', 'master.heroSub', 'heroCountdown.enabled',
-            'seatOffer.enabled', 'seatOffer.seats', 'seatOffer.price', 'holdTimer.enabled', 'holdTimer.minutes', 'urgency.enabled', 'urgency.text']));
+            'seatOffer.enabled', 'seatOffer.seats', 'seatOffer.price', 'holdTimer.enabled', 'holdTimer.minutes', 'urgency.enabled', 'urgency.text', 'master.heroBullets']));
     });
     it('the default headline in the CMS gives the same HTML as data.json', () => {
         const data = JSON.parse(read('data.json'));
@@ -46,7 +46,7 @@ describe('applySiteSettings: hero text, seat offer, countdown, hold timer', () =
     });
     it('every new field is in the Pages CMS form', () => {
         const yml = read('.pages.yml');
-        for (const k of ['urgencyLine', 'urgencyText', 'seatOffer', 'seatOfferSeats', 'seatOfferPrice', 'batchCountdown', 'holdTimer', 'holdTimerMinutes', 'heroTitle', 'heroDescription'])
+        for (const k of ['heroBullets', 'urgencyLine', 'urgencyText', 'seatOffer', 'seatOfferSeats', 'seatOfferPrice', 'batchCountdown', 'holdTimer', 'holdTimerMinutes', 'heroTitle', 'heroDescription'])
             expect(yml).toMatch(new RegExp('^      - name: ' + k + '$', 'm'));
     });
 });
@@ -155,5 +155,40 @@ describe('initUrgency (blinking line)', () => {
         const d = {};
         window.SLA.applySiteSettings(d, settings);
         expect(d.urgency).toEqual({ enabled: settings.urgencyLine, text: settings.urgencyText });
+    });
+});
+
+describe('hero bullets (Pages CMS heroBullets)', () => {
+    const page = () => { document.body.innerHTML = '<ul class="b-hero-points" data-hero-bullets><li>old</li></ul>'; };
+    it('the home page source has the line and the 3 bullets, the same as data.json and the CMS', () => {
+        const data = JSON.parse(read('data.json'));
+        const html = read('index-master.html');
+        expect(settings.heroDescription).toBe(data.master.heroSub);
+        expect(settings.heroBullets).toEqual(data.master.heroBullets);
+        expect(html).toContain('data-bind="master.heroSub">' + data.master.heroSub + '<');
+        for (const b of data.master.heroBullets) expect(html).toContain('<span>' + b.replace(/&/g, '&amp;') + '</span>');
+        // the generated home page matches its source
+        expect(read('index.html')).toContain('data-hero-bullets');
+    });
+    it('replaces the bullets with the CMS list, as text', () => {
+        page();
+        const d = {};
+        window.SLA.applySiteSettings(d, { heroBullets: [' Memory techniques ', '', '<b>Focus</b>', 'x'.repeat(101)] });
+        expect(d.master.heroBullets).toEqual(['Memory techniques', '<b>Focus</b>']);
+        expect(window.SLA.initHeroBullets(d)).toBe(2);
+        const li = document.querySelectorAll('[data-hero-bullets] li');
+        expect(li[0].textContent).toBe('✅ Memory techniques');
+        expect(li[1].querySelector('b')).toBeNull();
+    });
+    it('an empty list hides them; no list keeps the page bullets', () => {
+        page();
+        expect(window.SLA.initHeroBullets({ master: {} })).toBe(-1);
+        expect(document.querySelector('[data-hero-bullets]').textContent).toBe('old');
+        expect(window.SLA.initHeroBullets({ master: { heroBullets: [] } })).toBe(0);
+        expect(document.querySelector('[data-hero-bullets]').hidden).toBe(true);
+    });
+    it('copy rules: no school subjects, marks or rank promises', () => {
+        const all = [settings.heroDescription, ...settings.heroBullets].join(' ');
+        expect(all).not.toMatch(/math|science|physics|chemistry|biology|marks|rank|topper|10x|guarantee/i);
     });
 });

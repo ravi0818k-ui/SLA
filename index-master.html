@@ -279,7 +279,7 @@
 
     <link rel="preload" as="image" href="Images/photos/board-final.webp" type="image/webp">
     <link rel="stylesheet" href="site-nav.css?v=1.2.3">
-    <link rel="stylesheet" href="bright.css?v=1.1.4">
+    <link rel="stylesheet" href="bright.css?v=1.1.5">
     <!-- Free signup switch (data.json -> freeSignup.enabled, applied by script.js): [data-paid] blocks show only when the
          workshop is paid, [data-free] blocks only when it is free. Until data.json has loaded ("sla-wait", max 3 s) both and
          the price-bearing button texts stay invisible, so the paid price never flashes before the free version. -->
@@ -353,7 +353,13 @@
                     <span class="b-sticker b-tag-l" aria-hidden="true">Memory</span>
                     <span class="b-sticker b-tag-r" aria-hidden="true">Focus</span>
                 </div>
-                <p class="b-lead b-without" data-bind="master.heroSub">Without longer study hours, reading the same page again and again, or last-minute cramming.</p>
+                <p class="b-lead b-without" data-bind="master.heroSub">Learn to remember faster, stay focused longer, and revise smarter — in just 1 hour a day for 3 days on Zoom.</p>
+                <!-- Hero bullets (user, 2026-12-12; mirrors the ad). Text from data.json master.heroBullets / Pages CMS heroBullets -->
+                <ul class="b-hero-points" data-hero-bullets>
+                    <li><span aria-hidden="true">✅</span> <span>Memory techniques — no more rote learning</span></li>
+                    <li><span aria-hidden="true">✅</span> <span>Focus &amp; concentration drills</span></li>
+                    <li><span aria-hidden="true">✅</span> <span>Smart revision — revise once, remember longer</span></li>
+                </ul>
                 <!-- ACTION: what the class is and when it runs -->
                 <div class="b-action">
                     <p class="b-action-h"><span aria-hidden="true">🎥</span> <span data-bind="master.actionTitle">3-Day LIVE Class on Zoom · 1 hour a day</span></p>
@@ -822,7 +828,7 @@
 
     <script src="site-nav.js?v=1.3.8" defer></script>
     <script src="bright.js?v=1.0.0" defer></script>
-    <script src="script.js?v=1.2.5" defer></script>
+    <script src="script.js?v=1.2.6" defer></script>
     <script src="g-reviews.js?v=1.1.0" defer></script>
 </body>
 </html>

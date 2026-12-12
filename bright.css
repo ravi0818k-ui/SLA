@@ -123,6 +123,11 @@ body[data-design="bright"] .site-nav-toggle:hover { background: var(--pink); }
 .b-trust { font-size: .92rem; color: var(--muted); }
 /* Home hero, Idea → Action → Offer (2026-12-09): "without" line + boxed class details */
 .b-lead.b-without { color: var(--ink); font-weight: 500; }
+/* Hero bullets under the line (2026-12-12, Pages CMS heroBullets) */
+.b-hero-points { list-style: none; margin: -6px 0 18px; padding: 0; display: grid; gap: 8px; max-width: 560px; }
+.b-hero-points li { display: flex; gap: 10px; align-items: flex-start; font-size: 1.05rem; font-weight: 600; color: var(--ink); line-height: 1.4; }
+.b-hero-points li > span:first-child { flex: 0 0 auto; }
+.b-hero-points[hidden] { display: none; }
 .b-action { margin: 18px 0 18px; padding: 14px 16px 4px; background: var(--cloud); border: 1px solid var(--line); border-radius: 16px; max-width: 560px; }
 .b-action-h { margin: 0; font-family: var(--fh); font-weight: 800; font-size: 1.1rem; color: var(--ink); }
 .b-action .b-meta { margin: 10px 0 12px; }
