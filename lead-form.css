@@ -148,3 +148,18 @@ html.slaf-open, html.slaf-open body { overflow: hidden; }
 }
 .slaf-pay:hover { background: #0E9F74; color: #FFFFFF; }
 .slaf-pay:focus-visible { outline: 3px solid var(--slaf-yel); outline-offset: 3px; }
+
+/* Razorpay (2026-12-12): "payment received, confirming" screen, then the WhatsApp help screen if it can't be confirmed */
+.slaf-rzp { display: grid; gap: 10px; text-align: center; padding: 6px 0 2px; }
+.slaf-rzp [hidden] { display: none; }
+.slaf-spin {
+    margin: 2px auto; width: 34px; height: 34px; border-radius: 50%;
+    border: 4px solid var(--slaf-mint-l, #D9F7EC); border-top-color: #4262FF; animation: slaf-spin .8s linear infinite;
+}
+@keyframes slaf-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .slaf-spin { animation-duration: 2.4s; } }
+.slaf-rzp-text { margin: 0; color: var(--slaf-ink); font-weight: 600; font-size: 1rem; }
+.slaf-rzp-warn { margin: 0; color: #B3261E; font-weight: 700; font-size: .92rem; }
+.slaf-rzp-id { margin: 0; color: var(--slaf-muted); font-size: .85rem; user-select: all; word-break: break-all; }
+.slaf-wa { background: #25D366; }
+.slaf-wa:hover { background: #1EBE5A; }

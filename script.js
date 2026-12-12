@@ -348,7 +348,7 @@ function showProtectionAlert() {
         return r.enabled === true || /[?&]razorpay=1(&|$)/.test(q);
     }
 
-    var RAZORPAY_VERSION = '1.0.0';
+    var RAZORPAY_VERSION = '1.1.0';
     var razorpayLoading = null;
 
     /** Loads razorpay.js once (it loads Razorpay's checkout.js itself). */
@@ -393,7 +393,7 @@ function showProtectionAlert() {
         return true;
     }
 
-    var LEAD_FORM_VERSION = '1.4.0';
+    var LEAD_FORM_VERSION = '1.5.0';
     var leadFormLoading = null;
 
     /** Loads lead-form.css + lead-form.js once (only pages that need the popup download it). */

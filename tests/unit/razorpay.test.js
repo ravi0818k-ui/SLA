@@ -203,7 +203,7 @@ describe('razorpay.js pay()', () => {
         const p = R.pay({ endpoint: EP });
         await tick(); await tick();
         opened.handler({ razorpay_order_id: 'o', razorpay_payment_id: 'pay_X', razorpay_signature: 'bad' });
-        await expect(p).resolves.toMatchObject({ state: 'unverified', paymentId: 'pay_X', error: 'signature_mismatch' });
+        await expect(p).resolves.toMatchObject({ state: 'unverified', paymentId: 'pay_X', orderId: 'o', error: 'signature_mismatch', rejected: true });
 
         mockFetch({ ok: false, status: 401, error: 'auth' });
         await expect(R.pay({ endpoint: EP })).resolves.toMatchObject({ state: 'error', error: 'auth', status: 401 });
@@ -211,6 +211,91 @@ describe('razorpay.js pay()', () => {
         global.fetch = vi.fn(() => Promise.reject(new Error('offline')));
         await expect(R.pay({ endpoint: EP })).resolves.toMatchObject({ state: 'error', error: 'network' });
         await expect(R.pay({ endpoint: 'https://evil.example/' })).resolves.toMatchObject({ state: 'error', error: 'no_endpoint' });
+    });
+});
+
+describe('razorpay.js verification retries + WhatsApp help', () => {
+    let opened;
+    beforeEach(() => {
+        window.Razorpay = class { constructor(o) { opened = o; } on() {} open() {} };
+    });
+    const tick = () => new Promise((r) => setTimeout(r, 0));
+    const order = { ok: true, order_id: 'order_A', amount: 9900, currency: 'INR', key_id: 'k' };
+    const resp = { razorpay_order_id: 'order_A', razorpay_payment_id: 'pay_B', razorpay_signature: 'sig' };
+
+    it('network / server errors are retried until verified; "received" comes first, with the ids', async () => {
+        const answers = [order, null, { ok: false, status: 500, error: 'server_error' }, { ok: true }];
+        let verifies = 0;
+        global.fetch = vi.fn((u, o) => {
+            const a = answers.shift();
+            if (JSON.parse(o.body).action === 'verify-payment') verifies++;
+            return a === null ? Promise.reject(new Error('offline')) : Promise.resolve({ status: 200, json: () => Promise.resolve(a) });
+        });
+        const seen = [];
+        const p = R.pay({ endpoint: EP, retryDelays: [0, 0, 0], onStatus: (s, i) => seen.push([s, i]) });
+        await tick(); await tick();
+        opened.handler(resp);
+        await expect(p).resolves.toEqual({ state: 'paid', paymentId: 'pay_B', orderId: 'order_A' });
+        expect(verifies).toBe(3);
+        expect(seen).toContainEqual(['received', { paymentId: 'pay_B', orderId: 'order_A' }]);
+        expect(seen.filter((x) => x[0] === 'verifying').map((x) => x[1])).toEqual([1, 2, 3]);
+    });
+
+    it('gives up after 4 tries = unverified (not rejected); a fake signature is never retried', async () => {
+        let verifies = 0;
+        global.fetch = vi.fn((u, o) => {
+            if (JSON.parse(o.body).action === 'create-order') return Promise.resolve({ status: 200, json: () => Promise.resolve(order) });
+            verifies++;
+            return Promise.reject(new Error('offline'));
+        });
+        const p = R.pay({ endpoint: EP, retryDelays: [0, 0, 0] });
+        await tick(); await tick();
+        opened.handler(resp);
+        await expect(p).resolves.toMatchObject({ state: 'unverified', paymentId: 'pay_B', orderId: 'order_A', error: 'network', rejected: false });
+        expect(verifies).toBe(4);
+
+        verifies = 0;
+        global.fetch = vi.fn((u, o) => {
+            if (JSON.parse(o.body).action === 'create-order') return Promise.resolve({ status: 200, json: () => Promise.resolve(order) });
+            verifies++;
+            return Promise.resolve({ status: 200, json: () => Promise.resolve({ ok: false, status: 400, error: 'signature_mismatch' }) });
+        });
+        const p2 = R.pay({ endpoint: EP, retryDelays: [0, 0, 0] });
+        await tick(); await tick();
+        opened.handler(resp);
+        await expect(p2).resolves.toMatchObject({ state: 'unverified', rejected: true });
+        expect(verifies).toBe(1);
+    });
+
+    it('asks "Leave this page?" only while confirming', async () => {
+        let release;
+        global.fetch = vi.fn((u, o) => JSON.parse(o.body).action === 'create-order'
+            ? Promise.resolve({ status: 200, json: () => Promise.resolve(order) })
+            : new Promise((res) => { release = () => res({ status: 200, json: () => Promise.resolve({ ok: true }) }); }));
+        const p = R.pay({ endpoint: EP });
+        await tick(); await tick();
+        const leave = () => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; };
+        expect(leave()).toBe(false);
+        opened.handler(resp);
+        await tick();
+        expect(leave()).toBe(true);
+        release();
+        await p;
+        expect(leave()).toBe(false);
+    });
+
+    it('helpLink: wa.me with the message encoded; no number = no link', () => {
+        expect(R.helpLink('+91 91517 26759', 'Payment ID: pay_B\nName: A&B')).toBe('https://wa.me/919151726759?text=Payment%20ID%3A%20pay_B%0AName%3A%20A%26B');
+        expect(R.helpLink('', 'x')).toBe('');
+    });
+
+    it('help message has the payment ID, order ID, name and number in every language; help number is set', () => {
+        const d = JSON.parse(read('data.json'));
+        expect(d.razorpay.helpWhatsapp).toMatch(/^91\d{10}$/);
+        for (const lang of ['en', 'hinglish', 'hi']) {
+            const m = d.razorpay.copy[lang].rzpHelpMsg;
+            for (const ph of ['{id}', '{order}', '{name}', '{phone}']) expect(m, lang + ' ' + ph).toContain(ph);
+        }
     });
 });
 
@@ -236,12 +321,13 @@ describe('settings, wording, secrets', () => {
     });
 
     it('Razorpay wording exists in all 3 languages and never mentions SuperProfile', () => {
-        const keys = ['sub', 'submit', 'payNote', 'rzpOpening', 'rzpWaiting', 'rzpVerifying', 'rzpPaid', 'rzpCancelled', 'rzpFailed', 'rzpUnverified', 'rzpError'];
+        const keys = ['sub', 'submit', 'payNote', 'rzpOpening', 'rzpWaiting', 'rzpVerifying', 'rzpPaid', 'rzpCancelled', 'rzpFailed', 'rzpUnverified', 'rzpError',
+            'rzpReceived', 'rzpStill', 'rzpDontClose', 'rzpIdLabel', 'rzpHelpTitle', 'rzpHelpBtn', 'rzpHelpMsg'];
         for (const lang of ['en', 'hinglish', 'hi']) {
             const c = data.razorpay.copy[lang];
             for (const k of keys) expect(c[k], `${lang}.${k}`).toBeTruthy();
             expect(JSON.stringify(c)).not.toMatch(/SuperProfile/);
-            expect(c.rzpUnverified).toContain('{id}');
+            expect(c.rzpHelpMsg).toContain('{id}');   // the payment ID travels in the WhatsApp message
         }
         expect(data.razorpay.enabled).toBe(false);
     });

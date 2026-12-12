@@ -164,7 +164,11 @@
                 "who": true,
                 "whoDefault": "",
                 "classInput": "text",
-                "whoOptions": ["Student", "Parent", "Professional"]
+                "whoOptions": [
+                    "Student",
+                    "Parent",
+                    "Professional"
+                ]
             },
             "board": {
                 "who": true,
@@ -381,6 +385,7 @@
         "_note": "Razorpay Standard Checkout (2026-12-12). ON/OFF + backend URL come from site-settings.json (Pages CMS: paymentGateway, razorpayEndpoint). Backend: google-apps-script-razorpay.js. This copy is laid over paidLeadForm.copy when Razorpay is on.",
         "enabled": false,
         "endpoint": "",
+        "helpWhatsapp": "919151726759",
         "copy": {
             "en": {
                 "sub": "Step 1: your details. Step 2: pay {price} securely right here (UPI, cards, net banking).",
@@ -392,8 +397,15 @@
                 "rzpPaid": "Payment successful! Opening the next step…",
                 "rzpCancelled": "Payment cancelled. Your seat is not booked yet. Tap the button to try again.",
                 "rzpFailed": "Payment failed:",
-                "rzpUnverified": "Your payment ({id}) went through, but we could not confirm it automatically. Please send this payment ID to us on WhatsApp and we will add you.",
-                "rzpError": "The payment could not open. Check your internet and try again."
+                "rzpUnverified": "We couldn't confirm your payment automatically. Don't worry, your money is safe. Tap the button to WhatsApp us: your payment ID is already in the message, and we'll add you to the class and send the group link.",
+                "rzpError": "The payment could not open. Check your internet and try again.",
+                "rzpReceived": "Payment received!",
+                "rzpStill": "Still confirming, please wait a few seconds…",
+                "rzpDontClose": "Please don't close this page or go back.",
+                "rzpIdLabel": "Payment ID:",
+                "rzpHelpTitle": "Your payment is done. One more step",
+                "rzpHelpBtn": "WhatsApp us to confirm my seat",
+                "rzpHelpMsg": "Hi, I made the payment for the Super Learner Academy 3-Day LIVE class, but my registration was not confirmed on the website.\nPayment ID: {id}\nOrder ID: {order}\nName: {name}\nWhatsApp: {phone}\nPlease confirm my seat and send me the WhatsApp group link."
             },
             "hinglish": {
                 "sub": "Step 1: apni details. Step 2: yahin par {price} ka secure payment (UPI, card, net banking).",
@@ -405,8 +417,15 @@
                 "rzpPaid": "Payment ho gaya! Agla step khul raha hai…",
                 "rzpCancelled": "Payment cancel ho gaya. Seat abhi book nahi hui. Dobara try karne ke liye button dabayein.",
                 "rzpFailed": "Payment fail ho gaya:",
-                "rzpUnverified": "Aapka payment ({id}) ho gaya hai, par hum use apne aap confirm nahi kar paaye. Yeh payment ID humein WhatsApp par bhejein, hum aapko jod denge.",
-                "rzpError": "Payment nahi khul paaya. Internet check karke dobara try karein."
+                "rzpUnverified": "Hum aapka payment apne aap confirm nahi kar paaye. Chinta na karein, aapka paisa safe hai. Button dabakar humein WhatsApp karein: payment ID message mein pehle se likhi hai. Hum aapko class mein jod denge aur group link bhej denge.",
+                "rzpError": "Payment nahi khul paaya. Internet check karke dobara try karein.",
+                "rzpReceived": "Payment mil gaya!",
+                "rzpStill": "Abhi confirm ho raha hai, kuch second rukiye…",
+                "rzpDontClose": "Yeh page band na karein, aur back na dabayein.",
+                "rzpIdLabel": "Payment ID:",
+                "rzpHelpTitle": "Aapka payment ho gaya hai. Bas ek step aur",
+                "rzpHelpBtn": "WhatsApp karke seat confirm karein",
+                "rzpHelpMsg": "Hi, maine Super Learner Academy ki 3-Day LIVE class ka payment kar diya hai, par website par registration confirm nahi hua.\nPayment ID: {id}\nOrder ID: {order}\nName: {name}\nWhatsApp: {phone}\nPlease meri seat confirm karke WhatsApp group link bhej dijiye."
             },
             "hi": {
                 "sub": "पहला कदम: आपकी जानकारी। दूसरा कदम: यहीं {price} का सुरक्षित भुगतान (UPI, कार्ड, नेट बैंकिंग)।",
@@ -418,8 +437,15 @@
                 "rzpPaid": "भुगतान हो गया! अगला कदम खुल रहा है…",
                 "rzpCancelled": "भुगतान रद्द हुआ। सीट अभी बुक नहीं हुई। दोबारा कोशिश के लिए बटन दबाएँ।",
                 "rzpFailed": "भुगतान नहीं हो पाया:",
-                "rzpUnverified": "आपका भुगतान ({id}) हो गया है, पर हम उसे अपने-आप कन्फ़र्म नहीं कर पाए। यह पेमेंट ID हमें WhatsApp पर भेजें, हम आपको जोड़ देंगे।",
-                "rzpError": "भुगतान नहीं खुल पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।"
+                "rzpUnverified": "हम आपका भुगतान अपने-आप कन्फ़र्म नहीं कर पाए। चिंता न करें, आपका पैसा सुरक्षित है। बटन दबाकर हमें WhatsApp करें: पेमेंट ID मैसेज में पहले से लिखी है। हम आपको क्लास में जोड़ देंगे और ग्रुप लिंक भेज देंगे।",
+                "rzpError": "भुगतान नहीं खुल पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।",
+                "rzpReceived": "भुगतान मिल गया!",
+                "rzpStill": "अभी कन्फ़र्म हो रहा है, कुछ सेकंड रुकिए…",
+                "rzpDontClose": "यह पेज बंद न करें और पीछे (Back) न जाएँ।",
+                "rzpIdLabel": "पेमेंट ID:",
+                "rzpHelpTitle": "आपका भुगतान हो गया है। बस एक कदम और",
+                "rzpHelpBtn": "WhatsApp करके सीट कन्फ़र्म करें",
+                "rzpHelpMsg": "नमस्ते, मैंने Super Learner Academy की 3 दिन की LIVE क्लास का भुगतान कर दिया है, पर वेबसाइट पर रजिस्ट्रेशन कन्फ़र्म नहीं हुआ।\nPayment ID: {id}\nOrder ID: {order}\nनाम: {name}\nWhatsApp: {phone}\nकृपया मेरी सीट कन्फ़र्म करके WhatsApp ग्रुप लिंक भेज दीजिए।"
             }
         }
     },

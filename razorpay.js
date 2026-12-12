@@ -86,15 +86,50 @@
         try { return new URL(rootPrefix() + 'Images/favicon/icon-192.png', location.href).href; } catch (e) { return ''; }
     }
 
+    // ---------- verification ----------
+
+    // Waits between verify attempts (ms): 4 tries in all. A network error or a slow/failed server is tried again;
+    // a definite "no" from the backend (FINAL_ERRORS) is not.
+    var RETRY_DELAYS = [2000, 4000, 8000];
+    var FINAL_ERRORS = { signature_mismatch: true, order_mismatch: true, missing_fields: true };
+
+    function verify(endpoint, body, delays, status) {
+        var attempt = 0;
+        var run = function () {
+            attempt += 1;
+            status('verifying', attempt);
+            return call(endpoint, body, 15000).then(function (v) {
+                if (v.ok || FINAL_ERRORS[v.error] || attempt > delays.length) return v;
+                return new Promise(function (res) { setTimeout(res, delays[attempt - 1]); }).then(run);
+            });
+        };
+        return run();
+    }
+
+    // "Leave this page?" while a paid order is being confirmed (closing the tab, reload, Back).
+    function onLeave(e) { e.preventDefault(); e.returnValue = ''; return ''; }
+    function guardLeave(on) {
+        if (on) window.addEventListener('beforeunload', onLeave);
+        else window.removeEventListener('beforeunload', onLeave);
+    }
+
+    /** wa.me link to the academy with the payment details typed in, for a payment we could not confirm. */
+    function helpLink(number, text) {
+        var n = String(number || '').replace(/\D/g, '');
+        return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(String(text || '')) : '';
+    }
+
     // ---------- checkout ----------
 
     /**
-     * Opens the payment. opts: { endpoint, name, phone (10 digits), email, page, leadId, description, onStatus(key) }.
+     * Opens the payment. opts: { endpoint, name, phone (10 digits), email, page, leadId, description, onStatus(key, info),
+     * retryDelays }. onStatus keys: creating, open, received ({paymentId, orderId}: paid, now confirming), verifying (attempt no.).
      * Resolves (never rejects) with one of:
      *   { state: 'paid', paymentId, orderId }        signature verified by the backend
      *   { state: 'dismissed' }                       closed the modal without paying
      *   { state: 'failed', message }                 a payment attempt failed and the modal was then closed
-     *   { state: 'unverified', paymentId, error }    Razorpay says paid, but the backend could not confirm it
+     *   { state: 'unverified', paymentId, orderId, error, rejected }  Razorpay says paid, but the backend could not confirm it
+ *                                                (after retries; rejected = the backend said no, e.g. bad signature)
      *   { state: 'error', error, status }            the order could not be created or checkout.js didn't load
      */
     function pay(opts) {
@@ -131,15 +166,18 @@
                     theme: { color: '#4262FF' },
                     retry: { enabled: true },
                     handler: function (resp) {
-                        status('verifying');
-                        call(endpoint, {
+                        var ids = { paymentId: resp.razorpay_payment_id, orderId: resp.razorpay_order_id };
+                        status('received', ids);
+                        guardLeave(true);
+                        verify(endpoint, {
                             action: 'verify-payment',
                             razorpay_order_id: resp.razorpay_order_id,
                             razorpay_payment_id: resp.razorpay_payment_id,
                             razorpay_signature: resp.razorpay_signature
-                        }).then(function (v) {
-                            if (v.ok) done({ state: 'paid', paymentId: resp.razorpay_payment_id, orderId: resp.razorpay_order_id });
-                            else done({ state: 'unverified', paymentId: resp.razorpay_payment_id, error: v.error || 'verify' });
+                        }, opts.retryDelays || RETRY_DELAYS, status).then(function (v) {
+                            guardLeave(false);
+                            if (v.ok) done({ state: 'paid', paymentId: ids.paymentId, orderId: ids.orderId });
+                            else done({ state: 'unverified', paymentId: ids.paymentId, orderId: ids.orderId, error: v.error || 'verify', rejected: !!FINAL_ERRORS[v.error] });
                         });
                     },
                     modal: {
@@ -159,6 +197,7 @@
 
     /** After a verified payment: remember the id (Google Ads transaction id) and go to the thank-you page. */
     function goToThankYou(result) {
+        guardLeave(false);
         try { sessionStorage.setItem('sla_payment_id', String(result.paymentId || '')); } catch (e) { /* storage off */ }
         window.location.href = rootPrefix() + 'thank-you.html?paid=1';
     }
@@ -170,7 +209,8 @@
         loadCheckout: loadCheckout,
         call: call,
         pay: pay,
-        goToThankYou: goToThankYou
+        goToThankYou: goToThankYou,
+        helpLink: helpLink
     };
     document.dispatchEvent(new Event('slarzp:ready'));
 })();

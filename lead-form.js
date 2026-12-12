@@ -566,26 +566,76 @@
             btn.textContent = t('submit');
             status.textContent = msg || '';
         };
-        var onStatus = function (s) {
+        var view = null;
+        var onStatus = function (s, info) {
             if (s === 'creating') btn.textContent = t('rzpOpening');
             else if (s === 'open') btn.textContent = t('rzpWaiting');
-            else if (s === 'verifying') { btn.textContent = t('rzpVerifying'); status.textContent = t('rzpVerifying'); }
+            else if (s === 'received') view = showRzpWait(info || {}, t);
+            else if (s === 'verifying' && view && info > 1) view.text.textContent = t('rzpStill');
         };
         Promise.resolve().then(function () { return rz.load(); }).then(function (R) {
             return R.pay({ endpoint: rz.endpoint, name: values.name, phone: payload.phone, email: values.email, page: payload.page, leadId: payload.leadId, onStatus: onStatus })
                 .then(function (r) {
                     if (r.state === 'paid') {
+                        if (view) view.text.textContent = t('rzpPaid');
                         btn.textContent = t('rzpPaid');
-                        status.textContent = t('rzpPaid');
                         R.goToThankYou(r);
+                        return;
+                    }
+                    if (r.state === 'unverified') {
+                        // Paid at Razorpay, not confirmed by our server: never a dead end. WhatsApp us with the IDs typed in.
+                        state.busy = false;
+                        showRzpHelp(view || showRzpWait(r, t), r, values, payload.phone, t, R);
                         return;
                     }
                     if (r.state === 'dismissed') reset(t('rzpCancelled'));
                     else if (r.state === 'failed') reset(t('rzpFailed') + ' ' + (r.message || ''));
-                    else if (r.state === 'unverified') reset(String(t('rzpUnverified')).replace(/\{id\}/g, r.paymentId || ''));
                     else reset(t('rzpError'));
                 });
         }).catch(function () { reset(t('rzpError')); });
+    }
+
+    /** Razorpay took the money; we are confirming it. Replaces the form; the popup can't be closed meanwhile (state.busy). */
+    function showRzpWait(ids, t) {
+        var panel = state.root.querySelector('.slaf-panel');
+        var form = state.root.querySelector('.slaf-form');
+        var old = state.root.querySelector('.slaf-rzp');
+        if (old) old.parentNode.removeChild(old);
+        var box = el('div', 'slaf-rzp');
+        box.setAttribute('role', 'status');
+        box.setAttribute('aria-live', 'polite');
+        var icon = el('p', 'slaf-done-icon', '✓');
+        var title = el('h3', 'slaf-done-title', t('rzpReceived'));
+        var spin = el('span', 'slaf-spin');
+        spin.setAttribute('aria-hidden', 'true');
+        var text = el('p', 'slaf-rzp-text', t('rzpVerifying'));
+        var warn = el('p', 'slaf-rzp-warn', t('rzpDontClose'));
+        var idLine = el('p', 'slaf-rzp-id', ids.paymentId ? t('rzpIdLabel') + ' ' + ids.paymentId : '');
+        [icon, title, spin, text, warn, idLine].forEach(function (n) { box.appendChild(n); });
+        if (form) form.setAttribute('hidden', '');
+        panel.appendChild(box);
+        return { box: box, title: title, spin: spin, text: text, warn: warn, idLine: idLine };
+    }
+
+    function showRzpHelp(view, r, values, phone, t, R) {
+        var data = window.SLA_DATA || {};
+        var msg = String(t('rzpHelpMsg'))
+            .replace(/\{id\}/g, r.paymentId || '-')
+            .replace(/\{order\}/g, r.orderId || '-')
+            .replace(/\{name\}/g, values.name || '')
+            .replace(/\{phone\}/g, phone || '');
+        var href = R.helpLink((data.razorpay && data.razorpay.helpWhatsapp) || '', msg);
+        view.title.textContent = t('rzpHelpTitle');
+        view.spin.setAttribute('hidden', '');
+        view.text.textContent = t('rzpUnverified');
+        view.warn.setAttribute('hidden', '');
+        if (href) {
+            var wa = el('a', 'slaf-pay slaf-wa', t('rzpHelpBtn'));
+            wa.href = href; wa.target = '_blank'; wa.rel = 'noopener';
+            view.box.insertBefore(wa, view.idLine);
+            setTimeout(function () { try { wa.focus(); } catch (e) { /* ignore */ } }, 30);
+        }
+        gtagEvent('razorpay_unverified', { error: r.error || '', rejected: !!r.rejected });
     }
 
     function showPaidDone(form, opened, t) {
@@ -623,6 +673,8 @@
             if (d) d.setAttribute('hidden', '');
             var st = state.root.querySelector('.slaf-status');
             if (st) st.textContent = '';
+            // Paid but not confirmed: keep the WhatsApp help screen (never a second payment form).
+            if (f && state.root.querySelector('.slaf-rzp')) f.setAttribute('hidden', '');
         }
         state.target = target || (data.freeSignup && data.freeSignup.link) || 'thank-you.html';
         state.lastFocus = document.activeElement;
