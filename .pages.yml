@@ -33,6 +33,58 @@ content:
         pattern:
           regex: '^[0-9]{1,5}$'
           message: Numbers only, for example 199
+      - name: seatOffer
+        label: "Seat offer line ON (e.g. First 10 seats FREE · after that ₹199)"
+        type: boolean
+        description: "Shows a line under FREE on every page. Works only while Free batch is ON. When the free seats are filled, turn Free batch OFF and set the Price above (e.g. 199), and the line goes away by itself. Keep it true: only switch it on while the free seats really are open."
+      - name: seatOfferSeats
+        label: "Seat offer: number of free seats"
+        type: string
+        description: "e.g. 10"
+        pattern:
+          regex: '^([1-9][0-9]{0,3})?$'
+          message: Numbers only, for example 10
+      - name: seatOfferPrice
+        label: "Seat offer: price in ₹ after the free seats"
+        type: string
+        description: "e.g. 199"
+        pattern:
+          regex: '^([0-9]{1,5})?$'
+          message: Numbers only, for example 199
+      - name: urgencyLine
+        label: "Blinking line ON (e.g. Seats are filling fast, hurry!)"
+        type: boolean
+        description: "Shows the text below as a blinking red line above the price and above the price-card button, on every page (free and paid). Switch it on only while it is true."
+      - name: urgencyText
+        label: "Blinking line: text"
+        type: string
+        description: "e.g. Seats are filling fast, hurry! The same text shows on English, Hinglish and Hindi pages. Max 120 characters."
+        pattern:
+          regex: '^.{0,120}$'
+          message: Max 120 characters
+      - name: batchCountdown
+        label: "Countdown to the next batch ON (days, hours, minutes, seconds)"
+        type: boolean
+        description: "Shows a live countdown just above the price, on every page, to the next batch start (Sunday 7:00 PM IST). OFF = hidden."
+      - name: holdTimer
+        label: "Short timer next to the Book button ON (home page)"
+        type: boolean
+        description: "The 'Book your seat in 04:00' timer on the home page. OFF = hidden."
+      - name: holdTimerMinutes
+        label: "Short timer: minutes (1 to 60)"
+        type: string
+        description: "e.g. 4. Each visitor's timer starts when they open the page; at 00:00 it says their seat is still waiting."
+        pattern:
+          regex: '^([1-9]|[1-5][0-9]|60)?$'
+          message: A number from 1 to 60
+      - name: heroTitle
+        label: "Home page headline (big title)"
+        type: string
+        description: "Put *stars* around the words to show in blue, e.g. Learn how to *remember what you study,* stay focused & read faster in 3 days. Empty = the default headline. Max 200 characters. No school subjects, marks or rank promises."
+      - name: heroDescription
+        label: "Home page line under the headline"
+        type: text
+        description: "e.g. Without longer study hours, reading the same page again and again, or last-minute cramming. Empty = the default line. Max 400 characters."
       - name: paymentLink
         label: Payment link (SuperProfile)
         type: string

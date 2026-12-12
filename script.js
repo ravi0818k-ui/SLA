@@ -155,7 +155,33 @@ function showProtectionAlert() {
         // Razorpay (2026-12-12): paymentGateway "razorpay" | "superprofile", razorpayEndpoint = the Apps Script /exec URL.
         if (s.paymentGateway === 'razorpay' || s.paymentGateway === 'superprofile') { setNestedValue(data, 'razorpay.enabled', s.paymentGateway === 'razorpay'); done.push('razorpay.enabled'); }
         if (RAZORPAY_ENDPOINT.test(String(s.razorpayEndpoint || '').trim())) { setNestedValue(data, 'razorpay.endpoint', String(s.razorpayEndpoint).trim()); done.push('razorpay.endpoint'); }
+        // Hero text, seat offer, batch countdown and the 4-minute timer (2026-12-12). Empty/invalid = data.json / page default.
+        var title = String(s.heroTitle == null ? '' : s.heroTitle).trim();
+        if (title && title.length <= 200) { setNestedValue(data, 'master.heroTitle', heroTitleHtml(title)); done.push('master.heroTitle'); }
+        var sub = String(s.heroDescription == null ? '' : s.heroDescription).trim();
+        if (sub && sub.length <= 400) { setNestedValue(data, 'master.heroSub', sub.replace(/\{\{/g, '{ {')); done.push('master.heroSub'); }
+        if (typeof s.batchCountdown === 'boolean') { setNestedValue(data, 'heroCountdown.enabled', s.batchCountdown); done.push('heroCountdown.enabled'); }
+        if (typeof s.seatOffer === 'boolean') { setNestedValue(data, 'seatOffer.enabled', s.seatOffer); done.push('seatOffer.enabled'); }
+        var seats = String(s.seatOfferSeats == null ? '' : s.seatOfferSeats).trim();
+        if (/^[0-9]{1,4}$/.test(seats) && +seats > 0) { setNestedValue(data, 'seatOffer.seats', String(+seats)); done.push('seatOffer.seats'); }
+        if (price.test(String(s.seatOfferPrice == null ? '' : s.seatOfferPrice).trim())) { setNestedValue(data, 'seatOffer.price', String(s.seatOfferPrice).trim()); done.push('seatOffer.price'); }
+        if (typeof s.holdTimer === 'boolean') { setNestedValue(data, 'holdTimer.enabled', s.holdTimer); done.push('holdTimer.enabled'); }
+        var mins = String(s.holdTimerMinutes == null ? '' : s.holdTimerMinutes).trim();
+        if (/^[0-9]{1,2}$/.test(mins) && +mins >= 1 && +mins <= 60) { setNestedValue(data, 'holdTimer.minutes', +mins); done.push('holdTimer.minutes'); }
+        if (typeof s.urgencyLine === 'boolean') { setNestedValue(data, 'urgency.enabled', s.urgencyLine); done.push('urgency.enabled'); }
+        var urg = String(s.urgencyText == null ? '' : s.urgencyText).trim();
+        if (urg && urg.length <= 120) { setNestedValue(data, 'urgency.text', urg); done.push('urgency.text'); }
         return done;
+    }
+
+    /**
+     * Pages CMS headline -> safe HTML: everything is escaped, and words between *stars* get the blue
+     * highlight (<span class="hl">), e.g. "Learn how to *remember what you study,* stay focused".
+     */
+    function heroTitleHtml(text) {
+        var esc = String(text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\{\{/g, '{ {');
+        return esc.replace(/\*([^*]+)\*/g, '<span class="hl">$1</span>').replace(/\*/g, '');
     }
 
     function loadSiteSettings() {
@@ -1560,13 +1586,18 @@ function showProtectionAlert() {
      * Hero 4-minute timer (user, 2026-12-09) in [data-hold-timer], next to the Book button.
      * Starts once per browser tab (sessionStorage 'sla_hold_start'), so a refresh does not restart it.
      * At 00:00 it says the seat is still waiting: it never claims the price or the seat expires.
-     * @returns {number} seconds left when it started, or -1 when there is no timer on the page
+     * Pages CMS (2026-12-12): opts.config = data.holdTimer { enabled, minutes }. enabled false = the timer is removed;
+     * minutes 1-60 replaces the page's data-hold-sec. Missing = the page default (4 minutes, shown).
+     * @returns {number} seconds left when it started, or -1 when there is no timer on the page (or it is switched off)
      */
     function initHoldTimer(opts) {
         opts = opts || {};
         var el = document.querySelector('[data-hold-timer]');
         if (!el) return -1;
-        var total = parseInt(el.getAttribute('data-hold-sec'), 10) || 240;
+        var cfg = opts.config || {};
+        if (cfg.enabled === false) { el.parentNode.removeChild(el); return -1; }
+        var total = (cfg.minutes >= 1 && cfg.minutes <= 60 ? cfg.minutes * 60 : 0) ||
+            parseInt(el.getAttribute('data-hold-sec'), 10) || 240;
         var clock = el.querySelector('[data-hold-clock]'), label = el.querySelector('[data-hold-label]');
         var now = typeof opts.now === 'function' ? opts.now : function () { return Date.now(); };
         var start = null;
@@ -1587,6 +1618,148 @@ function showProtectionAlert() {
         var first = total - Math.floor((now() - start) / 1000);
         if (tick() && !opts.noInterval) timerId = setInterval(tick, 1000);
         return Math.max(0, first);
+    }
+
+    // ========================
+    // HERO BATCH COUNTDOWN + SEAT OFFER (Pages CMS, 2026-12-12)
+    // ========================
+
+    /** 'en' | 'hi-Latn' (Hinglish) | 'hi' from <html lang>. */
+    function pageLang() {
+        var l = document.documentElement.getAttribute('lang') || 'en';
+        return l === 'hi' ? 'hi' : (l.indexOf('hi') === 0 ? 'hi-Latn' : 'en');
+    }
+
+    var HERO_CD_TEXT = {
+        en: { title: 'Next batch starts in', units: ['Days', 'Hrs', 'Min', 'Sec'] },
+        'hi-Latn': { title: 'Agla batch shuru hone mein', units: ['Din', 'Ghante', 'Min', 'Sec'] },
+        hi: { title: 'अगला बैच शुरू होने में', units: ['दिन', 'घंटे', 'मिनट', 'सेकंड'] }
+    };
+    var SEAT_TEXT = {
+        en: 'First {n} seats FREE · after that {c}{p}',
+        'hi-Latn': 'Pehli {n} seats FREE · uske baad {c}{p}',
+        hi: 'पहली {n} सीटें मुफ़्त · उसके बाद {c}{p}'
+    };
+
+    function injectHeroExtrasStyle() {
+        if (document.getElementById('sla-hx-style')) return;
+        var st = document.createElement('style');
+        st.id = 'sla-hx-style';
+        st.textContent =
+            '.sla-hcd{margin:0 0 16px;padding:10px 12px 12px;max-width:440px;background:#fff;border:2px solid var(--ink,#141A3A);border-radius:14px;box-shadow:3px 3px 0 var(--ink,#141A3A)}' +
+            '.sla-hcd-t{margin:0 0 8px;font-weight:700;font-size:.98rem;color:var(--ink,#141A3A)}' +
+            '.sla-hcd-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}' +
+            '.sla-hcd-row div{background:var(--blue,#3A5BFF);color:#fff;border-radius:10px;text-align:center;padding:6px 2px 5px}' +
+            '.sla-hcd-row b{display:block;font-family:var(--fh,inherit);font-size:1.55rem;line-height:1.1;font-variant-numeric:tabular-nums}' +
+            '.sla-hcd-row small{display:block;font-size:.74rem;opacity:.92}' +
+            '.sla-seat{display:inline-flex;align-items:center;gap:8px;margin:-6px 0 16px;padding:6px 12px;background:#E9FBF3;color:var(--ink,#141A3A);' +
+            'border:2px dashed #1B9E6B;border-radius:10px;font-weight:700;font-size:.98rem;line-height:1.3}' +
+            '.b-price-right .sla-seat{margin:4px 0 14px}' +
+            '.sla-urgent{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:6px 14px;background:#FDECEA;color:#B3261E;' +
+            'border:2px solid #B3261E;border-radius:999px;font-weight:700;font-size:.98rem;line-height:1.3;animation:sla-blink 1.1s ease-in-out infinite}' +
+            '.sla-urgent-dot{width:10px;height:10px;border-radius:50%;background:#E53935;flex:0 0 10px}' +
+            '.b-price-right .sla-urgent{background:#fff;margin:0 0 14px}' +
+            '@keyframes sla-blink{0%,100%{opacity:1}50%{opacity:.35}}' +
+            '@media (prefers-reduced-motion:reduce){.sla-urgent{animation:none}}';
+        document.head.appendChild(st);
+    }
+
+    /**
+     * Days / Hrs / Min / Sec to the next batch start (data.countdown.weekly, e.g. Sunday 7 PM IST), placed in the hero
+     * just above the price. Shown only when Pages CMS "batchCountdown" is ON (data.heroCountdown.enabled).
+     * When the start passes it rolls to the next week's start, like the "Next batch starts" date.
+     * @returns {number[]|null} [days, hours, minutes, seconds] at start, or null when not shown
+     */
+    function initHeroCountdown(data, opts) {
+        opts = opts || {};
+        var cfg = data && data.heroCountdown, weekly = data && data.countdown && data.countdown.weekly;
+        if (!cfg || cfg.enabled !== true || !weekly || typeof weekly.day !== 'number') return null;
+        var anchor = document.querySelector('.b-hero .b-price') || document.querySelector('.b-price');
+        if (!anchor || document.querySelector('.sla-hcd')) return null;
+        var now = typeof opts.now === 'function' ? opts.now : function () { return Date.now(); };
+        var t = HERO_CD_TEXT[pageLang()];
+        injectHeroExtrasStyle();
+        var box = document.createElement('div');
+        box.className = 'sla-hcd';
+        box.setAttribute('role', 'timer');
+        box.setAttribute('aria-live', 'off');
+        var html = '<p class="sla-hcd-t"><span aria-hidden="true">⏳</span> ' + t.title + '</p><div class="sla-hcd-row">';
+        for (var i = 0; i < 4; i++) html += '<div><b data-hcd>00</b><small>' + t.units[i] + '</small></div>';
+        box.innerHTML = html + '</div>';
+        anchor.parentNode.insertBefore(box, anchor);
+        var nums = box.querySelectorAll('[data-hcd]');
+        var target = Date.parse(getNextWeeklyOccurrence(weekly.day, weekly.time, now()));
+        function tick() {
+            var n = now();
+            if (target <= n) target = Date.parse(getNextWeeklyOccurrence(weekly.day, weekly.time, n));
+            var s = Math.max(0, Math.floor((target - n) / 1000));
+            var v = [Math.floor(s / 86400), Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60];
+            for (var j = 0; j < 4; j++) nums[j].textContent = (v[j] < 10 ? '0' : '') + v[j];
+            return v;
+        }
+        var first = tick();
+        if (!opts.noInterval) setInterval(tick, 1000);
+        return first;
+    }
+
+    /**
+     * "🎁 First 10 seats FREE · after that ₹199" under the FREE price (hero + price card).
+     * Shown only when Pages CMS "seatOffer" is ON *and* the free batch is ON: once the seats are filled,
+     * the admin turns Free batch OFF and sets the price, and this line disappears.
+     * @returns {number} how many lines were added
+     */
+    function initSeatOffer(data) {
+        var cfg = data && data.seatOffer;
+        if (!cfg || cfg.enabled !== true || !isFreeSignup(data) || !cfg.seats || !cfg.price) return 0;
+        var cur = (data.registration && data.registration.currency) || '₹';
+        var text = SEAT_TEXT[pageLang()].replace('{n}', cfg.seats).replace('{c}', cur).replace('{p}', cfg.price);
+        var spots = document.querySelectorAll('.b-price[data-free], .b-once[data-free]');
+        var added = 0;
+        injectHeroExtrasStyle();
+        for (var i = 0; i < spots.length; i++) {
+            var next = spots[i].nextElementSibling;
+            if (next && next.classList.contains('sla-seat')) continue;
+            var p = document.createElement('p');
+            p.className = 'sla-seat';
+            p.setAttribute('data-free', '');
+            var ic = document.createElement('span');
+            ic.setAttribute('aria-hidden', 'true');
+            ic.textContent = '🎁';
+            p.appendChild(ic);
+            p.appendChild(document.createTextNode(text));
+            spots[i].parentNode.insertBefore(p, next);
+            added++;
+        }
+        return added;
+    }
+
+    /**
+     * Blinking "Seats are filling fast, hurry!" line (Pages CMS urgencyLine + urgencyText, 2026-12-12), in the hero just
+     * above the price (under the batch countdown) and above the price-card button. Free and paid versions alike.
+     * The text is the admin's own claim: the CMS asks to switch it on only while it is true. Blinking stops for
+     * visitors who ask their device for reduced motion.
+     * @returns {number} how many lines were added
+     */
+    function initUrgency(data) {
+        var cfg = data && data.urgency;
+        if (!cfg || cfg.enabled !== true || !cfg.text || document.querySelector('.sla-urgent')) return 0;
+        injectHeroExtrasStyle();
+        var spots = [document.querySelector('.b-hero .b-price') || document.querySelector('.b-price'),
+            document.querySelector('.b-price-right .cta-button')];
+        var added = 0;
+        for (var i = 0; i < spots.length; i++) {
+            if (!spots[i]) continue;
+            var p = document.createElement('p');
+            p.className = 'sla-urgent';
+            var dot = document.createElement('span');
+            dot.className = 'sla-urgent-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            p.appendChild(dot);
+            p.appendChild(document.createTextNode(String(cfg.text)));
+            spots[i].parentNode.insertBefore(p, spots[i]);
+            added++;
+        }
+        return added;
     }
 
     function initRecentJoins(data, opts) {
@@ -1687,7 +1860,10 @@ function showProtectionAlert() {
                 initHeroQuotes();
                 initAbroadBar(data);
                 initRecentJoins(data);
-                initHoldTimer();
+                initHoldTimer({ config: data.holdTimer });
+                initHeroCountdown(data);
+                initSeatOffer(data);
+                initUrgency(data);
             }
         }
     });
@@ -1712,6 +1888,10 @@ function showProtectionAlert() {
         applySiteSettings: applySiteSettings,
         formatHoldClock: formatHoldClock,
         initHoldTimer: initHoldTimer,
+        heroTitleHtml: heroTitleHtml,
+        initHeroCountdown: initHeroCountdown,
+        initSeatOffer: initSeatOffer,
+        initUrgency: initUrgency,
         isOutsideIndia: isOutsideIndia,
         formatLocalSession: formatLocalSession,
         initAbroadBar: initAbroadBar,
