@@ -1,5 +1,5 @@
 {
-  "freeBatch": false,
+  "freeBatch": true,
   "hideMenu": true,
   "price": "99",
   "regularPrice": "199",
