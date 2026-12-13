@@ -141,9 +141,10 @@ function showProtectionAlert() {
      * site-settings.json (2026-12-10): the 5 values edited in Pages CMS (.pages.yml) are laid over data.json.
      * Pages CMS only ever writes site-settings.json, so data.json can't be damaged from the form.
      * Each value is checked; a missing file or an invalid value keeps the data.json value.
+     * @param {number} [now] - epoch ms (tests); picks the active batch
      * @returns {string[]} the data.json paths that were overridden
      */
-    function applySiteSettings(data, s) {
+    function applySiteSettings(data, s, now) {
         var done = [];
         if (!data || !s || typeof s !== 'object') return done;
         var price = /^[0-9]{1,5}$/;
@@ -152,6 +153,13 @@ function showProtectionAlert() {
         if (price.test(String(s.regularPrice == null ? '' : s.regularPrice).trim())) { setNestedValue(data, 'registration.originalPrice', String(s.regularPrice).trim()); done.push('registration.originalPrice'); }
         if (/^https:\/\/\S+$/.test(String(s.paymentLink || '').trim())) { setNestedValue(data, 'registration.link', String(s.paymentLink).trim()); done.push('registration.link'); }
         if (/^https:\/\/chat\.whatsapp\.com\/\S+$/.test(String(s.whatsappGroupLink || '').trim())) { setNestedValue(data, 'whatsapp.link', String(s.whatsappGroupLink).trim()); done.push('whatsapp.link'); }
+        // Batches (2026-12-13): only the active batch (see getActiveBatch) counts; its WhatsApp link replaces the one above and its class days replace the day texts.
+        if (Array.isArray(s.batches)) {
+            data.batches = s.batches; done.push('batches');
+            var active = getActiveBatch(data, now);
+            if (active && active.whatsapp) { setNestedValue(data, 'whatsapp.link', active.whatsapp); if (done.indexOf('whatsapp.link') < 0) done.push('whatsapp.link'); }
+            if (applyBatchDays(data, active)) done.push('batchDays');
+        }
         // Razorpay (2026-12-12): paymentGateway "razorpay" | "superprofile", razorpayEndpoint = the Apps Script /exec URL.
         if (s.paymentGateway === 'razorpay' || s.paymentGateway === 'superprofile') { setNestedValue(data, 'razorpay.enabled', s.paymentGateway === 'razorpay'); done.push('razorpay.enabled'); }
         if (RAZORPAY_ENDPOINT.test(String(s.razorpayEndpoint || '').trim())) { setNestedValue(data, 'razorpay.endpoint', String(s.razorpayEndpoint).trim()); done.push('razorpay.endpoint'); }
@@ -601,10 +609,11 @@ function showProtectionAlert() {
     function updateCountdownDisplay() {
         var remaining = calculateTimeRemaining(countdownEndDate);
 
-        // Weekly batch: when this week's start slot (countdown.weekly) passes, roll to next week's.
-        var weekly = countdownData && countdownData.countdown && countdownData.countdown.weekly;
-        if (remaining === null && weekly && typeof weekly.day === 'number') {
-            countdownEndDate = getNextWeeklyOccurrence(weekly.day, weekly.time);
+        // Next batch (Pages CMS batch or the weekly slot): when the active batch switches off or this week's
+        // slot passes, move on to the next one.
+        var next = nextBatchStart(countdownData);
+        if (next && next !== countdownEndDate && (remaining === null || getActiveBatch(countdownData))) {
+            countdownEndDate = next;
             remaining = calculateTimeRemaining(countdownEndDate);
         }
 
@@ -684,6 +693,116 @@ function showProtectionAlert() {
             'T' + pad(t.getUTCHours()) + ':' + pad(t.getUTCMinutes()) + ':00+05:30';
     }
 
+    var BATCH_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+    /**
+     * Pages CMS "batches" (2026-12-13): [{ name, startDate 'YYYY-MM-DD', startTime 'HH:MM', switchAt 'HH:MM', whatsappGroupLink }].
+     * Only ONE batch is on at a time: the earliest one whose switch moment (switchAt on its start day, IST; default
+     * 18:30, never later than the start) is still ahead. At that moment it turns off by itself and the next batch
+     * takes over (date line, countdowns, thank-you WhatsApp button). Invalid rows are skipped.
+     * @returns {{name: string, start: string, switchMs: number, whatsapp: string}|null} null = no upcoming batch
+     */
+    function getActiveBatch(data, now) {
+        var list = data && data.batches;
+        if (!Array.isArray(list)) return null;
+        var nowMs = typeof now === 'number' ? now : Date.now();
+        var best = null;
+        for (var i = 0; i < list.length; i++) {
+            var b = list[i];
+            if (!b || typeof b !== 'object') continue;
+            var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(b.startDate || '').trim());
+            if (!m) continue;
+            var real = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+            if (real.getUTCMonth() !== +m[2] - 1 || real.getUTCDate() !== +m[3]) continue; // e.g. 2026-02-31
+            var time = String(b.startTime || '').trim();
+            if (!BATCH_TIME.test(time)) time = '19:00';
+            var sw = String(b.switchAt || '').trim();
+            if (!BATCH_TIME.test(sw)) sw = '18:30';
+            var start = m[0] + 'T' + time + ':00+05:30';
+            var switchMs = Math.min(Date.parse(m[0] + 'T' + sw + ':00+05:30'), Date.parse(start));
+            if (!(switchMs > nowMs)) continue;
+            if (!best || switchMs < best.switchMs) {
+                var wa = String(b.whatsappGroupLink || '').trim();
+                best = { name: String(b.name || '').trim(), start: start, switchMs: switchMs,
+                    whatsapp: /^https:\/\/chat\.whatsapp\.com\/\S+$/.test(wa) ? wa : '',
+                    days: parseBatchDays(b.days, real.getUTCDay()) };
+            }
+        }
+        return best;
+    }
+
+    var WEEKDAY_NAMES = {
+        en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        enShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        hl: ['Ravivaar', 'Somvaar', 'Mangalvaar', 'Budhvaar', 'Guruvaar', 'Shukravaar', 'Shanivaar'],
+        hlShort: ['Ravi', 'Som', 'Mangal', 'Budh', 'Guru', 'Shukra', 'Shani'],
+        hi: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'],
+        hiShort: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि']
+    };
+
+    /**
+     * Pages CMS class days (["Sunday", "Monday", "Wednesday"] or "Sun, Mon, Wed") -> day numbers in class order,
+     * counted from the start day (a Saturday batch on Sat, Sun & Tue stays in that order). null = empty/invalid.
+     */
+    function parseBatchDays(value, startDay) {
+        var list = Array.isArray(value) ? value : String(value == null ? '' : value).split(/[,&]|\band\b/);
+        var seen = {}, out = [];
+        for (var i = 0; i < list.length; i++) {
+            var key = String(list[i] == null ? '' : list[i]).trim().slice(0, 3).toLowerCase();
+            var d = WEEKDAY_NAMES.enShort.map(function (x) { return x.toLowerCase(); }).indexOf(key);
+            if (d >= 0 && !seen[d]) { seen[d] = true; out.push(d); }
+        }
+        if (!out.length) return null;
+        return out.sort(function (a, b) { return ((a - startDay + 7) % 7) - ((b - startDay + 7) % 7); });
+    }
+
+    /** ["Sunday", "Monday", "Wednesday"] + "&" -> "Sunday, Monday & Wednesday" */
+    function joinDays(names, last) {
+        return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' ' + last + ' ' + names[names.length - 1];
+    }
+
+    /**
+     * Writes the active batch's class days over every day text from data.json, in the same language and length
+     * it already has: *.dateRange / *.dateRangeShort (English, Hinglish "Ravivaar…", Hindi "रविवार…"),
+     * workshop.dateRangeLong, workshop.schedule, simple.heroEyebrow and countdown.closesText (start day + time).
+     * @returns {boolean} true when the days were applied
+     */
+    function applyBatchDays(data, batch) {
+        if (!data || !batch || !batch.days) return false;
+        function names(set) { return batch.days.map(function (d) { return WEEKDAY_NAMES[set][d]; }); }
+        function daysLike(old) {
+            old = String(old);
+            if (/[ऀ-ॿ]/.test(old)) return joinDays(names(/वार/.test(old) ? 'hi' : 'hiShort'), 'और');
+            if (/vaar|\b(Ravi|Som|Budh|Mangal|Guru|Shukra|Shani)\b/i.test(old)) return joinDays(names(/vaar/i.test(old) ? 'hl' : 'hlShort'), /\baur\b/.test(old) ? 'aur' : '&');
+            return joinDays(names(/day\b/i.test(old) ? 'en' : 'enShort'), '&');
+        }
+        var oldShort = data.workshop && typeof data.workshop.dateRange === 'string' ? data.workshop.dateRange : 'Sun, Mon & Wed';
+        Object.keys(data).forEach(function (k) {
+            var o = data[k];
+            if (!o || typeof o !== 'object' || Array.isArray(o)) return;
+            if (typeof o.dateRange === 'string') o.dateRange = daysLike(o.dateRange);
+            if (typeof o.dateRangeShort === 'string') o.dateRangeShort = daysLike(o.dateRangeShort);
+        });
+        var en = names('en'), enShort = joinDays(names('enShort'), '&');
+        setNestedValue(data, 'workshop.dateRangeLong', 'on ' + joinDays(en, 'and'));
+        if (data.workshop && typeof data.workshop.schedule === 'string') {
+            data.workshop.schedule = data.workshop.schedule.replace(/^[^•]*?(\s*•)/, enShort + '$1');
+        }
+        if (data.simple && typeof data.simple.heroEyebrow === 'string') {
+            data.simple.heroEyebrow = data.simple.heroEyebrow.split(oldShort).join(enShort);
+        }
+        setNestedValue(data, 'countdown.closesText', formatNextBatch(batch.start, 'en').replace(' · ', ' at '));
+        return true;
+    }
+
+    /** Next batch start (ISO, +05:30): the active Pages CMS batch, else the weekly slot in data.json; null = none. */
+    function nextBatchStart(data, now) {
+        var b = getActiveBatch(data, now);
+        if (b) return b.start;
+        var weekly = data && data.countdown && data.countdown.weekly;
+        return weekly && typeof weekly.day === 'number' ? getNextWeeklyOccurrence(weekly.day, weekly.time, now) : null;
+    }
+
     /**
      * "Shanivaar, 28 Nov · 7:00 PM IST" (lang 'hi', Hinglish) or "Saturday, 28 Nov · 7:00 PM IST" (lang 'en')
      * from an ISO string with a +05:30 offset (as returned by getNextWeeklyOccurrence).
@@ -709,14 +828,19 @@ function showProtectionAlert() {
      * @returns {string|null} the ISO start used, or null when there is no weekly schedule
      */
     function initNextBatch(data, now) {
-        var weekly = data && data.countdown && data.countdown.weekly;
-        if (!weekly || typeof weekly.day !== 'number') return null;
-        var iso = getNextWeeklyOccurrence(weekly.day, weekly.time, now);
+        var iso = nextBatchStart(data, now);
+        if (!iso) return null;
         var els = document.querySelectorAll('[data-next-batch]');
         for (var i = 0; i < els.length; i++) {
             els[i].textContent = formatNextBatch(iso, els[i].getAttribute('data-next-batch'));
             var wrap = els[i].closest('[data-next-batch-wrap]');
             if (wrap) wrap.hidden = false;
+        }
+        // A Pages CMS batch switches off at its switch time: show the next one then, without a reload.
+        var active = typeof now === 'number' ? null : getActiveBatch(data);
+        if (active) {
+            var wait = active.switchMs - Date.now() + 1000;
+            if (wait > 0 && wait < 2147483647) setTimeout(function () { initNextBatch(data); }, wait);
         }
         return iso;
     }
@@ -728,9 +852,10 @@ function showProtectionAlert() {
 
         try {
             var cd = data && data.countdown;
-            if (cd && cd.weekly && typeof cd.weekly.day === 'number') {
-                // Recurring weekly batch: always count down to the next slot.
-                endDateFromData = getNextWeeklyOccurrence(cd.weekly.day, cd.weekly.time);
+            var nextStart = nextBatchStart(data);
+            if (nextStart) {
+                // Pages CMS batch or recurring weekly slot: always count down to the next batch start.
+                endDateFromData = nextStart;
             } else {
                 endDateFromData = cd && cd.endDate ? cd.endDate : null;
             }
@@ -1497,12 +1622,9 @@ function showProtectionAlert() {
             try { if (localStorage.getItem(ABROAD_DISMISS_KEY) === '1') return null; } catch (e) { /* storage blocked: just show it */ }
         }
 
-        var weekly = data.countdown && data.countdown.weekly;
         var local = '';
-        if (weekly && typeof weekly.day === 'number') {
-            var startIso = getNextWeeklyOccurrence(weekly.day, weekly.time, opts.now);
-            local = formatLocalSession(startIso, cfg.durationMinutes, tz || 'UTC');
-        }
+        var startIso = nextBatchStart(data, opts.now);
+        if (startIso) local = formatLocalSession(startIso, cfg.durationMinutes, tz || 'UTC');
         var ist = (data.workshop && data.workshop.sessionTime) || '7:00 PM – 8:00 PM IST';
 
         abroadStyles();
@@ -1677,11 +1799,11 @@ function showProtectionAlert() {
      */
     function initHeroCountdown(data, opts) {
         opts = opts || {};
-        var cfg = data && data.heroCountdown, weekly = data && data.countdown && data.countdown.weekly;
-        if (!cfg || cfg.enabled !== true || !weekly || typeof weekly.day !== 'number') return null;
+        var cfg = data && data.heroCountdown;
+        var now = typeof opts.now === 'function' ? opts.now : function () { return Date.now(); };
+        if (!cfg || cfg.enabled !== true || !nextBatchStart(data, now())) return null;
         var anchor = document.querySelector('.b-hero .b-price') || document.querySelector('.b-price');
         if (!anchor || document.querySelector('.sla-hcd')) return null;
-        var now = typeof opts.now === 'function' ? opts.now : function () { return Date.now(); };
         var t = HERO_CD_TEXT[pageLang()];
         injectHeroExtrasStyle();
         var box = document.createElement('div');
@@ -1693,10 +1815,9 @@ function showProtectionAlert() {
         box.innerHTML = html + '</div>';
         anchor.parentNode.insertBefore(box, anchor);
         var nums = box.querySelectorAll('[data-hcd]');
-        var target = Date.parse(getNextWeeklyOccurrence(weekly.day, weekly.time, now()));
         function tick() {
             var n = now();
-            if (target <= n) target = Date.parse(getNextWeeklyOccurrence(weekly.day, weekly.time, n));
+            var target = Date.parse(nextBatchStart(data, n)); // moves on when a batch switches off / the slot passes
             var s = Math.max(0, Math.floor((target - n) / 1000));
             var v = [Math.floor(s / 86400), Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60];
             for (var j = 0; j < 4; j++) nums[j].textContent = (v[j] < 10 ? '0' : '') + v[j];
@@ -1958,6 +2079,9 @@ function showProtectionAlert() {
         playConfetti: playConfetti,
         formatWorkshopDate: formatWorkshopDate,
         getNextWeeklyOccurrence: getNextWeeklyOccurrence,
+        getActiveBatch: getActiveBatch,
+        nextBatchStart: nextBatchStart,
+        applyBatchDays: applyBatchDays,
         formatNextBatch: formatNextBatch,
         initNextBatch: initNextBatch,
         initThankYouPage: initThankYouPage,
