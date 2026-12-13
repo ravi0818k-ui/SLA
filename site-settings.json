@@ -46,6 +46,6 @@
   ],
   "medalPageOpen": false,
   "downloadLogEndpoint": "https://script.google.com/macros/s/AKfycbxq6cGkgK17MVMB6vceNbWjeGwwlQdGnSwY2gJoFovlws-kvmUxFQikgSG6Sfoxt1A6/exec",
-  "aiChatOpen": false,
+  "aiChatOpen": true,
   "aiChatEndpoint": "https://script.google.com/macros/s/AKfycbxi7Accr8xytLjxS9R6gY0R4I77tq4UqdoVxlO6p6yV7mxFjsy3oOCU_efiSWAw9tUw/exec"
 }
