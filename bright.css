@@ -552,6 +552,15 @@ body[data-design="bright"] .site-nav-toggle:hover { background: var(--pink); }
     .b-hero-card { display: none; }
     .b-hero-mob { display: block; max-width: 480px; margin: 18px auto 22px; }
 }
+/* Desktop balance (user, 2026-12-12: "left side content is bigger, girl is smaller"): the text column grew
+   (bullets, countdown, seat lines), so the photo starts at the top instead of the middle, stays in view
+   (sticky) while the text scrolls, gets an equal column, and the headline is a little smaller. */
+@media (min-width: 961px) {
+    .b-hero-grid:has(> .b-hero-card) { grid-template-columns: 1fr 1fr; align-items: start; gap: 48px; }
+    .b-hero-grid:has(> .b-hero-card) h1 { font-size: clamp(2.3rem, 3.5vw, 3.1rem); }
+    .b-hero-card { position: sticky; top: 130px; }
+    .b-hero:has(.b-hero-card) { overflow: clip; } /* 'hidden' blocks sticky; 'clip' cuts the same edges */
+}
 .b-final .b-final-art img { background: none; border: 0; border-radius: 0; }
 .b-final .b-final-art .b-hero-blob { background: rgba(255, 255, 255, .16); }
 @media (max-width: 960px) { .b-final .b-final-art { width: 100%; max-width: 440px; margin: 16px auto 0; } .b-final .b-final-art img { margin: 0; } }

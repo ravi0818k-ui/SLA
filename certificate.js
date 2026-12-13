@@ -9,8 +9,11 @@
  * built here (JPEG inside a minimal PDF, no library).
  *
  * Honest limits (until a backend exists): the check runs in the browser, so it only stops casual misuse;
- * certificate numbers are not stored anywhere online, so they can't be verified yet. The name never leaves
- * the browser; GA4 gets only "certificate_create" / "certificate_download" (format), never the name.
+ * certificate numbers are not stored anywhere online, so they can't be verified yet.
+ * Download log (2026-12-13): when site-settings.json -> downloadLogEndpoint holds the Apps Script /exec URL
+ * (google-apps-script-downloads.js), every download sends { type, name as typed, batch, date, certNo, format, page }
+ * to the "SLA Certificate Downloads" Google Sheet (fire-and-forget, never blocks the download; the code is never sent).
+ * Empty endpoint = nothing is sent. GA4 still gets only "certificate_create" / "certificate_download" (format), never the name.
  * New session code: node scripts/cert-code-hash.js YOURCODE  -> paste the hash into data.json.
  */
 (function () {
@@ -193,6 +196,28 @@
         a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     }
+    // ---------------- download log -> Google Sheet (shared with medal.js)
+    function validLogUrl(u) {
+        u = String(u || '').trim();
+        return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(u) ? u : '';
+    }
+    function deviceType() {
+        var w = window.innerWidth || 1024;
+        return w < 700 ? 'mobile' : w < 1100 ? 'tablet' : 'desktop';
+    }
+    function logDownload(url, row) {
+        url = validLogUrl(url);
+        if (!url || !row || !row.name) return false;
+        var body = {}, k;
+        for (k in row) body[k] = row[k];
+        body.page = body.page || (location.pathname + location.search).slice(0, 120);
+        body.device = body.device || deviceType();
+        try {
+            // text/plain + no-cors = no CORS pre-flight (same as lead-form.js); keepalive survives the download navigation
+            fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).catch(function () {});
+            return true;
+        } catch (e) { return false; }
+    }
     function track(name, params) { try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (e) { /* ignore */ } }
 
     // ---------------- page wiring
@@ -203,7 +228,7 @@
         var msg = document.getElementById('cert-msg'), btn = document.getElementById('cert-submit');
         var result = document.getElementById('cert-result'), canvas = document.getElementById('cert-canvas');
         var noOut = document.getElementById('cert-no'), editBtn = document.getElementById('cert-edit');
-        var cfg = null, bg = null, current = null, fails = 0, lockUntil = 0;
+        var cfg = null, bg = null, current = null, fails = 0, lockUntil = 0, logUrl = '';
 
         function say(text, kind) { msg.textContent = text; msg.className = 'cert-msg' + (kind ? ' is-' + kind : ''); msg.hidden = !text; }
 
@@ -211,7 +236,7 @@
         var settingsReady = fetch('site-settings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
         var cfgReady = fetch('data.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })
             .then(function (d) { cfg = d.certificate || null; return settingsReady; })
-            .then(function (s) { cfg = applyCertSettings(cfg, s); })
+            .then(function (s) { cfg = applyCertSettings(cfg, s); logUrl = validLogUrl(s && s.downloadLogEndpoint); })
             .catch(function () { cfg = null; });
         function loadBg() {
             if (bg) return Promise.resolve(bg);
@@ -240,7 +265,7 @@
                 }
                 fails = 0;
                 var s = r.session;
-                current = { name: name, workshop: s.workshop || 'Super Learner Live Workshop', date: s.date, heldOn: s.heldOn || '', issued: todayISO(), certNo: certNoFor(s, name) };
+                current = { name: name, typed: String(nameIn.value || '').trim().slice(0, 80), workshop: s.workshop || 'Super Learner Live Workshop', date: s.date, heldOn: s.heldOn || '', issued: todayISO(), certNo: certNoFor(s, name) };
                 return Promise.all([loadBg(), loadFonts()]);
             }).then(function () {
                 drawCertificate(canvas, bg, current);
@@ -267,6 +292,7 @@
                     blob.arrayBuffer().then(function (buf) { saveBlob(new Blob([jpegToPdf(new Uint8Array(buf), SPEC.w, SPEC.h)], { type: 'application/pdf' }), base + '.pdf'); });
                 }, 'image/jpeg', 0.92);
                 track('certificate_download', { format: fmt });
+                logDownload(logUrl, { type: 'certificate', name: current.name, typed: current.typed, batch: current.workshop, date: current.date, certNo: current.certNo, format: fmt });
             });
         });
     }
@@ -298,6 +324,6 @@
     }
 
     window.SLACert = { SPEC: SPEC, sha256: sha256, normalizeCode: normalizeCode, codeHash: codeHash, cleanName: cleanName, nameError: nameError, applyCertSettings: applyCertSettings,
-        formatDate: formatDate, todayISO: todayISO, findSession: findSession, makeCertNo: makeCertNo, certNoFor: certNoFor, jpegToPdf: jpegToPdf, fileBase: fileBase, drawCertificate: drawCertificate };
+        formatDate: formatDate, todayISO: todayISO, validLogUrl: validLogUrl, logDownload: logDownload, deviceType: deviceType, findSession: findSession, makeCertNo: makeCertNo, certNoFor: certNoFor, jpegToPdf: jpegToPdf, fileBase: fileBase, drawCertificate: drawCertificate };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -192,3 +192,47 @@ content:
             pattern:
               regex: '^\d{4}-\d{2}-\d{2}$'
               message: Use YYYY-MM-DD, for example 2027-01-31
+      - name: medalPageOpen
+        label: Medal page open (Get Medal, for the most active participants)
+        type: boolean
+        description: "ON = winners can make their 'Super Memory Champion' medal on superlearneracademy.in/get-medal.html with a MEDAL code. OFF = closed for everyone."
+      - name: medalBatches
+        label: Medal batches (one per medal code)
+        type: object
+        list: true
+        description: "One entry per medal code. Use a DIFFERENT code from the certificate code and send it only to the winners. Deleting an entry closes that code."
+        fields:
+          - name: codeHash
+            label: Medal code (hashed)
+            type: string
+            required: true
+            description: "Never type the code itself here. Open superlearneracademy.in/cert-code.html, pick 'Medal', type your new code (e.g. CHAMP7341), and paste the long hash it shows."
+            pattern:
+              regex: '^[0-9a-f]{64}$'
+              message: Paste the 64-character hash from cert-code.html (Medal), not the code itself
+          - name: title
+            label: Medal title (printed on the medal)
+            type: string
+            description: "Empty = Super Memory Champion. The last word goes on the second line; use | to choose the split, e.g. Most Active|Learner."
+          - name: date
+            label: Start date (YYYY-MM-DD) - the code works from this day
+            type: string
+            required: true
+            description: "The month and year of this date are printed under the name: 'Super Learner Academy · December 2026'."
+            pattern:
+              regex: '^\d{4}-\d{2}-\d{2}$'
+              message: Use YYYY-MM-DD, for example 2026-12-13
+          - name: openUntil
+            label: Code works until (YYYY-MM-DD)
+            type: string
+            required: true
+            pattern:
+              regex: '^\d{4}-\d{2}-\d{2}$'
+              message: Use YYYY-MM-DD, for example 2027-01-31
+      - name: downloadLogEndpoint
+        label: Download log (Google Sheet web-app URL)
+        type: string
+        description: "Every certificate and medal download saves the name typed, the batch and the time in your 'SLA Certificate Downloads' Google Sheet. Paste the /exec URL from google-apps-script-downloads.js (setup steps at the top of that file). Empty = nothing is saved."
+        pattern:
+          regex: '^$|^https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec$'
+          message: "Paste the Apps Script web-app URL ending in /exec, or leave empty"

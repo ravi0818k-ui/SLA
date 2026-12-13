@@ -2,12 +2,13 @@
 <!-- CERTIFICATE CODE HASHER (2026-12-10). Admin helper for Pages CMS (.pages.yml -> Certificate batches).
      Type a new session code -> copy the hash -> paste it into Pages CMS "Session code (hashed)".
      Same hash as scripts/cert-code-hash.js (SHA-256 of "sla-cert:" + the normalised code, via certificate.js).
+     2026-12-13: "Medal" choice = SHA-256 of "sla-medal:" + code (medal.js) for Pages CMS -> Medal batches.
      The code never leaves this browser: nothing is sent or stored. Not linked from the menu; noindex. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Certificate code hash | Super Learner Academy</title>
+    <title>Certificate / medal code hash | Super Learner Academy</title>
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#3A5BFF">
     <link rel="icon" type="image/svg+xml" href="Images/favicon/favicon.svg">
@@ -25,12 +26,16 @@
         .note { font-size: .9rem; color: #555B7A; }
         .ok { color: #1E8E3E; font-weight: 600; }
         .err { color: #C62828; font-weight: 600; }
+        .kind label { display: inline-flex; gap: 6px; align-items: center; font-weight: 500; margin: 0 18px 0 0; }
+        .kind input { width: auto; }
     </style>
 </head>
 <body>
     <main>
-        <h1>Certificate session code &rarr; hash</h1>
-        <p class="note">For the admin only. Make up a new code for a batch (at least 6 letters or numbers, for example BRIGHT5127), copy the hash, and paste it into Pages CMS &rarr; Site settings &rarr; Certificate batches &rarr; <strong>Session code (hashed)</strong>. Tell attendees the code itself at the end of the session. The code is never sent or saved anywhere.</p>
+        <h1>Certificate or medal code &rarr; hash</h1>
+        <p class="note">For the admin only. Make up a new code for a batch (at least 6 letters or numbers, for example BRIGHT5127), copy the hash, and paste it into Pages CMS &rarr; Site settings. <strong>Certificate</strong>: paste into Certificate batches &rarr; Session code (hashed), and tell all attendees the code at the end of the session. <strong>Medal</strong>: use a <em>different</em> code, paste into Medal batches &rarr; Medal code (hashed), and send it only to the winners. The code is never sent or saved anywhere.</p>
+        <label>This code is for</label>
+        <p class="kind"><label><input type="radio" name="kind" value="cert" checked> Certificate (all attendees)</label> <label><input type="radio" name="kind" value="medal"> Medal (winners only)</label></p>
         <label for="code">New session code</label>
         <input id="code" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. BRIGHT5127">
         <p id="msg" class="note" aria-live="polite"></p>
@@ -38,7 +43,7 @@
         <textarea id="hash" readonly></textarea>
         <button type="button" id="copy">Copy hash</button>
     </main>
-    <script src="certificate.js?v=1.0.1"></script>
+    <script src="certificate.js?v=1.0.2"></script>
     <script>
         (function () {
             var code = document.getElementById('code'), hash = document.getElementById('hash'), msg = document.getElementById('msg');
@@ -46,11 +51,13 @@
                 var n = window.SLACert.normalizeCode(code.value);
                 if (!n) { hash.value = ''; msg.textContent = ''; msg.className = 'note'; return; }
                 if (n.length < 6) { hash.value = ''; msg.textContent = 'Use at least 6 letters or numbers.'; msg.className = 'err'; return; }
-                hash.value = window.SLACert.codeHash(code.value);
-                msg.textContent = 'Attendees can type: ' + n + ' (capitals, spaces and dashes don’t matter).';
+                var medal = document.querySelector('input[name="kind"]:checked').value === 'medal';
+                hash.value = medal ? window.SLACert.sha256('sla-medal:' + n) : window.SLACert.codeHash(code.value);
+                msg.textContent = (medal ? 'Medal code. Winners type: ' : 'Certificate code. Attendees type: ') + n + ' (capitals, spaces and dashes don’t matter).';
                 msg.className = 'ok';
             }
             code.addEventListener('input', update);
+            Array.prototype.forEach.call(document.querySelectorAll('input[name="kind"]'), function (r) { r.addEventListener('change', update); });
             document.getElementById('copy').addEventListener('click', function () {
                 if (!hash.value) return;
                 hash.select();

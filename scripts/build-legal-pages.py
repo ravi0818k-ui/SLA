@@ -28,6 +28,8 @@ PAGES = [
             <p>Your name, WhatsApp number and (if you give it) email address, plus whether you are a student or a parent and the class, entered on our registration form or sent to us on WhatsApp. We use them to send you the class details and joining link, to remind you about sessions and to answer your questions. Free registrations are saved in a Google Sheet in our own Google account, which only our team can open. If you are under 18, please register with your parent&rsquo;s permission. For a paid workshop, the payment itself is handled by our payment partner; we never see or store your card or UPI details.</p>
             <h3>In our WhatsApp group and live classes</h3>
             <p>Class updates are shared in a WhatsApp group, where other members can see your name and phone number, as in any WhatsApp group. Classes run on Zoom, where other participants can see the display name you choose. WhatsApp&rsquo;s and Zoom&rsquo;s own privacy policies apply to those apps.</p>
+            <h3>When you download a certificate or medal</h3>
+            <p>When you download your certificate or medal from our website, we save the name you typed, your batch, the file type and the time in a Google Sheet in our own Google account, which only our team can open. We use it to know who received a certificate or medal and to fix a spelling mistake if you ask us. We don&rsquo;t save the session code.</p>
             <h3>When you email or message us</h3>
             <p>We keep your message and our reply so we can help you and follow up.</p>
             <h3>When you visit the website</h3>

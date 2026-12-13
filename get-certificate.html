@@ -3,7 +3,7 @@
      Frontend only for now: certificate.js checks the code against data.json -> certificate.sessions[].codeHash and draws the
      certificate on a canvas over Images/certificate/certificate-bg.png (Illustrator template:
      Documents\Super_Learner_Academy\Certificate\SLA_Certificate_Template.ai, built by _build\rollout\certificate.jsx).
-     The name never leaves the browser. noindex: a utility page for attendees, reached from the menu. Styles: certificate.css.
+     Each download is logged (name + batch) to the downloads Google Sheet when site-settings downloadLogEndpoint is set (2026-12-13). noindex: a utility page for attendees, reached from the menu. Styles: certificate.css.
      Honest wording: a certificate of PARTICIPATION, not a school, board or university qualification. -->
 <html lang="en">
 <head>
@@ -48,8 +48,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap">
 
     <link rel="stylesheet" href="site-nav.css?v=1.2.3">
-    <link rel="stylesheet" href="bright.css?v=1.1.2">
-    <link rel="stylesheet" href="certificate.css?v=1.0.0">
+    <link rel="stylesheet" href="bright.css?v=1.1.6">
+    <link rel="stylesheet" href="certificate.css?v=1.0.1">
     <style>html:not(.sla-free) [data-free],html.sla-free [data-paid]{display:none!important}html.sla-wait [data-paid],html.sla-wait [data-free]{visibility:hidden}</style>
     <script>(function (h) { h.classList.add('sla-wait'); setTimeout(function () { h.classList.remove('sla-wait'); }, 3000); })(document.documentElement);</script>
 </head>
@@ -127,7 +127,7 @@
                     <p class="cert-hint">Check the spelling: this is exactly what the certificate shows.</p>
                     <p id="cert-msg" class="cert-msg" role="status" aria-live="polite" hidden></p>
                     <button id="cert-submit" type="submit" class="b-btn b-btn-primary b-btn-lg cert-submit">Create my certificate</button>
-                    <p class="cert-privacy">Your name stays on your device. This page doesn&rsquo;t send it anywhere.</p>
+                    <p class="cert-privacy">When you download, we save the name you typed and your batch in our own records, so we know who received a certificate. Nothing else is sent.</p>
                 </form>
 
                 <div id="cert-result" class="cert-result" hidden>
@@ -157,6 +157,7 @@
             <div class="cert-notes">
                 <p><strong>What is this certificate?</strong> A certificate of participation in a live online workshop. It is not a school, board or university qualification.</p>
                 <p><strong>Lost the code or found a spelling mistake?</strong> Email <a href="mailto:support@superlearneracademy.in">support@superlearneracademy.in</a> with your name and session date.</p>
+                <p><strong>Got a medal code too?</strong> The most active participants get a medal. <a href="get-medal.html">Get your medal &rarr;</a></p>
             </div>
         </div>
     </section>
@@ -206,6 +207,6 @@
     <script src="site-nav.js?v=1.3.8" defer></script>
     <script src="bright.js?v=1.0.0" defer></script>
     <script src="script.js?v=1.2.6" defer></script>
-    <script src="certificate.js?v=1.0.1" defer></script>
+    <script src="certificate.js?v=1.0.2" defer></script>
 </body>
 </html>
