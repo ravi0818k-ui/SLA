@@ -236,3 +236,14 @@ content:
         pattern:
           regex: '^$|^https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec$'
           message: "Paste the Apps Script web-app URL ending in /exec, or leave empty"
+      - name: aiChatOpen
+        label: "SLA-AI: chat open"
+        type: boolean
+        description: "ON (or never saved) = students can ask study questions on superlearneracademy.in/sla-ai.html. OFF = the chat is closed for everyone; the 10-question Mindset Switch still works."
+      - name: aiChatEndpoint
+        label: "SLA-AI: chat web-app URL"
+        type: string
+        description: "Paste the /exec URL of google-apps-script-ai.js (setup steps at the top of that file; the NVIDIA key goes only in that script's Script Properties, never here). Empty = the chat says it is being set up."
+        pattern:
+          regex: '^$|^https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec$'
+          message: "Paste the Apps Script web-app URL ending in /exec, or leave empty"

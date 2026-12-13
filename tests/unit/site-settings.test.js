@@ -22,7 +22,7 @@ describe('Pages CMS config', () => {
         const top = [...yml.matchAll(/^      - name:\s*(\S+)/gm)].map((m) => m[1]);
         for (const k of Object.keys(settings)) expect(top, k).toContain(k); // every saved value has a form field
         // fields that may be missing from the file until the first save (missing = default)
-        expect(top.filter((k) => !(k in settings)).every((k) => ['hideMenu', 'medalPageOpen', 'medalBatches', 'downloadLogEndpoint'].includes(k))).toBe(true); // medal + log: added 2026-12-13, saved on first use
+        expect(top.filter((k) => !(k in settings)).every((k) => ['hideMenu', 'medalPageOpen', 'medalBatches', 'downloadLogEndpoint', 'aiChatOpen', 'aiChatEndpoint'].includes(k))).toBe(true); // medal + log + SLA-AI: added 2026-12-13, saved on first use
         const batch = [...yml.matchAll(/^          - name:\s*(\S+)/gm)].map((m) => m[1]);
         for (const b of settings.certificateBatches) expect(batch).toEqual(expect.arrayContaining(Object.keys(b)));
     });
