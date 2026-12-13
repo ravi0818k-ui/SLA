@@ -1,5 +1,5 @@
 {
-  "freeBatch": false,
+  "freeBatch": true,
   "hideMenu": true,
   "price": "199",
   "regularPrice": "455",
@@ -43,5 +43,7 @@
       "heldOn": "13, 14 & 16 December 2026",
       "openUntil": "2027-01-31"
     }
-  ]
+  ],
+  "medalPageOpen": false,
+  "downloadLogEndpoint": "https://script.google.com/macros/s/AKfycbxq6cGkgK17MVMB6vceNbWjeGwwlQdGnSwY2gJoFovlws-kvmUxFQikgSG6Sfoxt1A6/exec"
 }
