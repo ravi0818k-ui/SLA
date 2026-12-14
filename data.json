@@ -76,6 +76,7 @@
         "stickyText": "Book Seat – {{registration.currency}}{{registration.price}}",
         "trustLine": "Pay by UPI / card · 24-hour refund policy · Certificate included",
         "surveyText": "Take the 3-minute survey first: What type of learner are you?",
+        "surveyTextPaid": "Not ready to pay? Take the free 3-min survey",
         "whatsappText": "Ask us on WhatsApp",
         "whatsappChat": "https://wa.me/919151726759?text=Hi%2C%20I%27d%20like%20to%20know%20more%20about%20the%20Super%20Learner%20Academy%203-day%20workshop."
     },
@@ -150,10 +151,10 @@
         "closesText": "Sunday at 7:00 PM IST"
     },
     "promise": {
-        "_help": "USP shown on every ad page: one low price buys the FULL course, and nothing is sold at the end. The price comes from registration.price, so change the price only there.",
-        "hinglishShort": "{{registration.currency}}{{registration.price}} mein poora course · End mein koi extra course nahi bechte",
-        "hindiShort": "{{registration.currency}}{{registration.price}} में पूरा कोर्स · आख़िर में कोई और कोर्स नहीं बेचते",
-        "englishShort": "The full course for {{registration.currency}}{{registration.price}} · No upsell at the end"
+        "_help": "USP shown on every ad page: one low price buys all 3 days, no hidden fees; an optional Day-3 program is mentioned without pressure (changed 2026-12-14). The price comes from registration.price, so change the price only there.",
+        "hinglishShort": "{{registration.currency}}{{registration.price}} mein poori 3-din ki workshop · Koi hidden fees nahi",
+        "hindiShort": "{{registration.currency}}{{registration.price}} में पूरी 3 दिन की वर्कशॉप · कोई छिपी फ़ीस नहीं",
+        "englishShort": "The full 3-day workshop for {{registration.currency}}{{registration.price}} · No hidden fees"
     },
     "leadForm": {
         "_help": "FREE-MODE REGISTRATION POPUP (2026-11-28). Only when freeSignup.enabled is true AND enabled is true AND endpoint is set: every Book/Register button opens a short form (Student/Parent, name, WhatsApp, optional email, class). It saves the registration to the 'SLA Leads' Google Sheet (google-apps-script-leads.js, deployed as a web app; paste its /exec URL into endpoint), then opens the button's link (the thank-you page, which counts the Google Ads conversion). If saving is slow or fails, the visitor still goes to the thank-you page after timeoutMs. Empty endpoint = old behaviour (buttons go straight to the thank-you page). Preview without saving: add ?leadform=1 to any landing page URL. Paid mode (freeSignup.enabled false) never shows the popup: buttons go to registration.link (webinar.gg later). 'sets' = the class question per page: classInput 'number' (one box, number keypad, 1-12, stored as 'Class N'), 'text' (one box: a number or e.g. 'College') or 'chips' (pro page only: the 'classes' choices), picked by <html data-lead-form=\"...\"> (no attribute = 'all'). 'copy' = wording per page language: en, hinglish (lang hi-Latn), hi (Devanagari).",
@@ -452,7 +453,7 @@
     },
     "freeSignup": {
         "enabled": false,
-        "_help": "NOTE (2026-12-10): enabled is OVERRIDDEN by site-settings.json freeBatch (Pages CMS); switch it there. FREE SIGNUP SWITCH for every page. true = the workshop shows as FREE everywhere (no price, no payment, no refund text) and every Register button opens freeSignup.link: the thank-you page, which counts the Google Ads conversion (value 0 in free mode) and shows the 'Join WhatsApp Group' button (whatsapp.link, where the Zoom link is shared). false = back to the paid price (registration.price) and registration.link. 'copy' = the free wording for each data.json path (2026-12-10: free batches end with an optional full-course offer on Day 3, so the free copy says so; the paid copy keeps 'no upsell'); the paid wording stays where it is, so switching back needs no other change.",
+        "_help": "NOTE (2026-12-10): enabled is OVERRIDDEN by site-settings.json freeBatch (Pages CMS); switch it there. FREE SIGNUP SWITCH for every page. true = the workshop shows as FREE everywhere (no price, no payment, no refund text) and every Register button opens freeSignup.link: the thank-you page, which counts the Google Ads conversion (value 0 in free mode) and shows the 'Join WhatsApp Group' button (whatsapp.link, where the Zoom link is shared). false = back to the paid price (registration.price) and registration.link. 'copy' = the free wording for each data.json path (2026-12-10: free batches end with an optional full-course offer on Day 3, so the free copy says so; the paid copy says 'no hidden fees' and, since 2026-12-14, also mentions the optional Day-3 program honestly); the paid wording stays where it is, so switching back needs no other change.",
         "link": "https://www.superlearneracademy.in/thank-you.html",
         "copy": {
             "registration.buttonText": "Reserve My Free Seat",
@@ -668,11 +669,11 @@
         },
         "price": {
             "question": "Why is it priced at {{registration.currency}}{{registration.price}} when it's worth {{registration.currency}}{{registration.originalPrice}}?",
-            "answer": "We keep the price low so any student can join. It is the full course, not a trailer: there are no hidden fees and no upsell. This one payment covers all 3 LIVE days, the editable worksheets, WhatsApp community access and your completion certificate."
+            "answer": "We keep the price low so any student can join. It is the full workshop, not a trailer: there are no hidden fees. This one payment covers all 3 LIVE days, the editable worksheets, WhatsApp community access and your completion certificate."
         },
         "noUpsell": {
             "question": "Will you try to sell me another course at the end?",
-            "answer": "No. This is the full course: every technique from all 3 days, the worksheets, the certificate and the WhatsApp community are included in the one payment. There is no sales pitch at the end of the sessions."
+            "answer": "Nothing you have to buy. Every technique from all 3 days, the worksheets, the certificate and the WhatsApp community are included in the one payment. On the last day we briefly share an optional advanced speed-reading program for those who want more practice. You never need it to use what you learned here."
         }
     },
     "analytics": {

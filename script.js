@@ -316,7 +316,10 @@ function showProtectionAlert() {
         var value = Number(data && data.registration && data.registration.price) || 0;
         try { localStorage.setItem('sla_checkout_at', String(Date.now())); } catch (err) { /* storage blocked */ }
         if (typeof window.gtag === 'function') window.gtag('event', 'begin_checkout', { currency: 'INR', value: value });
-        if (typeof window.fbq === 'function') window.fbq('trackCustom', 'RegisterClick', { currency: 'INR', value: value });
+        if (typeof window.fbq === 'function') {
+            window.fbq('trackCustom', 'RegisterClick', { currency: 'INR', value: value });
+            window.fbq('track', 'InitiateCheckout', { content_name: 'Super Learner Academy 3-day workshop', currency: 'INR', value: value }); // 2026-12-14: standard event; Purchase only after payment
+        }
     }
 
     /**
@@ -1062,7 +1065,7 @@ function showProtectionAlert() {
         }
         if (data.analytics && data.analytics.fbPixel) {
             injectFBPixel(data.analytics.fbPixel);
-            if (document.body && document.body.getAttribute('data-page') === 'thank-you') trackFBLead(data);
+            if (document.body && document.body.getAttribute('data-page') === 'thank-you') { trackFBLead(data); trackFBPurchase(data); }
         }
     }
 
@@ -1080,6 +1083,25 @@ function showProtectionAlert() {
         try { if (sessionStorage.getItem('sla_fb_lead_fired') === 'true') return false; } catch (e) { /* storage blocked: send */ }
         window.fbq('track', 'Lead', { content_name: 'Super Learner Academy 3-day workshop', value: isFreeSignup(data) ? 0 : Number((data.registration && data.registration.price) || 0), currency: 'INR' });
         try { sessionStorage.setItem('sla_fb_lead_fired', 'true'); } catch (e) { /* ignore */ }
+        return true;
+    }
+
+    /**
+     * Meta "Purchase" (2026-12-14): sent ONLY on the thank-you page after a Razorpay payment that our backend verified
+     * (razorpay.js saves sessionStorage.sla_payment_id, then opens thank-you.html?paid=1). Never on a button click:
+     * a click is not a sale (that is InitiateCheckout, in trackCheckoutStart). value = the site price (Pages CMS),
+     * eventID = the payment id so Meta never counts one payment twice; sent once per payment id.
+     * @returns {boolean} true when the event was sent
+     */
+    function trackFBPurchase(data, search) {
+        if (typeof window.fbq !== 'function' || isFreeSignup(data)) return false;
+        if (!/[?&]paid=1(&|$)/.test(String(search === undefined ? window.location.search : search))) return false;
+        var id = paymentIdForConversion();
+        if (!id) return false;
+        var key = 'sla_fb_purchase_' + id;
+        try { if (sessionStorage.getItem(key) === 'true') return false; } catch (e) { /* storage blocked: send */ }
+        window.fbq('track', 'Purchase', { content_name: 'Super Learner Academy 3-day workshop', value: Number((data.registration && data.registration.price) || 0), currency: 'INR' }, { eventID: id });
+        try { sessionStorage.setItem(key, 'true'); } catch (e) { /* ignore */ }
         return true;
     }
 
@@ -2087,6 +2109,7 @@ function showProtectionAlert() {
         initThankYouPage: initThankYouPage,
         trackPurchaseConversion: trackPurchaseConversion,
         trackFBLead: trackFBLead,
+        trackFBPurchase: trackFBPurchase,
         cameFromCheckout: cameFromCheckout,
         initPaidCheckoutTracking: initPaidCheckoutTracking,
         trackCheckoutStart: trackCheckoutStart,

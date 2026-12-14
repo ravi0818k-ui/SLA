@@ -119,6 +119,13 @@ body[data-design="bright"] .site-nav-toggle:hover { background: var(--pink); }
 .b-price s { color: var(--muted); }
 .b-price strong { font-family: var(--fh); font-size: 2.4rem; color: var(--blue); line-height: 1; }
 .b-price > span { color: var(--muted); font-size: .95rem; }
+/* Paid offer (2026-12-14): red strike on the regular price, "Special Student Offer" pill, note line, payment chips */
+.b-price s { color: #8A90AD; text-decoration-color: #E5262E; text-decoration-thickness: 3px; font-weight: 600; }
+.b-price > .b-offer-pill { align-self: center; background: var(--yel); color: var(--ink); font-size: .8rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 2px solid var(--ink); white-space: nowrap; }
+.b-price-note { margin: -10px 0 10px; font-size: .9rem; color: var(--muted); }
+.b-pay { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; font-size: 1rem; font-weight: 600; color: var(--ink); } /* 20% larger (2026-12-14) */
+.b-pay > span { padding: 5px 12px; border: 1.5px solid #C9D1F5; border-radius: 999px; background: #fff; white-space: nowrap; }
+.b-pay > .b-pay-secure { border: 0; background: none; padding: 4px 2px; color: var(--muted); font-weight: 500; }
 .b-ctas { display: flex; flex-wrap: wrap; gap: 16px 18px; margin-bottom: 16px; }
 .b-trust { font-size: .92rem; color: var(--muted); }
 /* Home hero, Idea → Action → Offer (2026-12-09): "without" line + boxed class details */
@@ -283,7 +290,7 @@ body[data-design="bright"] .site-nav-toggle:hover { background: var(--pink); }
 .b-price-left .b-eyebrow { text-align: left; }
 .b-price-right { padding: 44px 44px; background: var(--blue); color: var(--white); border-left: 3px solid var(--ink); border-radius: 0 29px 29px 0; }
 .b-was { color: #E8ECFF; margin: 0; }
-.b-was s { text-decoration-color: var(--yel); text-decoration-thickness: 3px; }
+.b-was s { text-decoration-color: #FF4D57; text-decoration-thickness: 3px; }
 .b-now { font-family: var(--fh); font-weight: 800; font-size: clamp(4rem, 8vw, 5.6rem); line-height: 1; margin: 4px 0 8px; }
 .b-once { color: #E8ECFF; }
 .b-refund { font-size: .9rem; color: #E8ECFF; margin-top: 18px; }
@@ -330,6 +337,8 @@ body[data-design="bright"] .site-nav-toggle:hover { background: var(--pink); }
     transform: translateY(110%); transition: transform .3s ease;
 }
 .sticky-cta.visible { transform: translateY(0); }
+/* Mobile: Book + WhatsApp bar always on, from the top of the page (2026-12-14) */
+@media (max-width: 760px) { .sticky-cta { transform: translateY(0); } body:has(.sticky-cta) { padding-bottom: 80px; } }
 .sticky-cta-button { flex: 1 1 auto; max-width: 440px; padding: 14px 18px; box-shadow: 3px 4px 0 var(--ink); }
 .b-sticky-wa { flex: 0 0 auto; width: 54px; height: 54px; border-radius: 50%; background: #25D366; border: 2.5px solid var(--ink); display: grid; place-items: center; }
 .scroll-to-top {
@@ -465,6 +474,7 @@ body[data-design="bright"] .site-nav-toggle:hover { background: var(--pink); }
 .b-survey-line { margin: -2px 0 12px; }
 .b-survey-link { font-weight: 600; color: var(--blue-d); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .b-survey-link:hover { color: var(--pink); }
+.b-survey-quiet .b-survey-link { font-weight: 500; font-size: .92rem; color: var(--muted); text-decoration-thickness: 1px; } /* quiet text link, not competing with Book (2026-12-14) */
 /* five pain cards: 3 + 2 (centred) on desktop */
 @media (min-width: 961px) {
     .b-grid3.b-grid5 { grid-template-columns: repeat(6, 1fr); }

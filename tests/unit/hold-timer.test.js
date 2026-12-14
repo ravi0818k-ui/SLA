@@ -16,14 +16,18 @@ beforeAll(() => {
     new Function(readFileSync(resolve(root, 'script.js'), 'utf-8'))();
 });
 
-describe('master page hero: timer instead of the WhatsApp button', () => {
-    it('has the 4-minute timer in the hero buttons row and no WhatsApp button there', () => {
+describe('master page hero: one countdown only (2026-12-14)', () => {
+    it('has the Book button in the hero buttons row, no second timer and no WhatsApp button there', () => {
         const row = doc.querySelector('#top .b-ctas');
         expect(row.querySelector('.b-wa')).toBeNull();
-        const t = row.querySelector('[data-hold-timer]');
-        expect(t.getAttribute('data-hold-sec')).toBe('240');
-        expect(t.querySelector('[data-hold-clock]').textContent).toBe('04:00');
+        expect(doc.querySelector('[data-hold-timer]')).toBeNull();
         expect(row.querySelector('.cta-button')).not.toBeNull();
+    });
+    it('shows the Google rating and the trust line under the price, before the Book button', () => {
+        const hero = doc.querySelector('#top');
+        const order = [...hero.querySelectorAll('.b-pay, .g-trust-row, .b-trust, .b-ctas, .b-survey-line')].map((e) => e.className.split(' ')[0]);
+        expect(order).toEqual(['b-pay', 'g-trust-row', 'b-trust', 'b-ctas', 'b-survey-line']);
+        expect(hero.querySelector('.b-survey-line [data-paid]').textContent).toMatch(/Not ready to pay\? Take the free 3-min survey/);
     });
     it('keeps the sticky Book button, the WhatsApp circle and the footer', () => {
         expect(doc.querySelector('.sticky-cta .sticky-cta-button')).not.toBeNull();
@@ -35,10 +39,10 @@ describe('master page hero: timer instead of the WhatsApp button', () => {
         expect(sections[0]).toBe('top');
         expect(sections[1]).toBe('who-its-for');
     });
-    it('never says the price or the seat expires', () => {
+    it('the timer code never says the price or the seat expires', () => {
         const src = readFileSync(resolve(root, 'script.js'), 'utf-8');
         const fn = src.slice(src.indexOf('function initHoldTimer'), src.indexOf('function initRecentJoins'));
-        expect(fn + doc.querySelector('[data-hold-timer]').textContent).not.toMatch(/expire|price ends|offer ends|last chance|seats left/i);
+        expect(fn).not.toMatch(/expire|price ends|offer ends|last chance|seats left/i);
     });
 });
 

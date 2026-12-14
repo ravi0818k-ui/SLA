@@ -1,7 +1,7 @@
 /**
  * Master home page (2026-11-28): index-master.html -> the site root index.html (ad-pages.json "home").
  * For everyone (Class 4 to graduation, parents, working professionals, any board), NOT tied to the board exam.
- * The user asked for the tab title "Memory & Focus LIVE Workshop | Super Learner Academy" (2026-12-02, SEO).
+ * Tab title (2026-12-14, user brief): "3-Day LIVE Learning Workshop – Sun, Mon & Wed | Super Learner Academy" (no price in titles: it changes in Pages CMS).
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'fs';
@@ -23,8 +23,8 @@ const visible = () => {
 describe('master home page', () => {
     it('is the source of the site root, with the requested tab title', () => {
         expect(JSON.parse(read('ad-pages.json')).home.source).toBe(FILE);
-        expect(doc.title).toBe('Memory & Focus LIVE Workshop | Super Learner Academy');
-        expect(read('index.html')).toContain('<title>Memory &amp; Focus LIVE Workshop | Super Learner Academy</title>');
+        expect(doc.title).toBe('3-Day LIVE Learning Workshop – Sun, Mon & Wed | Super Learner Academy');
+        expect(read('index.html')).toContain('<title>3-Day LIVE Learning Workshop – Sun, Mon &amp; Wed | Super Learner Academy</title>');
         expect(html).toMatch(/<link rel="canonical" href="https:\/\/www\.superlearneracademy\.in\/">/);
     });
     it('is not tied to the board exam anywhere a visitor or Google reads it', () => {

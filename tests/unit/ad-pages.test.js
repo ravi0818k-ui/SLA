@@ -236,12 +236,14 @@ describe('/ads-7/ source: simple one-column page', () => {
     });
 });
 
-describe('USP on every ad page: one low price = the full course, no upsell', () => {
+describe('USP on every ad page (changed 2026-12-14): one low price for all 3 days, no hidden fees, never a false no-upsell claim', () => {
     for (const page of cfg.pages) {
         const html = read(page.source);
-        it(`${page.source} shows the promise section and the no-upsell FAQ`, () => {
+        it(`${page.source} shows the promise section, says no hidden fees, and never claims nothing is offered at the end`, () => {
             expect(html).toMatch(/id="(?:vaada|our-promise)"/);
-            expect(html).toMatch(/upsell|अपसेल/i);
+            expect(html).toMatch(/hidden fee|छिपी फ़ीस/i);
+            // an optional program is offered on Day 3, so these claims would be false
+            expect(html).not.toMatch(/no upsell|upsell at the end|no sales pitch|pitch at the end|real course/i);
             expect(html).toMatch(/promise\.(?:hinglish|hindi|english)Short/);
         });
         it(`${page.source} takes every visible price from data.json (change the price only there)`, () => {

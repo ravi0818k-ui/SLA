@@ -69,7 +69,7 @@ content:
       - name: holdTimer
         label: "Short timer next to the Book button ON (home page)"
         type: boolean
-        description: "The 'Book your seat in 04:00' timer on the home page. OFF = hidden."
+        description: "Not used now: the 'Book your seat in 04:00' timer was removed from the home page on 14 Dec 2026 (one countdown only). This switch has no effect."
       - name: holdTimerMinutes
         label: "Short timer: minutes (1 to 60)"
         type: string
