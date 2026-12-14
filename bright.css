@@ -590,3 +590,23 @@ body[data-design="bright"] .site-nav-toggle:hover { background: var(--pink); }
 .b-who-cta { text-align: center; margin: 34px 0 0; }
 @media (max-width: 960px) { .b-who-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .b-who-grid { grid-template-columns: 1fr; gap: 20px; } .b-who-card h3 { margin: 16px 18px 8px; } .b-who-card .b-checks { margin: 0 18px 20px; } }
+
+/* Main page photos (user, 2026-12-14): AI images, no credit needed, never "our students".
+   Hero: curious girl, 4:5 on desktop (fills the tall column), square crop on phones so the price stays near the top.
+   "Is this you?": a photo on top of each pain card; on phones a square thumbnail in place of the icon. */
+.b-curious > img { aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; }
+.b-curious .b-tag-l { left: 5%; top: 6%; }
+.b-curious .b-tag-r { right: 5%; top: 12%; }
+@media (max-width: 960px) { .b-hero-mob.b-curious > img { aspect-ratio: 1 / 1; object-position: 50% 26%; } }
+.b-pain-photos .b-pain { display: flex; flex-direction: column; padding: 0 0 24px; overflow: hidden; }
+.b-pain-photos .b-pain-img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.b-pain-photos .b-pain h3, .b-pain-photos .b-pain p { padding: 0 26px; }
+/* card colour = the photo's own background, so the photo has no visible edge */
+.b-pain-photos .b-pain:nth-child(3n+1) { background: #FDE49B; }
+.b-pain-photos .b-pain:nth-child(3n+2) { background: #FBC7DD; }
+.b-pain-photos .b-pain:nth-child(3n+3) { background: #BBF7E2; }
+@media (max-width: 640px) {
+    .b-pain-photos .b-pain { display: grid; grid-template-columns: 96px 1fr; column-gap: 14px; align-items: start; padding: 12px; }
+    .b-pain-photos .b-pain-img { width: 96px; height: 96px; aspect-ratio: 1 / 1; object-position: 50% 22%; border-radius: 14px; grid-row: span 2; }
+    .b-pain-photos .b-pain h3, .b-pain-photos .b-pain p { padding: 0; }
+}

@@ -280,7 +280,7 @@
 
     <link rel="preload" as="image" href="Images/photos/board-final.webp" type="image/webp">
     <link rel="stylesheet" href="site-nav.css?v=1.2.3">
-    <link rel="stylesheet" href="bright.css?v=1.1.8">
+    <link rel="stylesheet" href="bright.css?v=1.1.9">
     <!-- Free signup switch (data.json -> freeSignup.enabled, applied by script.js): [data-paid] blocks show only when the
          workshop is paid, [data-free] blocks only when it is free. Until data.json has loaded ("sla-wait", max 3 s) both and
          the price-bearing button texts stay invisible, so the paid price never flashes before the free version. -->
@@ -348,9 +348,9 @@
                 <p class="b-chip"><span class="b-dot" aria-hidden="true"></span><span data-bind="master.heroEyebrow">Class 4 to graduation · Parents · Working professionals</span></p>
                 <!-- IDEA → ACTION → OFFER (coach's hero formula, 2026-12-09). IDEA: the result the visitor wants + a "without" line -->
                 <h1 data-bind-html="master.heroTitle">Learn how to <span class="hl">remember what you study,</span> stay focused &amp; read faster in 3 days</h1>
-                <!-- Hero photo, phones only (2026-11-28): same file as the desktop one, so it downloads once -->
-                <div class="b-tagged b-hero-mob">
-                    <img src="Images/photos/board-final.webp" alt="A smiling girl pointing upwards with both hands" width="1200" height="900" fetchpriority="high" decoding="async">
+                <!-- Hero photo, phones only (2026-11-28): same file as the desktop one, so it downloads once. 2026-12-14: AI image "curious girl" (no credit; never call her our student); 4:5 on desktop, square crop on phones (CSS) -->
+                <div class="b-tagged b-hero-mob b-curious">
+                    <img src="Images/photos/hero-curious.webp" alt="A curious girl smiles and looks through a magnifying glass" width="1024" height="1280" fetchpriority="high" decoding="async">
                     <span class="b-sticker b-tag-l" aria-hidden="true">Memory</span>
                     <span class="b-sticker b-tag-r" aria-hidden="true">Focus</span>
                 </div>
@@ -387,8 +387,8 @@
                 <p class="b-lang"><a href="hinglish-ads-2-students/" lang="hi-Latn" hreflang="hi-Latn">Hinglish mein padhein <span aria-hidden="true">→</span></a></p>
             </div>
             <div class="b-hero-art b-hero-card">
-                <div class="b-tagged">
-                    <img src="Images/photos/board-final.webp" alt="A smiling girl pointing upwards with both hands" width="1200" height="900" fetchpriority="high" decoding="async">
+                <div class="b-tagged b-curious">
+                    <img src="Images/photos/hero-curious.webp" alt="A curious girl smiles and looks through a magnifying glass" width="1024" height="1280" fetchpriority="high" decoding="async">
                     <span class="b-sticker b-tag-l" aria-hidden="true">Memory</span>
                     <span class="b-sticker b-tag-r" aria-hidden="true">Focus</span>
                 </div>
@@ -465,12 +465,12 @@
         <div class="b-wrap">
             <p class="b-eyebrow">SOUND FAMILIAR?</p>
             <h2>Is this you?</h2>
-            <div class="b-grid3 b-grid5">
-                <div class="b-card b-pain rv"><img src="Images/bright/ic-book.svg" alt="" width="56" height="56" loading="lazy"><h3>Read it, forgot it</h3><p>I read something carefully, and a week later it&rsquo;s gone.</p></div>
-                <div class="b-card b-pain rv"><img src="Images/bright/ic-focus.svg" alt="" width="56" height="56" loading="lazy"><h3>10 minutes, then the phone</h3><p>I sit down to study, and within 10 minutes the phone is in my hand.</p></div>
-                <div class="b-card b-pain rv"><img src="Images/bright/ic-recall.svg" alt="" width="56" height="56" loading="lazy"><h3>Clear in class, stuck in the test</h3><p>Everything makes sense in class. In the test, I can&rsquo;t do the same question on my own.</p></div>
-                <div class="b-card b-pain rv"><img src="Images/bright/ic-brain.svg" alt="" width="56" height="56" loading="lazy"><h3>Too much to learn at work</h3><p>New tools and skills keep coming at work, and it&rsquo;s hard to keep up.</p></div>
-                <div class="b-card b-pain rv"><img src="Images/bright/ic-sprout.svg" alt="" width="56" height="56" loading="lazy"><h3>Hard work, same result</h3><p>I put in the hours. Still, the results stay the same.</p></div>
+            <div class="b-grid3 b-grid5 b-pain-photos">
+                <div class="b-card b-pain rv"><img class="b-pain-img" src="Images/photos/pain-read-forgot.webp" alt="A puzzled girl scratches her head over an open book" width="800" height="500" loading="lazy" decoding="async"><h3>Read it, forgot it</h3><p>I read something carefully, and a week later it&rsquo;s gone.</p></div>
+                <div class="b-card b-pain rv"><img class="b-pain-img" src="Images/photos/pain-phone.webp" alt="A boy smiles at his phone while his book lies open" width="800" height="500" loading="lazy" decoding="async"><h3>10 minutes, then the phone</h3><p>I sit down to study, and within 10 minutes the phone is in my hand.</p></div>
+                <div class="b-card b-pain rv"><img class="b-pain-img" src="Images/photos/pain-stuck-test.webp" alt="A worried girl stares at a blank answer sheet" width="800" height="500" loading="lazy" decoding="async"><h3>Clear in class, stuck in the test</h3><p>Everything makes sense in class. In the test, I can&rsquo;t do the same question on my own.</p></div>
+                <div class="b-card b-pain rv"><img class="b-pain-img" src="Images/photos/pain-work.webp" alt="A stressed woman at a laptop covered in sticky notes" width="800" height="500" loading="lazy" decoding="async"><h3>Too much to learn at work</h3><p>New tools and skills keep coming at work, and it&rsquo;s hard to keep up.</p></div>
+                <div class="b-card b-pain rv"><img class="b-pain-img" src="Images/photos/pain-hard-work.webp" alt="A tired student rests his head on a tall stack of books" width="800" height="500" loading="lazy" decoding="async"><h3>Hard work, same result</h3><p>I put in the hours. Still, the results stay the same.</p></div>
             </div>
         </div>
     </section>
