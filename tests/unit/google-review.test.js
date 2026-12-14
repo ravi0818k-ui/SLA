@@ -40,6 +40,16 @@ describe('Google review link', () => {
         }
     });
 
+    it('every footer links the syllabus on Scribd (2026-12-14), in a new tab', () => {
+        const SYLLABUS = 'https://www.scribd.com/document/1107169340/3-Day-Workshop-Syllabus-Memory-Focus-Speed-Reading';
+        for (const f of pages) {
+            const html = read(f);
+            const foot = html.slice(html.lastIndexOf('<footer'));
+            if (!/class="(?:sla-follow|b-foot-head)"/.test(html)) continue;
+            expect(foot, f).toContain(`<p class="sla-review sla-syllabus"><a class="sla-rv" href="${SYLLABUS}" target="_blank" rel="noopener noreferrer">`);
+        }
+    });
+
     it('site-nav.js gives the review link a copy button', () => {
         const js = read('site-nav.js');
         expect(js).toMatch(/\.site-nav-review a\[href\]/);

@@ -39,6 +39,7 @@ Every page's footer ends with the same legal bar (`<nav class="sla-legal">`: Pri
 - Right under the policy bar every footer has a labelled social line `<p class="sla-follow">Follow us: Instagram: instagram.com/… YouTube: youtube.com/@… LinkedIn: linkedin.com/company/…</p>` (order: Instagram, YouTube, LinkedIn). Styles: site-nav.css (v1.2.1) and simple.css (v1.1.2).
 - On landing sources the Refund Policy link carries `data-paid` (free mode must show no refund wording); on other pages it is always visible.
 - Tested in `tests/unit/site-nav.test.js` ("standard footer").
+- Syllabus link (2026-12-14, user: "put this in website as view our syllabus link (at footer)"): right under the review line every footer has `<p class="sla-review sla-syllabus">` with a `.sla-rv` pill "View our syllabus" → the Scribd PDF https://www.scribd.com/document/1107169340/3-Day-Workshop-Syllabus-Memory-Focus-Speed-Reading (new tab) + "Updated 14 Dec 2026". Reuses the review-pill CSS (no CSS change). Source PDF: `Documents\Super_Learner_Academy\05_Website_and_SEO\Scribd\`. If the syllabus is re-uploaded, change the URL + date in all 24 source pages, run `npm run build:ads`, and update `tests/unit/google-review.test.js`.
 
 ## Visitors outside India (2026-11-25)
 
