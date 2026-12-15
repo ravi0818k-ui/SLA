@@ -156,10 +156,10 @@ describe('LinkedIn + Instagram + YouTube + Facebook links (2026-11-26; Facebook 
             expect(foot.querySelector(`a[href="${IG}"]`), f + ' Instagram').not.toBeNull();
             expect(foot.querySelector(`a[href="${YT}"]`), f + ' YouTube').not.toBeNull();
             expect(foot.querySelector(`a[href="${FB}"]`), f + ' Facebook').not.toBeNull();
-            // labelled line: "Follow us: Instagram: … YouTube: … LinkedIn: … Facebook: …", in that order
+            // labelled line: "Follow us: Instagram: … YouTube: … LinkedIn: … Facebook: … Reddit: …", in that order
             const follow = Array.from(foot.querySelectorAll('.sla-follow a'));
-            expect(follow.map((a) => a.getAttribute('href')), f + ' follow line').toEqual([IG, YT, LI, FB]);
-            expect(follow.map((a) => a.textContent.split(':')[0]), f).toEqual(['Instagram', 'YouTube', 'LinkedIn', 'Facebook']);
+            expect(follow.map((a) => a.getAttribute('href')), f + ' follow line').toEqual([IG, YT, LI, FB, 'https://www.reddit.com/user/superlearneracademy/']);   // Reddit 2026-12-15
+            expect(follow.map((a) => a.textContent.split(':')[0]), f).toEqual(['Instagram', 'YouTube', 'LinkedIn', 'Facebook', 'Reddit']);
         }
         document.documentElement.innerHTML = read('about.html');
         const contact = document.getElementById('contact');
