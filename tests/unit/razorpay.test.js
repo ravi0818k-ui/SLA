@@ -285,7 +285,7 @@ describe('razorpay.js verification retries + WhatsApp help', () => {
     });
 
     it('helpLink: wa.me with the message encoded; no number = no link', () => {
-        expect(R.helpLink('+91 91517 26759', 'Payment ID: pay_B\nName: A&B')).toBe('https://wa.me/919151726759?text=Payment%20ID%3A%20pay_B%0AName%3A%20A%26B');
+        expect(R.helpLink('+91 89860 58408', 'Payment ID: pay_B\nName: A&B')).toBe('https://wa.me/918986058408?text=Payment%20ID%3A%20pay_B%0AName%3A%20A%26B');
         expect(R.helpLink('', 'x')).toBe('');
     });
 

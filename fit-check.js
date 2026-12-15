@@ -16,7 +16,7 @@
 (function () {
     'use strict';
 
-    var WA = 'https://wa.me/919151726759?text=' + encodeURIComponent('Hi! Please send me the next batch dates for the 3-day workshop.');
+    var WA = 'https://wa.me/918986058408?text=' + encodeURIComponent('Hi! Please send me the next batch dates for the 3-day workshop.');
 
     var UI = {
         en: {

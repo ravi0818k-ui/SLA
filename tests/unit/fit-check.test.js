@@ -111,7 +111,7 @@ describe('the check on screen', () => {
         const d = w.document;
         expect(d.querySelector('.slaf-fit .slaf-title').textContent).toBe('This batch may not be right for you yet');
         const wa = d.querySelector('.slaf-fit a.slaf-fit-wa');
-        expect(wa.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/919151726759\?text=/);
+        expect(wa.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/918986058408\?text=/);
         expect(wa.getAttribute('target')).toBe('_blank');
         d.querySelector('.slaf-fit-anyway').click();
         expect(got.result).toBe('notfit');
