@@ -46,6 +46,6 @@ export function loadAiScript({ props = {}, fetch, now } = {}) {
     const names = Object.keys(fakes);
     const src = fs.readFileSync(path.join(ROOT, 'google-apps-script-ai.js'), 'utf8');
     const api = new Function(...names, src +
-        '\nreturn { SLA_AI, SLA_AI_SYSTEM_PROMPT, slaAiClean_, slaAiStripThinking_, slaAiHandle_, slaAiModels_, doPost, doGet };')(...names.map((n) => fakes[n]));
+        '\nreturn { SLA_AI, SLA_AI_SYSTEM_PROMPT, SLA_AI_REWRITE_PROMPT, slaAiClean_, slaAiStripThinking_, slaAiHandle_, slaAiModels_, doPost, doGet };')(...names.map((n) => fakes[n]));
     return { api, store, cache };
 }
