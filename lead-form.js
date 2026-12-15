@@ -16,13 +16,23 @@
  * Then submit saves the same row in the background (tagged "[paid99-razorpay ₹99]") and opens the Razorpay modal ON THIS
  * PAGE (razorpay.js SLARazorpay.pay, no new tab); wording comes from data.json razorpay.copy laid over paidLeadForm.copy.
  * Verified payment -> thank-you page. Cancel / failure / error -> a message in the form, and the button works again.
+ *
+ * FIT CHECK (2026-12-15, data.fitCheck.enabled = site-settings.json "fitCheck"): before the form, fit-check.js asks
+ * "Is this workshop right for you?" (who + 4 questions, English/Hindi). Its answers pre-fill "who" and go to the sheet
+ * as payload.fit ("Fit check" column). Passed once per visit (sessionStorage sla_fit). If fit-check.js fails to load,
+ * the form opens as before: the check never blocks a registration.
  */
 (function () {
     'use strict';
 
     var TRACK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'gbraid', 'wbraid'];
     var STORE_KEY = 'sla_lead_tracking';
-    var state = { root: null, lastFocus: null, target: '', busy: false, mode: 'free', builtMode: '', onCheckout: null, razorpay: null };
+    var state = { root: null, lastFocus: null, target: '', busy: false, mode: 'free', builtMode: '', onCheckout: null, razorpay: null, fit: null };
+    var FIT_SRC = (function () {
+        var s = document.currentScript && document.currentScript.src;
+        return s ? s.replace(/lead-form\.js(\?[^#]*)?$/, 'fit-check.js$1') : 'fit-check.js';
+    })();
+    var fitLoading = null;
 
     // ---------- pure helpers (tested) ----------
 
@@ -435,7 +445,8 @@
             page: location.pathname, lang: document.documentElement.getAttribute('lang') || '',
             referrer: (document.referrer || '').slice(0, 200),
             device: window.matchMedia && window.matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop',
-            leadId: newId()
+            leadId: newId(),
+            fit: state.fit ? String(state.fit.summary || '').slice(0, 200) : ''
         };
         var tr = collectTracking(location.search);
         Object.keys(tr).forEach(function (k) { payload[k] = tr[k]; });
@@ -653,9 +664,53 @@
      * Opens the popup. target = where to go after submit. opts.mode 'paid' (script.js initPaidLeadForm) = paid-mode
      * wording + checkout in a new tab; opts.onCheckout runs when the checkout is opened (GA4/Meta + thank-you gate).
      */
+    /** Loads fit-check.js once; resolves null if it can't load (the form then opens without the check). */
+    function loadFit() {
+        if (window.SLAFitCheck) return Promise.resolve(window.SLAFitCheck);
+        if (fitLoading) return fitLoading;
+        fitLoading = new Promise(function (resolve) {
+            var js = document.createElement('script');
+            js.src = FIT_SRC; js.async = true;
+            js.onload = function () { resolve(window.SLAFitCheck || null); };
+            js.onerror = function () { fitLoading = null; resolve(null); };
+            document.head.appendChild(js);
+        });
+        return fitLoading;
+    }
+
+    function fitWanted(data, opts) {
+        if (opts.fitDone || state.fit || !(data.fitCheck && data.fitCheck.enabled)) return false;
+        try { var s = JSON.parse(sessionStorage.getItem('sla_fit') || 'null'); if (s && s.summary) { state.fit = s; return false; } } catch (e) { /* storage off */ }
+        return true;
+    }
+
+    function preselectWho(root) {
+        var map = { student: 'Student', parent: 'Parent', pro: 'Professional' };
+        var v = state.fit && map[state.fit.who];
+        if (!v || !root || root.querySelector('input[name="who"]:checked')) return;
+        var r = root.querySelector('input[name="who"][value="' + v + '"]');
+        if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+
     function open(target, opts) {
         opts = opts || {};
         var data = window.SLA_DATA || {};
+        if (fitWanted(data, opts)) {
+            var again = {}; Object.keys(opts).forEach(function (k) { again[k] = opts[k]; }); again.fitDone = true;
+            loadFit().then(function (fc) {
+                if (!fc) { open(target, again); return; }
+                fc.run({
+                    lang: fc.langFor(document.documentElement.getAttribute('lang')),
+                    track: gtagEvent,
+                    onContinue: function (info) {
+                        state.fit = { who: info.who, result: info.result, summary: info.summary };
+                        try { sessionStorage.setItem('sla_fit', JSON.stringify(state.fit)); } catch (e) { /* storage off */ }
+                        open(target, again);
+                    }
+                });
+            });
+            return;
+        }
         var mode = opts.mode === 'paid' ? 'paid' : 'free';
         var rz = mode === 'paid' && opts.razorpay && opts.razorpay.endpoint && typeof opts.razorpay.load === 'function' ? opts.razorpay : null;
         var built = mode + (rz ? '-razorpay' : '');
@@ -680,6 +735,7 @@
         state.lastFocus = document.activeElement;
         state.root.removeAttribute('hidden');
         document.documentElement.classList.add('slaf-open');
+        preselectWho(state.root);
         gtagEvent('lead_form_open', { page: location.pathname });
         var whoFirst = state.root.querySelector('input[name="who"]');
         var first = whoFirst && !state.root.querySelector('input[name="who"]:checked') ? whoFirst : state.root.querySelector('#slaf-name');
@@ -707,7 +763,10 @@
         paidTag: paidTag,
         razorpayTag: razorpayTag,
         mergeCopy: mergeCopy,
-        paidConfig: paidConfig
+        paidConfig: paidConfig,
+        loadFit: loadFit
     };
+    // Warm the fit check in the background so the first Register click doesn't wait for it.
+    if (window.SLA_DATA && window.SLA_DATA.fitCheck && window.SLA_DATA.fitCheck.enabled) loadFit();
     document.dispatchEvent(new Event('slaf:ready'));
 })();

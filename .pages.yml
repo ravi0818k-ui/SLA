@@ -98,6 +98,10 @@ content:
         pattern:
           regex: '^https://\S+$'
           message: Must be a full link starting with https://
+      - name: fitCheck
+        label: "'Is this workshop right for you?' check before registering ON"
+        type: boolean
+        description: "ON = the Register button first asks who it is for (student / parent / working professional) and 4 quick questions in English or Hindi, then shows 'This workshop is for you' (continue to the form) or an honest 'may not be right for you yet' (next batch on WhatsApp, or Register anyway). Answers go to the leads sheet, column 'Fit check'. OFF = Register opens the form directly."
       - name: paymentGateway
         label: Payment by (paid version)
         type: select

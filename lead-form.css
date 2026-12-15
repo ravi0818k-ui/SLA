@@ -163,3 +163,31 @@ html.slaf-open, html.slaf-open body { overflow: hidden; }
 .slaf-rzp-id { margin: 0; color: var(--slaf-muted); font-size: .85rem; user-select: all; word-break: break-all; }
 .slaf-wa { background: #25D366; }
 .slaf-wa:hover { background: #1EBE5A; }
+
+/* Fit check (fit-check.js, 2026-12-15): "Is this workshop right for you?" before the form. Tap-only options, EN/HI toggle. */
+.slaf-fit-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.slaf-fit-top .slaf-chip { margin-bottom: 8px; }
+.slaf-fit-lang { margin: 0 0 8px; padding: 5px 14px; border-radius: 999px; border: 2px solid var(--slaf-blue); background: #FFFFFF; color: var(--slaf-blue-d); font: 700 .85rem 'Poppins', system-ui, sans-serif; cursor: pointer; }
+.slaf-fit-lang:hover, .slaf-fit-lang:focus-visible { background: var(--slaf-blue-l); }
+.slaf-fit-prog { display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; font-size: .82rem; color: var(--slaf-muted); font-weight: 600; }
+.slaf-fit-bar { flex: 1; height: 8px; border-radius: 99px; background: var(--slaf-blue-l); overflow: hidden; }
+.slaf-fit-fill { display: block; height: 100%; background: var(--slaf-blue); border-radius: 99px; transition: width .25s; }
+.slaf-fit-q { margin: 0 0 12px; font-weight: 700; font-size: 1.1rem; line-height: 1.35; color: var(--slaf-ink); }
+.slaf-fit-opts { display: grid; gap: 10px; }
+.slaf-fit-opt {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px; text-align: left;
+    border: 2px solid var(--slaf-line); border-radius: 16px; background: #FFFFFF; color: var(--slaf-ink);
+    font: 600 1rem 'Poppins', system-ui, sans-serif; cursor: pointer; transition: border-color .15s, background .15s;
+}
+.slaf-fit-opt:hover, .slaf-fit-opt:focus-visible { border-color: var(--slaf-blue); background: var(--slaf-blue-l); outline: none; }
+.slaf-fit-opt.is-on { border-color: var(--slaf-blue); background: var(--slaf-blue-l); box-shadow: 0 0 0 3px rgba(58, 91, 255, .18); }
+.slaf-fit-back, .slaf-fit-anyway { display: block; margin: 14px auto 0; padding: 6px 10px; border: 0; background: none; color: var(--slaf-muted); font: 600 .9rem 'Poppins', system-ui, sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.slaf-fit-back:hover, .slaf-fit-anyway:hover { color: var(--slaf-ink); }
+.slaf-fit-gains, .slaf-fit-notes, .slaf-fit-why { margin: 0 0 14px; padding: 14px 16px; border-radius: 16px; border: 2px solid var(--slaf-ink); }
+.slaf-fit-gains { background: var(--slaf-mint-l); }
+.slaf-fit-notes { background: var(--slaf-yel-l); }
+.slaf-fit-why { background: var(--slaf-cloud); }
+.slaf-fit-lh { margin: 0 0 6px; font-weight: 700; }
+.slaf-fit-gains ul, .slaf-fit-notes ul, .slaf-fit-why ul { margin: 0; padding-left: 20px; }
+.slaf-fit-gains li, .slaf-fit-notes li, .slaf-fit-why li { margin: 4px 0; }
+a.slaf-fit-wa { display: block; text-align: center; text-decoration: none; }

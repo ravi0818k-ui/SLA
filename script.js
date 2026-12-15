@@ -181,6 +181,8 @@ function showProtectionAlert() {
         if (typeof s.holdTimer === 'boolean') { setNestedValue(data, 'holdTimer.enabled', s.holdTimer); done.push('holdTimer.enabled'); }
         var mins = String(s.holdTimerMinutes == null ? '' : s.holdTimerMinutes).trim();
         if (/^[0-9]{1,2}$/.test(mins) && +mins >= 1 && +mins <= 60) { setNestedValue(data, 'holdTimer.minutes', +mins); done.push('holdTimer.minutes'); }
+        // Fit check before the registration form (2026-12-15): fit-check.js via lead-form.js.
+        if (typeof s.fitCheck === 'boolean') { setNestedValue(data, 'fitCheck.enabled', s.fitCheck); done.push('fitCheck.enabled'); }
         if (typeof s.urgencyLine === 'boolean') { setNestedValue(data, 'urgency.enabled', s.urgencyLine); done.push('urgency.enabled'); }
         var urg = String(s.urgencyText == null ? '' : s.urgencyText).trim();
         if (urg && urg.length <= 120) { setNestedValue(data, 'urgency.text', urg); done.push('urgency.text'); }
@@ -435,7 +437,7 @@ function showProtectionAlert() {
         return true;
     }
 
-    var LEAD_FORM_VERSION = '1.5.0';
+    var LEAD_FORM_VERSION = '1.6.0';
     var leadFormLoading = null;
 
     /** Loads lead-form.css + lead-form.js once (only pages that need the popup download it). */

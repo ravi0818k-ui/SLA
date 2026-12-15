@@ -50,6 +50,7 @@ var HEADERS = [
   "Referrer",
   "Device",
   "Lead ID",
+  "Fit check", // 2026-12-15: answers of fit-check.js, e.g. "parent | klass:c6_8 | problem:forget | live:yes | practice:yes | good"
 ];
 var STATUS_OPTIONS = [
   "New",
@@ -168,6 +169,7 @@ function doPost(e) {
         Referrer: clean_(d.referrer, 200),
         Device: clean_(d.device, 20),
         "Lead ID": id,
+        "Fit check": clean_(d.fit, 200),
       };
       sh.appendRow(
         HEADERS.map(function (h) {

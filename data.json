@@ -336,6 +336,10 @@
             }
         }
     },
+    "fitCheck": {
+        "_help": "2026-12-15: \"Is this workshop right for you?\" check (fit-check.js) before the registration form. Pages CMS switch: site-settings.json fitCheck. Answers go to the leads sheet column \"Fit check\".",
+        "enabled": false
+    },
     "paidLeadForm": {
         "_help": "PAID-MODE REGISTRATION FORM (2026-12-09). Only when freeSignup.enabled is false AND enabled is true: every Register / Reserve My Seat button opens the same popup as free mode (fields and class questions from leadForm.sets), saves the row to the same Google Sheet (leadForm.endpoint, or endpoint here if set), then opens the SuperProfile checkout (registration.link) in a NEW tab. Rows from this form say \"[paid<price>-form ₹<price>]\", e.g. paid99-form, after the page path in the sheet's Page column (no Apps Script change needed). If saving is slow or fails, the checkout still opens after timeoutMs. If the browser blocks the new tab, the popup shows a big \"Pay now\" link. Free mode ignores this block. Preview: ?leadform=1, off for a test: ?leadform=0. copy = paid wording per page language (en, hinglish, hi), laid over leadForm.copy; {price} = registration.currency + registration.price.",
         "enabled": true,

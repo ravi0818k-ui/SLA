@@ -20,6 +20,7 @@
   ],
   "paymentLink": "https://superprofile.bio/e/XPYcKtFY",
   "paymentGateway": "razorpay",
+  "fitCheck": true,
   "razorpayEndpoint": "https://script.google.com/macros/s/AKfycbzTBZrIzO9kvyUQIW5v8tQ8-7MsPFKHAbiWc69Cw07yqr1KhzQm35m8FBXkKDcnEMpo/exec",
   "whatsappGroupLink": "https://chat.whatsapp.com/CE3uz6BTM6bEYG9gRUEerT?s=sh&p=a&iam=2",
   "upiId": "8210731080@ybl",
