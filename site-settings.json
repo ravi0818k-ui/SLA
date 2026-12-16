@@ -19,8 +19,8 @@
     "Smart revision — revise once, remember longer"
   ],
   "paymentLink": "https://superprofile.bio/e/XPYcKtFY",
-  "paymentGateway": "razorpay",
   "fitCheck": true,
+  "paymentGateway": "razorpay",
   "razorpayEndpoint": "https://script.google.com/macros/s/AKfycbzTBZrIzO9kvyUQIW5v8tQ8-7MsPFKHAbiWc69Cw07yqr1KhzQm35m8FBXkKDcnEMpo/exec",
   "whatsappGroupLink": "https://chat.whatsapp.com/CE3uz6BTM6bEYG9gRUEerT?s=sh&p=a&iam=2",
   "upiId": "8210731080@ybl",
@@ -31,9 +31,9 @@
   "certificatePageOpen": true,
   "certificateBatches": [
     {
-      "codeHash": "35e5475567aec10c4cdc1a4b3535b32750c814b80a889c6e6c0aee32da930478",
+      "codeHash": "abf5cbdddc0d56d3b8ca67886ba85f25fee75f84724fb6ce850e8b93cbb8c449",
       "workshop": "3-Day LIVE Workshop on Memory, Focus & Speed Reading",
-      "date": "2026-12-12",
+      "date": "2026-12-13",
       "heldOn": "13, 14 & 16 December 2026",
       "openUntil": "2027-01-31"
     },
