@@ -62,6 +62,13 @@ content:
         pattern:
           regex: '^.{0,120}$'
           message: Max 120 characters
+      - name: batchFullDate
+        label: "Batch FULL: start date of the full batch (YYYY-MM-DD, empty = off)"
+        type: string
+        description: "e.g. 2026-12-20. Fill it ONLY when that batch is really full. The site then skips it: countdowns, 'Next batch starts' and the thank-you page move to the NEXT batch, and a red line (in place of the blinking line) says e.g. 'Tomorrow's batch (Sun, 20 Dec) is full. Register now for the next batch: Sun, 27 Dec, 7 PM IST.' in English, Hinglish or Hindi. Dates are automatic. It stops by itself at 6:00 PM on that date; clear it any time after."
+        pattern:
+          regex: '^(\d{4}-\d{2}-\d{2})?$'
+          message: Use YYYY-MM-DD, for example 2026-12-20
       - name: batchCountdown
         label: "Countdown to the next batch ON (days, hours, minutes, seconds)"
         type: boolean
@@ -120,15 +127,15 @@ content:
         label: WhatsApp group link (thank-you page)
         type: string
         required: true
-        description: "The Join WhatsApp Group button on the thank-you page. Used only when no batch is on in 'Batches' below."
+        description: "The ONE Join WhatsApp Group button on the thank-you page, for every batch (weekly and special dates). Change it here when you make a new group."
         pattern:
           regex: '^https://chat\.whatsapp\.com/\S+$'
           message: Must start with https://chat.whatsapp.com/
       - name: batches
-        label: "Batches (date + WhatsApp group; only ONE is on at a time)"
+        label: "Batches: special dates only (leave EMPTY for the normal weekly batch)"
         type: object
         list: true
-        description: "Add one row per batch, e.g. Batch 2 (13 Dec) and Batch 3 (20 Dec). The site uses only the earliest batch that is still open: its date in 'Next batch starts', its class days (Sun, Mon & Wed lines), both countdowns and its WhatsApp link on the thank-you page. On the start day the site says 'New batch starting today' until its 'switch' time (6:00 PM), then it turns off by itself and the next row takes over (countdowns say 'Next batch starting in', the thank-you WhatsApp button opens the next row's group). Add the NEXT batch's row (with its new WhatsApp group link) before 6 PM on the start day. Old rows can stay or be deleted. No open row = every Sunday 7:00 PM + the WhatsApp link above."
+        description: "EMPTY = automatic: a new batch every week, Sun, Mon & Wed, 7:00 PM IST. On Sunday the site says 'New batch starting today' until 6:00 PM, then switches by itself to next Sunday ('Next batch starting in'). You never need to add a row for a normal week. Add a row ONLY for a different date or time (e.g. a holiday batch). While a row's date is still ahead, the site follows that row and skips the normal Sundays before it; after its switch time (empty = 6:00 PM on its start day) the weekly default comes back by itself. Old rows can stay or be deleted. WhatsApp: always the one link above."
         fields:
           - name: name
             label: Batch name (only for you, e.g. Batch 3)
@@ -162,13 +169,6 @@ content:
             options:
               multiple: true
               values: [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
-          - name: whatsappGroupLink
-            label: WhatsApp group link of this batch
-            type: string
-            required: true
-            pattern:
-              regex: '^https://chat\.whatsapp\.com/\S+$'
-              message: Must start with https://chat.whatsapp.com/
       - name: upiId
         label: "Payment QR: UPI ID"
         type: string

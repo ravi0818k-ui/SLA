@@ -153,10 +153,13 @@ function showProtectionAlert() {
         if (price.test(String(s.regularPrice == null ? '' : s.regularPrice).trim())) { setNestedValue(data, 'registration.originalPrice', String(s.regularPrice).trim()); done.push('registration.originalPrice'); }
         if (/^https:\/\/\S+$/.test(String(s.paymentLink || '').trim())) { setNestedValue(data, 'registration.link', String(s.paymentLink).trim()); done.push('registration.link'); }
         if (/^https:\/\/chat\.whatsapp\.com\/\S+$/.test(String(s.whatsappGroupLink || '').trim())) { setNestedValue(data, 'whatsapp.link', String(s.whatsappGroupLink).trim()); done.push('whatsapp.link'); }
+        // Batch full (2026-12-19): start date of a full batch; the site skips it and points to the next batch until its switch time.
+        var full = String(s.batchFullDate == null ? '' : s.batchFullDate).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(full)) { setNestedValue(data, 'batchFull.date', full); done.push('batchFull.date'); }
         // Batches (2026-12-13): only the active batch (see getActiveBatch) counts; its WhatsApp link replaces the one above and its class days replace the day texts.
         if (Array.isArray(s.batches)) {
             data.batches = s.batches; done.push('batches');
-            var active = getActiveBatch(data, now);
+            var active = getActiveBatch(data, skipFullNow(data, now));
             if (active && active.whatsapp) { setNestedValue(data, 'whatsapp.link', active.whatsapp); if (done.indexOf('whatsapp.link') < 0) done.push('whatsapp.link'); }
             if (applyBatchDays(data, active)) done.push('batchDays');
         }
@@ -816,8 +819,8 @@ function showProtectionAlert() {
         return true;
     }
 
-    /** Next batch start (ISO, +05:30): the active Pages CMS batch, else the weekly slot in data.json; null = none. */
-    function nextBatchStart(data, now) {
+    /** Next batch start (ISO, +05:30): the active Pages CMS batch, else the weekly slot in data.json; null = none. Ignores "batch full". */
+    function rawNextBatchStart(data, now) {
         var b = getActiveBatch(data, now);
         if (b) return b.start;
         var weekly = data && data.countdown && data.countdown.weekly;
@@ -832,13 +835,35 @@ function showProtectionAlert() {
         return Math.max(0, hhmm(weekly.time || '00:00') - hhmm(sw)) * 60000;
     }
 
-    /** Moment (ms) when the current next batch switches off and the following one takes over; null = none. */
-    function batchSwitchMs(data, now) {
+    /** Moment (ms) when the current next batch switches off and the following one takes over; null = none. Ignores "batch full". */
+    function rawBatchSwitchMs(data, now) {
         var b = getActiveBatch(data, now);
         if (b) return b.switchMs;
-        var iso = nextBatchStart(data, now);
+        var iso = rawNextBatchStart(data, now);
         return iso ? Date.parse(iso) - weeklyLeadMs(data.countdown.weekly) : null;
     }
+
+    /**
+     * Pages CMS batchFullDate (2026-12-19): while the batch starting on that date is the next one, it is full: the site
+     * acts as if its switch time had passed (countdowns, date line, days, WhatsApp = the following batch).
+     * @returns {number|null} the full batch's switch moment (ms), or null when no full batch is next
+     */
+    function fullBatchSwitchMs(data, now) {
+        var d = data && data.batchFull && data.batchFull.date;
+        if (!d) return null;
+        var nowMs = typeof now === 'number' ? now : Date.now();
+        var iso = rawNextBatchStart(data, nowMs);
+        return iso && iso.slice(0, 10) === d ? rawBatchSwitchMs(data, nowMs) : null;
+    }
+    function skipFullNow(data, now) {
+        var nowMs = typeof now === 'number' ? now : Date.now();
+        var sw = fullBatchSwitchMs(data, nowMs);
+        return sw ? Math.max(nowMs, sw + 1) : nowMs;
+    }
+    /** Next batch start (ISO, +05:30), skipping a full batch; null = none. */
+    function nextBatchStart(data, now) { return rawNextBatchStart(data, skipFullNow(data, now)); }
+    /** Switch moment (ms) of the batch shown as next (a full batch is skipped); null = none. */
+    function batchSwitchMs(data, now) { return rawBatchSwitchMs(data, skipFullNow(data, now)); }
 
     /** True when the next batch starts TODAY (IST date), i.e. it is the start day and the switch time has not come yet. */
     function batchStartsToday(data, now) {
@@ -1939,6 +1964,68 @@ function showProtectionAlert() {
      * visitors who ask their device for reduced motion.
      * @returns {number} how many lines were added
      */
+    var HI_MONTHS = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+    /** ISO start -> { day: "Sun, 20 Dec" (per language), time: "7 PM IST" / "शाम 7 बजे" } */
+    function shortBatchParts(iso, lang) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(iso || ''));
+        if (!m) return null;
+        var wd = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay(), h = +m[4], h12 = h % 12 === 0 ? 12 : h % 12;
+        var t = h12 + (m[5] === '00' ? '' : ':' + m[5]);
+        var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        if (lang === 'hi') return { day: WEEKDAY_NAMES.hiShort[wd] + ', ' + (+m[3]) + ' ' + HI_MONTHS[+m[2] - 1], time: h >= 17 ? 'शाम ' + t + ' बजे' : t + (h < 12 ? ' AM' : ' PM') + ' IST' };
+        return { day: WEEKDAY_NAMES[lang === 'hi-Latn' ? 'hlShort' : 'enShort'][wd] + ', ' + (+m[3]) + ' ' + MON[+m[2] - 1], time: t + (h < 12 ? ' AM' : ' PM') + ' IST' };
+    }
+    var FULL_TEXT = {
+        en: { today: "Today's batch ({f}) is full.", tomorrow: "Tomorrow's batch ({f}) is full.", other: 'The {f} batch is full.', next: ' Register now for the next batch: {n}.' },
+        'hi-Latn': { today: 'Aaj ka batch ({f}) full ho gaya hai.', tomorrow: 'Kal ka batch ({f}) full ho gaya hai.', other: '{f} ka batch full ho gaya hai.', next: ' Agle batch ke liye abhi register karein: {n}.' },
+        hi: { today: 'आज का बैच ({f}) फुल हो गया है।', tomorrow: 'कल का बैच ({f}) फुल हो गया है।', other: '{f} का बैच फुल हो गया है।', next: ' अगले बैच के लिए अभी रजिस्टर करें: {n}।' }
+    };
+    /** "Tomorrow's batch (Sun, 20 Dec) is full. Register now for the next batch: Sun, 27 Dec, 7 PM IST." ('' = no full batch now) */
+    function batchFullText(data, lang, now) {
+        var nowMs = typeof now === 'number' ? now : Date.now();
+        if (!fullBatchSwitchMs(data, nowMs)) return '';
+        var t = FULL_TEXT[lang] || FULL_TEXT.en, f = shortBatchParts(rawNextBatchStart(data, nowMs), lang), n = shortBatchParts(nextBatchStart(data, nowMs), lang);
+        if (!f || !n) return '';
+        var today = Date.parse(new Date(nowMs + 330 * 60000).toISOString().slice(0, 10)), rel = Math.round((Date.parse(data.batchFull.date) - today) / 86400000);
+        return (rel === 0 ? t.today : rel === 1 ? t.tomorrow : t.other).replace('{f}', f.day) + t.next.replace('{n}', n.day + ', ' + n.time);
+    }
+
+    /**
+     * "Batch full" red line (Pages CMS batchFullDate, 2026-12-19) in the blinking line's spots (above the hero price and the
+     * price-card button); it replaces the blinking line while the full batch is next and goes away at that batch's switch time.
+     * @returns {number} how many lines were added
+     */
+    function initBatchFull(data, now) {
+        var txt = batchFullText(data, pageLang(), now);
+        if (!txt || document.querySelector('.sla-urgent')) return 0;
+        injectHeroExtrasStyle();
+        var spots = [document.querySelector('.b-hero .b-price') || document.querySelector('.b-price'),
+            document.querySelector('.b-price-right .cta-button')];
+        var added = 0;
+        for (var i = 0; i < spots.length; i++) {
+            if (!spots[i]) continue;
+            var p = document.createElement('p');
+            p.className = 'sla-urgent sla-full';
+            var dot = document.createElement('span');
+            dot.className = 'sla-urgent-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            p.appendChild(dot);
+            p.appendChild(document.createTextNode(txt));
+            spots[i].parentNode.insertBefore(p, spots[i]);
+            added++;
+        }
+        var sw = typeof now === 'number' ? null : fullBatchSwitchMs(data);
+        if (added && sw) {
+            var wait = sw - Date.now() + 1000;
+            if (wait > 0 && wait < 2147483647) setTimeout(function () {
+                var old = document.querySelectorAll('.sla-full');
+                for (var j = 0; j < old.length; j++) old[j].parentNode.removeChild(old[j]);
+                initUrgency(data);
+            }, wait);
+        }
+        return added;
+    }
+
     function initUrgency(data) {
         var cfg = data && data.urgency;
         if (!cfg || cfg.enabled !== true || !cfg.text || document.querySelector('.sla-urgent')) return 0;
@@ -2086,6 +2173,7 @@ function showProtectionAlert() {
                 initHoldTimer({ config: data.holdTimer });
                 initHeroCountdown(data);
                 initSeatOffer(data);
+                initBatchFull(data);
                 initUrgency(data);
                 initHeroBullets(data);
             }
@@ -2116,6 +2204,8 @@ function showProtectionAlert() {
         initHeroCountdown: initHeroCountdown,
         initSeatOffer: initSeatOffer,
         initUrgency: initUrgency,
+        initBatchFull: initBatchFull,
+        batchFullText: batchFullText,
         initHeroBullets: initHeroBullets,
         isOutsideIndia: isOutsideIndia,
         formatLocalSession: formatLocalSession,

@@ -199,3 +199,51 @@ describe('start day: "starting today" until 6 PM, then the next batch', () => {
         expect(b.whatsapp.link).toBe(WA2);
     });
 });
+
+describe('batch full (Pages CMS batchFullDate, 2026-12-19)', () => {
+    const full = () => ({ countdown: { weekly }, batchFull: { date: '2026-12-20' } });
+    const PAGE = '<p data-next-batch-wrap hidden><span data-next-batch="en"></span></p>' +
+        '<section class="b-hero"><p class="b-price">₹51</p></section>' +
+        '<div class="b-price-right"><a class="cta-button">Book</a></div>';
+    beforeEach(() => { document.documentElement.setAttribute('lang', 'en'); document.body.innerHTML = PAGE; });
+    it('skips the full batch: next batch, switch time and "today" all move to the following Sunday', () => {
+        expect(window.SLA.nextBatchStart(full(), IST('2026-12-19T20:00:00'))).toBe('2026-12-27T19:00:00+05:30');
+        expect(window.SLA.batchSwitchMs(full(), IST('2026-12-19T20:00:00'))).toBe(IST('2026-12-27T18:00:00'));
+        expect(window.SLA.batchStartsToday(full(), IST('2026-12-20T10:00:00'))).toBe(false);
+        // after the full batch's 6 PM switch the date no longer matches: normal weekly behaviour
+        expect(window.SLA.nextBatchStart(full(), IST('2026-12-20T18:00:00'))).toBe('2026-12-27T19:00:00+05:30');
+        expect(window.SLA.batchStartsToday(full(), IST('2026-12-27T10:00:00'))).toBe(true);
+    });
+    it('a date that is not the next batch does nothing', () => {
+        const d = { countdown: { weekly }, batchFull: { date: '2027-01-03' } };
+        expect(window.SLA.nextBatchStart(d, IST('2026-12-19T20:00:00'))).toBe('2026-12-20T19:00:00+05:30');
+        expect(window.SLA.batchFullText(d, 'en', IST('2026-12-19T20:00:00'))).toBe('');
+    });
+    it('red line text: tomorrow / today / other day, in 3 languages', () => {
+        expect(window.SLA.batchFullText(full(), 'en', IST('2026-12-19T20:00:00'))).toBe("Tomorrow's batch (Sun, 20 Dec) is full. Register now for the next batch: Sun, 27 Dec, 7 PM IST.");
+        expect(window.SLA.batchFullText(full(), 'en', IST('2026-12-20T09:00:00'))).toBe("Today's batch (Sun, 20 Dec) is full. Register now for the next batch: Sun, 27 Dec, 7 PM IST.");
+        expect(window.SLA.batchFullText(full(), 'en', IST('2026-12-17T09:00:00'))).toBe('The Sun, 20 Dec batch is full. Register now for the next batch: Sun, 27 Dec, 7 PM IST.');
+        expect(window.SLA.batchFullText(full(), 'hi-Latn', IST('2026-12-19T20:00:00'))).toBe('Kal ka batch (Ravi, 20 Dec) full ho gaya hai. Agle batch ke liye abhi register karein: Ravi, 27 Dec, 7 PM IST.');
+        expect(window.SLA.batchFullText(full(), 'hi', IST('2026-12-19T20:00:00'))).toBe('कल का बैच (रवि, 20 दिसंबर) फुल हो गया है। अगले बैच के लिए अभी रजिस्टर करें: रवि, 27 दिसंबर, शाम 7 बजे।');
+        expect(window.SLA.batchFullText(full(), 'en', IST('2026-12-20T18:00:00'))).toBe('');
+    });
+    it('shows the red line instead of the blinking line, and the date line shows the next batch', () => {
+        const d = Object.assign(full(), { urgency: { enabled: true, text: 'Seats are filling fast, hurry!' } });
+        expect(window.SLA.initBatchFull(d, IST('2026-12-19T20:00:00'))).toBe(2);
+        expect(window.SLA.initUrgency(d)).toBe(0);
+        const l = document.querySelectorAll('.sla-urgent');
+        expect(l.length).toBe(2);
+        expect(l[0].textContent).toMatch(/^Tomorrow's batch \(Sun, 20 Dec\) is full\./);
+        window.SLA.initNextBatch(d, IST('2026-12-20T10:00:00'));
+        expect(document.querySelector('[data-next-batch]').textContent).toBe('Sunday, 27 Dec · 7:00 PM IST');
+    });
+    it('applySiteSettings: valid date only; batch rows skip the full one', () => {
+        const rows2 = [{ name: 'Batch 3', startDate: '2026-12-20' }, { name: 'Batch 4', startDate: '2026-12-27', days: ['Sunday', 'Tuesday', 'Thursday'] }];
+        const a = { countdown: { weekly }, workshop: { dateRange: 'Sun, Mon & Wed' } };
+        expect(window.SLA.applySiteSettings(a, { batchFullDate: '2026-12-20', batches: rows2 }, IST('2026-12-19T20:00:00'))).toEqual(expect.arrayContaining(['batchFull.date', 'batchDays']));
+        expect(a.workshop.dateRange).toBe('Sun, Tue & Thu');
+        const b = {};
+        expect(window.SLA.applySiteSettings(b, { batchFullDate: '20-12-2026' })).not.toContain('batchFull.date');
+        expect(b.batchFull).toBeUndefined();
+    });
+});
