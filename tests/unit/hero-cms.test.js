@@ -80,7 +80,7 @@ describe('initHeroCountdown', () => {
         expect(box.nextElementSibling.classList.contains('b-price')).toBe(true);
         expect(box.closest('.b-hero')).not.toBeNull();
         expect([...box.querySelectorAll('[data-hcd]')].map((b) => b.textContent)).toEqual(['01', '01', '00', '00']);
-        expect(box.textContent).toMatch(/Next batch starts in.*Days.*Hrs.*Min.*Sec/);
+        expect(box.textContent).toMatch(/Next batch starting in.*Days.*Hrs.*Min.*Sec/);
     });
     it('rolls to next week once the batch has started', () => {
         const now = Date.UTC(2026, 11, 13, 13, 31, 0); // Sun 13 Dec 19:01 IST

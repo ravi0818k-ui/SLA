@@ -128,7 +128,7 @@ content:
         label: "Batches (date + WhatsApp group; only ONE is on at a time)"
         type: object
         list: true
-        description: "Add one row per batch, e.g. Batch 2 (13 Dec) and Batch 3 (20 Dec). The site uses only the earliest batch that is still open: its date in 'Next batch starts', its class days (Sun, Mon & Wed lines), both countdowns and its WhatsApp link on the thank-you page. At its 'switch' time (6:30 PM on the start day) it turns off by itself and the next row takes over. Old rows can stay or be deleted. No open row = every Sunday 7:00 PM + the WhatsApp link above."
+        description: "Add one row per batch, e.g. Batch 2 (13 Dec) and Batch 3 (20 Dec). The site uses only the earliest batch that is still open: its date in 'Next batch starts', its class days (Sun, Mon & Wed lines), both countdowns and its WhatsApp link on the thank-you page. On the start day the site says 'New batch starting today' until its 'switch' time (6:00 PM), then it turns off by itself and the next row takes over (countdowns say 'Next batch starting in', the thank-you WhatsApp button opens the next row's group). Add the NEXT batch's row (with its new WhatsApp group link) before 6 PM on the start day. Old rows can stay or be deleted. No open row = every Sunday 7:00 PM + the WhatsApp link above."
         fields:
           - name: name
             label: Batch name (only for you, e.g. Batch 3)
@@ -151,10 +151,10 @@ content:
           - name: switchAt
             label: Switch to the next batch at (HH:MM IST, on the start day)
             type: string
-            description: "e.g. 18:30 = at 6:30 PM this batch turns off and the next one shows. Empty = 18:30. Never later than the start time."
+            description: "e.g. 18:00 = at 6:00 PM this batch turns off and the next one shows. Empty = 18:00. Never later than the start time."
             pattern:
               regex: '^(([01][0-9]|2[0-3]):[0-5][0-9])?$'
-              message: "24-hour HH:MM, e.g. 18:30"
+              message: "24-hour HH:MM, e.g. 18:00"
           - name: days
             label: Class days (tick all 3, e.g. Sunday, Monday, Wednesday)
             type: select

@@ -617,7 +617,7 @@ function showProtectionAlert() {
         // Next batch (Pages CMS batch or the weekly slot): when the active batch switches off or this week's
         // slot passes, move on to the next one.
         var next = nextBatchStart(countdownData);
-        if (next && next !== countdownEndDate && (remaining === null || getActiveBatch(countdownData))) {
+        if (next && next !== countdownEndDate) { // moves on at the switch time (6 PM on the start day), not only at the start
             countdownEndDate = next;
             remaining = calculateTimeRemaining(countdownEndDate);
         }
@@ -631,6 +631,18 @@ function showProtectionAlert() {
         var hoursEl = document.getElementById('countdown-hours');
         var minutesEl = document.getElementById('countdown-minutes');
         var secondsEl = document.getElementById('countdown-seconds');
+
+        // Simple design top bar: "New batch / starting today in" on the start day until the switch, else "Next batch / starting in".
+        var label = document.querySelector('.s-count > p:first-child');
+        if (label && nextBatchStart(countdownData)) {
+            var ct = HERO_CD_TEXT[pageLang()];
+            var lt = batchStartsToday(countdownData) ? ct.today : ct.title;
+            var w = lt.split(' '); // "New batch" <br> "starting today in"
+            label.innerHTML = '';
+            label.appendChild(document.createTextNode(w.slice(0, 2).join(' ')));
+            label.appendChild(document.createElement('br'));
+            label.appendChild(document.createTextNode(w.slice(2).join(' ')));
+        }
 
         if (daysEl) daysEl.textContent = String(remaining.days).padStart(2, '0');
         if (hoursEl) hoursEl.textContent = String(remaining.hours).padStart(2, '0');
@@ -699,11 +711,15 @@ function showProtectionAlert() {
     }
 
     var BATCH_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+    // 2026-12-19 (coach): on the start day the site says "New batch starting today" until 6 PM IST, then it moves on
+    // to the next batch (countdowns, date line, thank-you WhatsApp link). Used for batch rows and the weekly slot.
+    var DEFAULT_SWITCH = '18:00';
+    function hhmm(t) { var p = String(t).split(':'); return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0); }
 
     /**
      * Pages CMS "batches" (2026-12-13): [{ name, startDate 'YYYY-MM-DD', startTime 'HH:MM', switchAt 'HH:MM', whatsappGroupLink }].
      * Only ONE batch is on at a time: the earliest one whose switch moment (switchAt on its start day, IST; default
-     * 18:30, never later than the start) is still ahead. At that moment it turns off by itself and the next batch
+     * 18:00 since 2026-12-19, never later than the start) is still ahead. At that moment it turns off by itself and the next batch
      * takes over (date line, countdowns, thank-you WhatsApp button). Invalid rows are skipped.
      * @returns {{name: string, start: string, switchMs: number, whatsapp: string}|null} null = no upcoming batch
      */
@@ -722,7 +738,7 @@ function showProtectionAlert() {
             var time = String(b.startTime || '').trim();
             if (!BATCH_TIME.test(time)) time = '19:00';
             var sw = String(b.switchAt || '').trim();
-            if (!BATCH_TIME.test(sw)) sw = '18:30';
+            if (!BATCH_TIME.test(sw)) sw = DEFAULT_SWITCH;
             var start = m[0] + 'T' + time + ':00+05:30';
             var switchMs = Math.min(Date.parse(m[0] + 'T' + sw + ':00+05:30'), Date.parse(start));
             if (!(switchMs > nowMs)) continue;
@@ -805,8 +821,35 @@ function showProtectionAlert() {
         var b = getActiveBatch(data, now);
         if (b) return b.start;
         var weekly = data && data.countdown && data.countdown.weekly;
-        return weekly && typeof weekly.day === 'number' ? getNextWeeklyOccurrence(weekly.day, weekly.time, now) : null;
+        if (!weekly || typeof weekly.day !== 'number') return null;
+        var nowMs = typeof now === 'number' ? now : Date.now();
+        return getNextWeeklyOccurrence(weekly.day, weekly.time, nowMs + weeklyLeadMs(weekly));
     }
+
+    /** Weekly slot: how long before the start it switches to next week (start 19:00, switch 18:00 = 1 hour). */
+    function weeklyLeadMs(weekly) {
+        var sw = BATCH_TIME.test(String(weekly.switchAt || '')) ? weekly.switchAt : DEFAULT_SWITCH;
+        return Math.max(0, hhmm(weekly.time || '00:00') - hhmm(sw)) * 60000;
+    }
+
+    /** Moment (ms) when the current next batch switches off and the following one takes over; null = none. */
+    function batchSwitchMs(data, now) {
+        var b = getActiveBatch(data, now);
+        if (b) return b.switchMs;
+        var iso = nextBatchStart(data, now);
+        return iso ? Date.parse(iso) - weeklyLeadMs(data.countdown.weekly) : null;
+    }
+
+    /** True when the next batch starts TODAY (IST date), i.e. it is the start day and the switch time has not come yet. */
+    function batchStartsToday(data, now) {
+        var nowMs = typeof now === 'number' ? now : Date.now();
+        var iso = nextBatchStart(data, nowMs);
+        if (!iso) return false;
+        var today = new Date(nowMs + 330 * 60000).toISOString().slice(0, 10);
+        return iso.slice(0, 10) === today;
+    }
+
+    var TODAY_WORD = { en: 'Today', hi: 'Aaj' };
 
     /**
      * "Shanivaar, 28 Nov · 7:00 PM IST" (lang 'hi', Hinglish) or "Saturday, 28 Nov · 7:00 PM IST" (lang 'en')
@@ -836,15 +879,19 @@ function showProtectionAlert() {
         var iso = nextBatchStart(data, now);
         if (!iso) return null;
         var els = document.querySelectorAll('[data-next-batch]');
+        var today = batchStartsToday(data, typeof now === 'number' ? now : Date.now());
         for (var i = 0; i < els.length; i++) {
-            els[i].textContent = formatNextBatch(iso, els[i].getAttribute('data-next-batch'));
+            var lang = els[i].getAttribute('data-next-batch');
+            var txt = formatNextBatch(iso, lang);
+            if (today) txt = txt.replace(/^([^·]+?) · /, (TODAY_WORD[lang] || TODAY_WORD.en) + ' ($1) · ');
+            els[i].textContent = txt;
             var wrap = els[i].closest('[data-next-batch-wrap]');
             if (wrap) wrap.hidden = false;
         }
-        // A Pages CMS batch switches off at its switch time: show the next one then, without a reload.
-        var active = typeof now === 'number' ? null : getActiveBatch(data);
-        if (active) {
-            var wait = active.switchMs - Date.now() + 1000;
+        // The batch (Pages CMS row or weekly slot) switches off at its switch time: show the next one then, without a reload.
+        var switchAt = typeof now === 'number' ? null : batchSwitchMs(data);
+        if (switchAt) {
+            var wait = switchAt - Date.now() + 1000;
             if (wait > 0 && wait < 2147483647) setTimeout(function () { initNextBatch(data); }, wait);
         }
         return iso;
@@ -1782,9 +1829,9 @@ function showProtectionAlert() {
     }
 
     var HERO_CD_TEXT = {
-        en: { title: 'Next batch starts in', units: ['Days', 'Hrs', 'Min', 'Sec'] },
-        'hi-Latn': { title: 'Agla batch shuru hone mein', units: ['Din', 'Ghante', 'Min', 'Sec'] },
-        hi: { title: 'अगला बैच शुरू होने में', units: ['दिन', 'घंटे', 'मिनट', 'सेकंड'] }
+        en: { title: 'Next batch starting in', today: 'New batch starting today in', units: ['Days', 'Hrs', 'Min', 'Sec'] },
+        'hi-Latn': { title: 'Agla batch shuru hone mein', today: 'Naya batch aaj shuru hone mein', units: ['Din', 'Ghante', 'Min', 'Sec'] },
+        hi: { title: 'अगला बैच शुरू होने में', today: 'नया बैच आज शुरू होने में', units: ['दिन', 'घंटे', 'मिनट', 'सेकंड'] }
     };
     var SEAT_TEXT = {
         en: 'First {n} seats FREE · after that {c}{p}',
@@ -1834,13 +1881,15 @@ function showProtectionAlert() {
         box.className = 'sla-hcd';
         box.setAttribute('role', 'timer');
         box.setAttribute('aria-live', 'off');
-        var html = '<p class="sla-hcd-t"><span aria-hidden="true">⏳</span> ' + t.title + '</p><div class="sla-hcd-row">';
+        var html = '<p class="sla-hcd-t"><span aria-hidden="true">⏳</span> <span data-hcd-title>' + t.title + '</span></p><div class="sla-hcd-row">';
         for (var i = 0; i < 4; i++) html += '<div><b data-hcd>00</b><small>' + t.units[i] + '</small></div>';
         box.innerHTML = html + '</div>';
         anchor.parentNode.insertBefore(box, anchor);
         var nums = box.querySelectorAll('[data-hcd]');
+        var titleEl = box.querySelector('[data-hcd-title]');
         function tick() {
             var n = now();
+            titleEl.textContent = batchStartsToday(data, n) ? t.today : t.title;
             var target = Date.parse(nextBatchStart(data, n)); // moves on when a batch switches off / the slot passes
             var s = Math.max(0, Math.floor((target - n) / 1000));
             var v = [Math.floor(s / 86400), Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60];
@@ -2105,6 +2154,8 @@ function showProtectionAlert() {
         getNextWeeklyOccurrence: getNextWeeklyOccurrence,
         getActiveBatch: getActiveBatch,
         nextBatchStart: nextBatchStart,
+        batchStartsToday: batchStartsToday,
+        batchSwitchMs: batchSwitchMs,
         applyBatchDays: applyBatchDays,
         formatNextBatch: formatNextBatch,
         initNextBatch: initNextBatch,

@@ -1,6 +1,6 @@
 /**
  * Pages CMS "batches" (2026-12-13): one row per batch (date, time, switch time, WhatsApp link).
- * Only ONE batch is on at a time: the earliest whose switch moment (default 6:30 PM IST on its start day) is
+ * Only ONE batch is on at a time: the earliest whose switch moment (default 6:00 PM IST on its start day, since 2026-12-19) is
  * still ahead. It drives "Next batch starts", both countdowns, the abroad bar and the thank-you WhatsApp button.
  */
 import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
@@ -28,9 +28,9 @@ describe('getActiveBatch', () => {
         expect(b.start).toBe('2026-12-13T19:00:00+05:30');
         expect(b.whatsapp).toBe(WA1);
     });
-    it('switches at 6:30 PM IST on the start day (empty switchAt = 18:30)', () => {
-        expect(window.SLA.getActiveBatch({ batches: rows() }, IST('2026-12-13T18:29:59')).name).toBe('Batch 2');
-        const b = window.SLA.getActiveBatch({ batches: rows() }, IST('2026-12-13T18:30:00'));
+    it('switches at 6 PM IST on the start day (empty switchAt = 18:00)', () => {
+        expect(window.SLA.getActiveBatch({ batches: rows() }, IST('2026-12-13T17:59:59')).name).toBe('Batch 2');
+        const b = window.SLA.getActiveBatch({ batches: rows() }, IST('2026-12-13T18:00:00'));
         expect(b.name).toBe('Batch 3');
         expect(b.whatsapp).toBe(WA2);
     });
@@ -135,11 +135,67 @@ describe('the page shows the active batch', () => {
         expect(document.querySelector('[data-next-batch]').textContent).toBe('Sunday, 20 Dec · 7:00 PM IST');
     });
     it('hero countdown counts to the active batch and moves on at the switch time', () => {
-        let now = IST('2026-12-13T18:00:00');
+        let now = IST('2026-12-13T17:00:00');
         const d = { heroCountdown: { enabled: true }, batches: rows(), countdown: { weekly } };
-        expect(window.SLA.initHeroCountdown(d, { now: () => now, noInterval: true })).toEqual([0, 1, 0, 0]);
+        expect(window.SLA.initHeroCountdown(d, { now: () => now, noInterval: true })).toEqual([0, 2, 0, 0]);
         now = IST('2026-12-13T18:30:00'); // Batch 2 off -> Batch 3 (20 Dec 7 PM) = 7 days 0 h 30 min
         document.querySelector('.sla-hcd').remove();
         expect(window.SLA.initHeroCountdown(d, { now: () => now, noInterval: true })).toEqual([7, 0, 30, 0]);
+    });
+});
+
+// 2026-12-19 (coach): on the start day, until 6 PM IST: "New batch starting today in"; from 6 PM: "Next batch starting in"
+// (counting to the following batch), and the thank-you WhatsApp button moves to the next batch's group.
+describe('start day: "starting today" until 6 PM, then the next batch', () => {
+    const wk = { countdown: { weekly } };
+    beforeEach(() => {
+        document.documentElement.setAttribute('lang', 'en');
+        document.body.innerHTML = '<p data-next-batch-wrap hidden><span data-next-batch="en"></span></p>' +
+            '<div class="b-hero"><div class="b-price">₹51</div></div>';
+    });
+    it('weekly slot: today until 17:59, next Sunday from 18:00', () => {
+        expect(window.SLA.batchStartsToday(wk, IST('2026-12-20T17:59:59'))).toBe(true);
+        expect(window.SLA.nextBatchStart(wk, IST('2026-12-20T17:59:59'))).toBe('2026-12-20T19:00:00+05:30');
+        expect(window.SLA.batchStartsToday(wk, IST('2026-12-20T18:00:00'))).toBe(false);
+        expect(window.SLA.nextBatchStart(wk, IST('2026-12-20T18:00:00'))).toBe('2026-12-27T19:00:00+05:30');
+        expect(window.SLA.batchStartsToday(wk, IST('2026-12-19T23:00:00'))).toBe(false); // the day before
+        expect(window.SLA.batchSwitchMs(wk, IST('2026-12-20T10:00:00'))).toBe(IST('2026-12-20T18:00:00'));
+    });
+    it('hero countdown title changes at 6 PM', () => {
+        let now = IST('2026-12-20T12:00:00');
+        const d = { heroCountdown: { enabled: true }, countdown: { weekly } };
+        expect(window.SLA.initHeroCountdown(d, { now: () => now, noInterval: true })).toEqual([0, 7, 0, 0]);
+        expect(document.querySelector('.sla-hcd-t').textContent).toMatch(/New batch starting today in/);
+        document.querySelector('.sla-hcd').remove();
+        now = IST('2026-12-20T18:00:00');
+        expect(window.SLA.initHeroCountdown(d, { now: () => now, noInterval: true })).toEqual([7, 1, 0, 0]);
+        expect(document.querySelector('.sla-hcd-t').textContent).toMatch(/Next batch starting in/);
+    });
+    it('Hinglish and Hindi "today" titles', () => {
+        document.documentElement.setAttribute('lang', 'hi-Latn');
+        window.SLA.initHeroCountdown({ heroCountdown: { enabled: true }, countdown: { weekly } }, { now: () => IST('2026-12-20T09:00:00'), noInterval: true });
+        expect(document.querySelector('.sla-hcd-t').textContent).toMatch(/Naya batch aaj shuru hone mein/);
+        document.querySelector('.sla-hcd').remove();
+        document.documentElement.setAttribute('lang', 'hi');
+        window.SLA.initHeroCountdown({ heroCountdown: { enabled: true }, countdown: { weekly } }, { now: () => IST('2026-12-20T09:00:00'), noInterval: true });
+        expect(document.querySelector('.sla-hcd-t').textContent).toMatch(/नया बैच आज शुरू होने में/);
+    });
+    it('date line says Today on the start day', () => {
+        window.SLA.initNextBatch(wk, IST('2026-12-20T10:00:00'));
+        expect(document.querySelector('[data-next-batch]').textContent).toBe('Today (Sunday, 20 Dec) · 7:00 PM IST');
+        window.SLA.initNextBatch(wk, IST('2026-12-20T18:05:00'));
+        expect(document.querySelector('[data-next-batch]').textContent).toBe('Sunday, 27 Dec · 7:00 PM IST');
+    });
+    it('thank-you WhatsApp link moves to the next batch at 6 PM (empty switchAt)', () => {
+        const two = [
+            { name: 'Batch 3', startDate: '2026-12-20', switchAt: '', whatsappGroupLink: WA1 },
+            { name: 'Batch 4', startDate: '2026-12-27', switchAt: '', whatsappGroupLink: WA2 }
+        ];
+        const a = { whatsapp: {} };
+        window.SLA.applySiteSettings(a, { whatsappGroupLink: WA_DEFAULT, batches: two }, IST('2026-12-20T17:59:00'));
+        expect(a.whatsapp.link).toBe(WA1);
+        const b = { whatsapp: {} };
+        window.SLA.applySiteSettings(b, { whatsappGroupLink: WA_DEFAULT, batches: two }, IST('2026-12-20T18:00:00'));
+        expect(b.whatsapp.link).toBe(WA2);
     });
 });
