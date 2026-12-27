@@ -15,7 +15,9 @@
  *       Description: SLA downloads v1      Execute as: Me      Who has access: Anyone
  *     Click Deploy and copy the Web app URL (ends with /exec).
  *  5. Paste that URL into Pages CMS -> Site settings -> "Download log (Google Sheet web-app URL)". Save.
- *  6. Test: open the /exec URL in a browser. It should show {"ok":true,"service":"SLA downloads"}.
+ *  6. Test: open the /exec URL in a browser. It should show
+ *     {"ok":true,"service":"SLA downloads","sheet":"SLA Certificate Downloads","tab":"Downloads"}
+ *     ("sheet" = the spreadsheet the rows go to: check it is the one you look at).
  *     Then make a test certificate on the website and download it: a row appears within a few seconds.
  *
  * CHANGING THIS SCRIPT LATER: Deploy -> Manage deployments -> pencil -> Version: New version -> Deploy.
@@ -24,6 +26,10 @@
  * Every download click is one row, so the same person downloading PDF + PNG gives 2 rows (column "Repeat?" marks
  * a name already seen for the same batch). A lock makes sure two downloads in the same second never overwrite each other.
  * Privacy: these are attendees' names (often students). Share the sheet only with your own team.
+ *
+ * 2026-12-27 update: the /exec page names the spreadsheet + tab the rows go to; a deleted "Downloads" tab or an
+ * emptied header row is rebuilt by itself; optional Script Property SHEET_ID (Project Settings -> Script Properties)
+ * sends the rows to another spreadsheet, e.g. when this script was made from script.google.com instead of the sheet.
  */
 
 var SHEET_NAME = "Downloads";
@@ -44,8 +50,30 @@ var HEADERS = [
   "Device",
 ];
 
-function setup() {
+/** The spreadsheet the rows go to: Script Property SHEET_ID if set, else the sheet this script belongs to. */
+function book_() {
+  var id = "";
+  try { id = String(PropertiesService.getScriptProperties().getProperty("SHEET_ID") || "").trim(); } catch (e) { id = ""; }
+  if (id) return SpreadsheetApp.openById(id);
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error("No spreadsheet: open this script from the sheet (Extensions -> Apps Script) or set the SHEET_ID Script Property");
+  return ss;
+}
+
+/** The "Downloads" tab, created (with headers) if missing; an emptied header row is written again. */
+function tab_() {
+  var ss = book_();
+  var sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) { setup(); sh = ss.getSheetByName(SHEET_NAME); }
+  else if (String(sh.getRange(1, 1).getValue()) !== HEADERS[0]) {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight("bold").setBackground("#E6EBFF");
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function setup() {
+  var ss = book_();
   var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight("bold").setBackground("#E6EBFF");
   sh.setFrozenRows(1);
@@ -57,7 +85,13 @@ function setup() {
 }
 
 function doGet() {
-  return json_({ ok: true, service: "SLA downloads" });
+  // Names the spreadsheet + tab the rows go to (no rows, no names), so the owner can check the right sheet is used.
+  try {
+    var sh = tab_();
+    return json_({ ok: true, service: "SLA downloads", sheet: sh.getParent().getName(), tab: sh.getName() });
+  } catch (err) {
+    return json_({ ok: false, service: "SLA downloads", error: String(err).slice(0, 200) });
+  }
 }
 
 function doPost(e) {
@@ -71,9 +105,7 @@ function doPost(e) {
     if (!name) return json_({ ok: false, error: "no name" });
 
     lock.waitLock(20000);
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sh = ss.getSheetByName(SHEET_NAME);
-    if (!sh) { setup(); sh = ss.getSheetByName(SHEET_NAME); }
+    var sh = tab_();
 
     var batch = clean_(body.batch, 120), date = clean_(body.date, 20);
     var repeat = "";
