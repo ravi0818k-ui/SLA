@@ -51,6 +51,14 @@ var HEADERS = [
   "Device",
   "Lead ID",
   "Fit check", // 2026-12-15: answers of fit-check.js, e.g. "parent | klass:c6_8 | problem:forget | live:yes | practice:yes | good"
+  // 2026-12-27: the same answers in plain English, one column each (added to an existing sheet automatically).
+  "Class language",
+  "All 3 days?",
+  "Daily practice?",
+  "Main problem",
+  "Big exam?",
+  "Child's class",
+  "Fit result",
 ];
 var STATUS_OPTIONS = [
   "New",
@@ -171,6 +179,13 @@ function doPost(e) {
         Device: clean_(d.device, 20),
         "Lead ID": id,
         "Fit check": clean_(d.fit, 200),
+        "Class language": clean_(d.fit_classLang, 80),
+        "All 3 days?": clean_(d.fit_live, 80),
+        "Daily practice?": clean_(d.fit_practice, 80),
+        "Main problem": clean_(d.fit_problem, 80),
+        "Big exam?": clean_(d.fit_exam, 80),
+        "Child's class": clean_(d.fit_klass, 80),
+        "Fit result": clean_(d.fit_result, 80),
       };
       sh.appendRow(
         HEADERS.map(function (h) {
@@ -215,7 +230,24 @@ function sheet_() {
     setup();
     sh = ss.getSheetByName(SHEET_NAME);
   }
+  ensureHeaders_(sh);
   return sh;
+}
+
+/**
+ * A sheet made before newer columns (Fit check 2026-12-15, the plain-English fit columns 2026-12-27) gets the missing
+ * header names written once, in the same blue style, so the new values never land under an empty header.
+ */
+function ensureHeaders_(sh) {
+  var have = sh.getLastColumn();
+  if (have >= HEADERS.length) return;
+  var row = have ? sh.getRange(1, 1, 1, have).getValues()[0] : [];
+  if (have && String(row[0]) !== HEADERS[0]) return; // not our header row: leave it alone
+  sh.getRange(1, have + 1, 1, HEADERS.length - have)
+    .setValues([HEADERS.slice(have)])
+    .setFontWeight("bold")
+    .setBackground("#3A5BFF")
+    .setFontColor("#FFFFFF");
 }
 
 function col_(header) {

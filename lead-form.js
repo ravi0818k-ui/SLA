@@ -475,6 +475,11 @@
             leadId: newId(),
             fit: state.fit ? String(state.fit.summary || '').slice(0, 200) : ''
         };
+        // Fit-check answers in plain English, one sheet column each (2026-12-27): class language, all 3 days, practice...
+        var fd = (state.fit && state.fit.details) || {};
+        ['klass', 'problem', 'exam', 'classLang', 'live', 'practice', 'result'].forEach(function (k) {
+            payload['fit_' + k] = String(fd[k] || '').slice(0, 80);
+        });
         var tr = collectTracking(location.search);
         Object.keys(tr).forEach(function (k) { payload[k] = tr[k]; });
 
@@ -737,7 +742,7 @@
                     lang: fc.langFor(document.documentElement.getAttribute('lang')),
                     track: gtagEvent,
                     onContinue: function (info) {
-                        state.fit = { who: info.who, result: info.result, summary: info.summary };
+                        state.fit = { who: info.who, result: info.result, summary: info.summary, details: info.details || null };
                         try { sessionStorage.setItem('sla_fit', JSON.stringify(state.fit)); } catch (e) { /* storage off */ }
                         open(target, again);
                     }

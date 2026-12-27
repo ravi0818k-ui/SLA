@@ -139,6 +139,22 @@
         return parts.join(' | ');
     }
 
+    /**
+     * The answers in plain English, one value per sheet column (2026-12-27, user: "in lead status we should have info
+     * about our questionnaire: language, okay to attend all 3 days, etc."). Keys = the lead sheet's Fit columns.
+     */
+    var WHO_EN = { student: 'Student', parent: 'Parent', pro: 'Working professional' };
+    var RESULT_EN = { good: 'Good fit', note: 'Fits, with a note', notfit: 'Not a fit (registered anyway)' };
+    function details(who, a, res) {
+        a = a || {};
+        var out = { who: WHO_EN[who] || String(who || ''), klass: '', problem: '', exam: '', classLang: '', live: '', practice: '', result: RESULT_EN[res && res.result] || '' };
+        (Q[who] || []).forEach(function (q) {
+            var o = q.opts.filter(function (x) { return x.v === a[q.id]; })[0];
+            if (o) out[q.id] = String(o.en).replace(/[\u2018\u2019]/g, "'");
+        });
+        return out;
+    }
+
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
 
     /**
@@ -254,7 +270,7 @@
 
         function result() {
             var res = evaluate(who, answers);
-            var info = { who: who, answers: answers, result: res.result, summary: summary(who, answers, res) };
+            var info = { who: who, answers: answers, result: res.result, summary: summary(who, answers, res), details: details(who, answers, res) };
             if (!result.tracked) { track('fit_check_result', { result: res.result, who: who }); result.tracked = true; }
             if (res.result === 'notfit') {
                 frame(T('notTitle'));
@@ -284,5 +300,5 @@
         return { close: close };
     }
 
-    window.SLAFitCheck = { UI: UI, WHO: WHO, Q: Q, LINES: LINES, WA: WA, langFor: langFor, evaluate: evaluate, summary: summary, run: run };
+    window.SLAFitCheck = { UI: UI, WHO: WHO, Q: Q, LINES: LINES, WA: WA, langFor: langFor, evaluate: evaluate, summary: summary, details: details, run: run };
 })();

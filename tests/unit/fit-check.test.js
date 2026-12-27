@@ -202,3 +202,38 @@ describe('settings, sheet column and loading', () => {
         expect(read('lead-form.js')).toMatch(/replace\(\/lead-form\\\.js\(\\\?\[\^#\]\*\)\?\$\/, 'fit-check\.js\$1'\)/);
     });
 });
+
+// 2026-12-27, user: "in lead status we should have info about our questionnaire: language, okay to attend all 3 days, etc."
+describe('fit answers reach the lead sheet in plain English, one column each', () => {
+    it('details(): English labels for every answer', () => {
+        const a = { klass: 'c6_8', problem: 'forget', classLang: 'hindi', live: 'some', practice: 'maybe' };
+        expect(F.details('parent', a, F.evaluate('parent', a))).toEqual({
+            who: 'Parent', klass: 'Class 6–8', problem: 'Forgets what they studied', exam: '', classLang: 'Hindi',
+            live: 'Only some days', practice: "I'll try", result: 'Fits, with a note'
+        });
+        const s = { problem: 'none', exam: 'yes', classLang: 'both', live: 'no', practice: 'no' };
+        expect(F.details('student', s, F.evaluate('student', s))).toMatchObject({ who: 'Student', exam: 'Yes', classLang: 'Both: Hinglish (Hindi + English)', live: 'No', result: 'Not a fit (registered anyway)' });
+    });
+    it('the run() hand-off carries details, and lead-form.js sends them as fit_* fields', () => {
+        const w = fitWin('en');
+        let got = null;
+        w.SLAFitCheck.run({ lang: 'en', onContinue: (i) => { got = i; } });
+        tap(w, 'parent'); tap(w, 'c9_12'); tap(w, 'focus'); tap(w, 'english'); tap(w, 'yes'); tap(w, 'yes');
+        w.document.querySelector('.slaf-fit .slaf-submit').click();
+        expect(got.details).toMatchObject({ classLang: 'English', live: 'Yes, all 3 days', practice: 'Yes', result: 'Fits, with a note' }); // English adds the 'taught in Hindi + English' note
+        const lf = read('lead-form.js');
+        expect(lf).toContain("details: info.details || null");
+        expect(lf).toMatch(/\['klass', 'problem', 'exam', 'classLang', 'live', 'practice', 'result'\]\.forEach[\s\S]{0,80}payload\['fit_' \+ k\]/);
+    });
+    it('the leads Apps Script has a column for each and adds missing headers to an old sheet', () => {
+        const src = read('google-apps-script-leads.js');
+        for (const h of ['Class language', 'All 3 days?', 'Daily practice?', 'Main problem', 'Big exam?', "Child's class", 'Fit result']) expect(src).toContain(`"${h}"`);
+        for (const k of ['classLang', 'live', 'practice', 'problem', 'exam', 'klass', 'result']) expect(src).toContain(`d.fit_${k}`);
+        let written = null;
+        const sh = { getLastColumn: () => 23, getRange: (r, c, nr, nc) => ({ getValues: () => [['Registered (IST)']], setValues: (v) => { written = { c, v }; return { setFontWeight: () => ({ setBackground: () => ({ setFontColor: () => {} }) }) }; } }) };
+        const api = new Function(src + '\nreturn { ensureHeaders_, HEADERS };')();
+        api.ensureHeaders_(sh);
+        expect(written.c).toBe(24);
+        expect(written.v[0]).toEqual(['Class language', 'All 3 days?', 'Daily practice?', 'Main problem', 'Big exam?', "Child's class", 'Fit result']);
+    });
+});
