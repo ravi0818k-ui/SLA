@@ -33,6 +33,24 @@ content:
         pattern:
           regex: '^[0-9]{1,5}$'
           message: Numbers only, for example 199
+      - name: intlEnabled
+        label: "Outside India button ON (e.g. Outside India? Join for $20 (USD))"
+        type: boolean
+        description: "ON = every big Book button (paid version) gets a second button under it for visitors outside India: 'Outside India? Join for $20 (USD)'. Both buttons are always shown; visitors whose computer is set to a time zone outside India see the $ button in green. It opens the same form with a WhatsApp box for any country code, then the payment in US dollars. Needs Razorpay International payments switched ON (Razorpay Dashboard -> Account & Settings -> International payments), or a link in 'Outside India payment link' below. Free version: never shown."
+      - name: intlPrice
+        label: "Outside India price in US$ (numbers only)"
+        type: string
+        description: "e.g. 20. Shown on the button and charged by Razorpay in US dollars (within about 5-10 minutes). 1 to 500."
+        pattern:
+          regex: '^([1-9][0-9]{0,2})?$'
+          message: Numbers only, for example 20
+      - name: intlPaymentLink
+        label: "Outside India payment link (optional; empty = Razorpay in US$)"
+        type: string
+        description: "Leave EMPTY to take the $ payment on our page with Razorpay. Fill it only to send outside-India visitors to another checkout instead (e.g. a PayPal or SuperProfile US$ link): after the form, that link opens in a new tab. Make sure its price matches the US$ price above."
+        pattern:
+          regex: '^(https://\S+)?$'
+          message: Must be a full link starting with https:// (or empty)
       - name: seatOffer
         label: "Seat offer line ON (e.g. First 10 seats FREE · after that ₹199)"
         type: boolean

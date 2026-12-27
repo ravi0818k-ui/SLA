@@ -120,12 +120,13 @@ function doPost(e) {
     if (d.website) return json_({ ok: true }); // hidden trap field: only bots fill it
 
     var name = clean_(d.name, 80);
-    var phone = phone_(d.phone);
+    var phone = anyPhone_(d.phone);
     if (!name || !phone)
       return json_({
         ok: false,
-        error: "name and a 10-digit Indian mobile number are required",
+        error: "name and a WhatsApp number are required",
       });
+    var waDigits = phone.charAt(0) === "+" ? phone.slice(1) : "91" + phone;
 
     var who =
       d.who === "Parent"
@@ -150,8 +151,8 @@ function doPost(e) {
         ),
         Who: who,
         Name: name,
-        WhatsApp: phone,
-        Chat: '=HYPERLINK("https://wa.me/91' + phone + '","Open chat")',
+        WhatsApp: phone.charAt(0) === "+" ? "'" + phone : phone, // leading apostrophe: "+1..." stays text, not a formula
+        Chat: '=HYPERLINK("https://wa.me/' + waDigits + '","Open chat")',
         Email: email,
         Class: clean_(d.klass, 40),
         Status: "New",
@@ -192,8 +193,8 @@ function doPost(e) {
             phone +
             " · " +
             (d.klass || "") +
-            "\nhttps://wa.me/91" +
-            phone,
+            "\nhttps://wa.me/" +
+            waDigits,
         );
       } catch (mailErr) {
         /* mail quota reached: the row is saved anyway */
@@ -249,6 +250,21 @@ function phone_(v) {
   if (digits.length === 11 && digits.charAt(0) === "0")
     digits = digits.slice(1);
   return /^[6-9]\d{9}$/.test(digits) ? digits : "";
+}
+
+/**
+ * Outside-India sign-ups (2026-12-26): the form sends "+<country code><number>", e.g. "+14155550123".
+ * An Indian number stays "9876543210" (same as phone_); another number with a country code becomes "+<8-15 digits>".
+ * Stored with the + so the sheet shows it as text and isRepeat_ still finds it.
+ */
+function anyPhone_(v) {
+  var raw = String(v || "").trim();
+  var india = phone_(raw);
+  if (india && raw.charAt(0) !== "+") return india;
+  var d = raw.replace(/\D/g, "");
+  if (d.indexOf("00") === 0) d = d.slice(2);
+  if (d.indexOf("91") === 0 && phone_(d)) return phone_(d);
+  return /^[1-9]\d{7,14}$/.test(d) ? "+" + d : "";
 }
 
 function json_(obj) {

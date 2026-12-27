@@ -387,6 +387,56 @@
             }
         }
     },
+    "intl": {
+        "_note": "Outside-India button (2026-12-26). ON/OFF, price and optional payment link come from site-settings.json (Pages CMS: intlEnabled, intlPrice, intlPaymentLink); the values here are only the fallback. script.js initIntlButtons adds the button; lead-form.js uses this copy over the paid / Razorpay wording. Backend: google-apps-script-razorpay.js region \"intl\" = USD order.",
+        "enabled": false,
+        "price": "20",
+        "currency": "$",
+        "copy": {
+            "en": {
+                "chip": "{price} USD · 3-day LIVE workshop",
+                "title": "Join from outside India: {price} (USD)",
+                "sub": "Step 1: your details. Step 2: pay {price} (USD) securely with your card. Classes are LIVE on Zoom, 7-8 PM India time (IST).",
+                "submit": "Pay {price} (USD) securely",
+                "payNote": "Charged in US dollars · international cards accepted",
+                "phonePh": "Country code + number, e.g. +1 415 555 0123",
+                "phoneHelp": "Start with your country code. The class link and reminders come on WhatsApp.",
+                "errPhone": "Please enter your WhatsApp number with the country code, e.g. +44 7700 900123.",
+                "opening": "Opening the payment page…",
+                "doneText": "The payment page has opened in a new tab. Didn't see it? Tap the button below.",
+                "rzpError": "The payment could not open. Please try again, or WhatsApp us on +91 89860 58408 and we will help you join.",
+                "blockedText": "Tap the button below to pay."
+            },
+            "hinglish": {
+                "chip": "{price} USD · 3 din ka LIVE workshop",
+                "title": "India ke bahar se join karein: {price} (USD)",
+                "sub": "Step 1: apni details. Step 2: card se {price} (USD) ka secure payment. Classes Zoom par LIVE, India time (IST) shaam 7-8 baje.",
+                "submit": "{price} (USD) secure payment karein",
+                "payNote": "US dollar mein payment · international card chalega",
+                "phonePh": "Country code + number, jaise +1 415 555 0123",
+                "phoneHelp": "Country code se shuru karein. Class link aur reminders WhatsApp par aayenge.",
+                "errPhone": "WhatsApp number country code ke saath likhein, jaise +44 7700 900123.",
+                "opening": "Payment page khul raha hai…",
+                "doneText": "Payment page naye tab mein khul gaya hai. Nahi dikha? Neeche ka button dabayein.",
+                "rzpError": "Payment nahi khul paaya. Dobara try karein, ya +91 89860 58408 par WhatsApp karein, hum join karne mein madad karenge.",
+                "blockedText": "Payment ke liye neeche ka button dabayein."
+            },
+            "hi": {
+                "chip": "{price} USD · 3 दिन की LIVE वर्कशॉप",
+                "title": "भारत के बाहर से जुड़ें: {price} (USD)",
+                "sub": "स्टेप 1: अपनी जानकारी। स्टेप 2: कार्ड से {price} (USD) का सुरक्षित भुगतान। क्लास Zoom पर LIVE, भारत के समय (IST) शाम 7-8 बजे।",
+                "submit": "{price} (USD) सुरक्षित भुगतान करें",
+                "payNote": "US डॉलर में भुगतान · इंटरनेशनल कार्ड चलेगा",
+                "phonePh": "कंट्री कोड + नंबर, जैसे +1 415 555 0123",
+                "phoneHelp": "कंट्री कोड से शुरू करें। क्लास लिंक और रिमाइंडर WhatsApp पर आएँगे।",
+                "errPhone": "WhatsApp नंबर कंट्री कोड के साथ लिखें, जैसे +44 7700 900123।",
+                "opening": "भुगतान पेज खुल रहा है…",
+                "doneText": "भुगतान पेज नए टैब में खुल गया है। नहीं दिखा? नीचे का बटन दबाएँ।",
+                "rzpError": "भुगतान नहीं खुल पाया। दोबारा कोशिश करें, या +91 89860 58408 पर WhatsApp करें, हम जुड़ने में मदद करेंगे।",
+                "blockedText": "भुगतान के लिए नीचे का बटन दबाएँ।"
+            }
+        }
+    },
     "razorpay": {
         "_note": "Razorpay Standard Checkout (2026-12-12). ON/OFF + backend URL come from site-settings.json (Pages CMS: paymentGateway, razorpayEndpoint). Backend: google-apps-script-razorpay.js. This copy is laid over paidLeadForm.copy when Razorpay is on.",
         "enabled": false,

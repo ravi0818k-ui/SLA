@@ -189,6 +189,12 @@ function showProtectionAlert() {
         if (typeof s.urgencyLine === 'boolean') { setNestedValue(data, 'urgency.enabled', s.urgencyLine); done.push('urgency.enabled'); }
         var urg = String(s.urgencyText == null ? '' : s.urgencyText).trim();
         if (urg && urg.length <= 120) { setNestedValue(data, 'urgency.text', urg); done.push('urgency.text'); }
+        // Outside India (2026-12-26): a second button "Outside India? Join for $20 (USD)" next to the ₹ button.
+        if (typeof s.intlEnabled === 'boolean') { setNestedValue(data, 'intl.enabled', s.intlEnabled); done.push('intl.enabled'); }
+        var usd = String(s.intlPrice == null ? '' : s.intlPrice).trim();
+        if (/^[0-9]{1,3}$/.test(usd) && +usd >= 1 && +usd <= 500) { setNestedValue(data, 'intl.price', String(+usd)); done.push('intl.price'); }
+        var il = String(s.intlPaymentLink == null ? '' : s.intlPaymentLink).trim();
+        if (/^https:\/\/\S+$/.test(il)) { setNestedValue(data, 'intl.link', il); done.push('intl.link'); }
         return done;
     }
 
@@ -317,13 +323,14 @@ function showProtectionAlert() {
     }
 
     /** The visitor is going to the checkout: remember it (thank-you gate) + GA4 begin_checkout + Meta "RegisterClick". */
-    function trackCheckoutStart(data) {
-        var value = Number(data && data.registration && data.registration.price) || 0;
+    function trackCheckoutStart(data, intl) {
+        var value = Number(intl ? intl.price : (data && data.registration && data.registration.price)) || 0;
+        var currency = intl ? 'USD' : 'INR';
         try { localStorage.setItem('sla_checkout_at', String(Date.now())); } catch (err) { /* storage blocked */ }
-        if (typeof window.gtag === 'function') window.gtag('event', 'begin_checkout', { currency: 'INR', value: value });
+        if (typeof window.gtag === 'function') window.gtag('event', 'begin_checkout', { currency: currency, value: value });
         if (typeof window.fbq === 'function') {
-            window.fbq('trackCustom', 'RegisterClick', { currency: 'INR', value: value });
-            window.fbq('track', 'InitiateCheckout', { content_name: 'Super Learner Academy 3-day workshop', currency: 'INR', value: value }); // 2026-12-14: standard event; Purchase only after payment
+            window.fbq('trackCustom', 'RegisterClick', { currency: currency, value: value });
+            window.fbq('track', 'InitiateCheckout', { content_name: 'Super Learner Academy 3-day workshop', currency: currency, value: value }); // 2026-12-14: standard event; Purchase only after payment
         }
     }
 
@@ -395,7 +402,7 @@ function showProtectionAlert() {
         return r.enabled === true || /[?&]razorpay=1(&|$)/.test(q);
     }
 
-    var RAZORPAY_VERSION = '1.1.0';
+    var RAZORPAY_VERSION = '1.2.0';
     var razorpayLoading = null;
 
     /** Loads razorpay.js once (it loads Razorpay's checkout.js itself). */
@@ -440,7 +447,114 @@ function showProtectionAlert() {
         return true;
     }
 
-    var LEAD_FORM_VERSION = '1.6.0';
+    // ========================
+    // OUTSIDE INDIA BUTTON (2026-12-26, site-settings.json intlEnabled / intlPrice / intlPaymentLink)
+    // ========================
+    // "Lots of international visitors land on our page": next to every big ₹ Book button (paid mode only) a second
+    // button "Outside India? Join for $20 (USD)" is added. Both are always visible; for a visitor whose browser
+    // timezone is outside India the $ button gets the filled style. Click -> the same paid popup in Outside-India mode
+    // (country-code WhatsApp number, $ price) -> Razorpay in USD (region "intl"), or intlPaymentLink in a new tab when set.
+    // Free mode, or no way to take the payment (no Razorpay and no link), = no button.
+
+    var INTL_TEXT = {
+        en: { btn: 'Outside India? Join for {price} (USD)', note: 'International cards · charged in US dollars' },
+        hinglish: { btn: 'India ke bahar ho? {price} (USD) mein join karo', note: 'International card se · US dollar mein payment' },
+        hi: { btn: 'भारत से बाहर हैं? {price} (USD) में जुड़ें', note: 'इंटरनेशनल कार्ड से · US डॉलर में भुगतान' }
+    };
+
+    /** { price, currency, code, link } when the Outside-India button should show, else null. */
+    function intlOffer(data, search, host) {
+        if (!data || isFreeSignup(data)) return null;
+        var i = data.intl || {};
+        var price = String(i.price || '').trim();
+        if (i.enabled !== true || !/^[0-9]{1,3}$/.test(price) || +price < 1) return null;
+        var link = /^https:\/\/\S+$/.test(String(i.link || '').trim()) ? String(i.link).trim() : '';
+        if (!link && !isRazorpayActive(data, search, host)) return null; // nothing could take the payment
+        return { price: price, currency: i.currency || '$', code: 'USD', link: link };
+    }
+
+    /** Which big buttons get a twin: not the small header button, not the sticky phone bar, not inside nav. */
+    function intlAnchorTargets() {
+        return Array.prototype.filter.call(document.querySelectorAll('a.cta-button, a[data-bind-href="registration.link"]'), function (a) {
+            return !a.classList.contains('b-header-cta') && !a.classList.contains('sticky-cta-button') &&
+                !(a.closest && a.closest('header, nav, .sticky-cta, .site-nav, .slaf'));
+        });
+    }
+
+    function addIntlStyle() {
+        if (document.getElementById('sla-intl-style')) return;
+        var s = document.createElement('style');
+        s.id = 'sla-intl-style';
+        s.textContent =
+            '.sla-intl{display:block;margin:12px 0 0;text-align:inherit}' +
+            '.sla-intl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;' +
+            'border-radius:999px;border:2px solid #141A3A;background:#fff;color:#141A3A;font-weight:700;font-size:15px;' +
+            'line-height:1.25;text-decoration:none;cursor:pointer;max-width:100%;box-shadow:0 3px 0 #141A3A}' +
+            '.sla-intl-btn:hover,.sla-intl-btn:focus-visible{background:#E4E8FF;color:#141A3A}' +
+            '.sla-intl.is-abroad .sla-intl-btn{background:#2ED3A0}' +
+            '.sla-intl.is-block .sla-intl-btn{display:flex;width:100%;box-sizing:border-box}' +
+            '.sla-intl-note{margin:5px 0 0;font-size:12px;opacity:.8}';
+        document.head.appendChild(s);
+    }
+
+    /**
+     * Adds the Outside-India button under each big Book button. Returns the number of buttons added.
+     * @param {object} [opts] - { tz, search, host } for tests
+     */
+    function initIntlButtons(data, opts) {
+        opts = opts || {};
+        var offer = intlOffer(data, opts.search, opts.host);
+        if (!offer || document.querySelector('.sla-intl')) return 0;
+        var lang = String(document.documentElement.getAttribute('lang') || '').toLowerCase();
+        var txt = lang === 'hi' ? INTL_TEXT.hi : (lang.indexOf('hi') === 0 ? INTL_TEXT.hinglish : INTL_TEXT.en);
+        var tz = opts.tz;
+        if (tz === undefined) { try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { tz = ''; } }
+        var abroad = isOutsideIndia(tz) || /[?&]abroad=1\b/.test(opts.search !== undefined ? opts.search : location.search);
+        var priceText = offer.currency + offer.price;
+        var count = 0;
+        intlAnchorTargets().forEach(function (a) {
+            var wrap = document.createElement('div');
+            wrap.className = 'sla-intl' + (abroad ? ' is-abroad' : '');
+            var b = document.createElement('a');
+            b.className = 'sla-intl-btn';
+            b.href = offer.link || '#outside-india';
+            b.setAttribute('data-intl', '');
+            b.textContent = '🌍 ' + txt.btn.replace('{price}', priceText);
+            var note = document.createElement('p');
+            note.className = 'sla-intl-note';
+            note.textContent = txt.note;
+            wrap.appendChild(b);
+            wrap.appendChild(note);
+            // A button inside a short line (e.g. <p class="b-who-cta">) gets its twin after that line.
+            // A button alone in a short line (<p class="b-who-cta">) or in a row of buttons (.b-ctas, flex) gets its
+            // twin after that line/row, so the ₹ and WhatsApp buttons stay side by side.
+            var par = a.parentElement;
+            var disp = '';
+            try { disp = par ? window.getComputedStyle(par).display : ''; } catch (e) { disp = ''; }
+            var anchor = par && ((par.children.length === 1 && /^(P|SPAN)$/.test(par.tagName)) || (/flex|grid/.test(disp) && par.children.length > 1 && !par.matches('section, main, body'))) ? par : a;
+            anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+            // Same shape as its ₹ button: full width under a full-width button, otherwise lined up with it (text-align).
+            if (a.offsetWidth && wrap.offsetWidth && a.offsetWidth >= wrap.offsetWidth * 0.9) wrap.classList.add('is-block');
+            count++;
+        });
+        if (!count) return 0;
+        addIntlStyle();
+        var rzOpts = !offer.link && isRazorpayActive(data, opts.search, opts.host) ? { endpoint: String(data.razorpay.endpoint).trim(), load: loadRazorpay } : null;
+        document.addEventListener('click', function (e) {
+            if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            var b = e.target.closest && e.target.closest('a[data-intl]');
+            if (!b) return;
+            e.preventDefault();
+            var href = offer.link || 'thank-you.html';
+            if (typeof window.gtag === 'function') window.gtag('event', 'intl_button_click', { value: Number(offer.price), currency: 'USD' });
+            loadLeadForm()
+                .then(function (lf) { lf.open(href, { mode: 'paid', razorpay: rzOpts, intl: offer, onCheckout: function () { trackCheckoutStart(data, offer); } }); })
+                .catch(function () { if (offer.link) { trackCheckoutStart(data, offer); window.location.href = offer.link; } });
+        });
+        return count;
+    }
+
+    var LEAD_FORM_VERSION = '1.7.0';
     var leadFormLoading = null;
 
     /** Loads lead-form.css + lead-form.js once (only pages that need the popup download it). */
@@ -1174,7 +1288,8 @@ function showProtectionAlert() {
         if (!id) return false;
         var key = 'sla_fb_purchase_' + id;
         try { if (sessionStorage.getItem(key) === 'true') return false; } catch (e) { /* storage blocked: send */ }
-        window.fbq('track', 'Purchase', { content_name: 'Super Learner Academy 3-day workshop', value: Number((data.registration && data.registration.price) || 0), currency: 'INR' }, { eventID: id });
+        var pv = paidValue();
+        window.fbq('track', 'Purchase', { content_name: 'Super Learner Academy 3-day workshop', value: pv ? pv.value : Number((data.registration && data.registration.price) || 0), currency: pv ? pv.currency : 'INR' }, { eventID: id });
         try { sessionStorage.setItem(key, 'true'); } catch (e) { /* ignore */ }
         return true;
     }
@@ -1371,6 +1486,15 @@ function showProtectionAlert() {
      * doesn't double-fire the same conversion.
      */
     /** Razorpay payment id saved by razorpay.js after a verified payment: Google Ads de-duplicates on it. */
+    /** What the verified Razorpay payment really charged ({ value, currency }), saved by razorpay.js; null if unknown. */
+    function paidValue() {
+        try {
+            var v = JSON.parse(sessionStorage.getItem('sla_paid_value') || 'null');
+            if (v && /^[A-Z]{3}$/.test(String(v.currency)) && Number(v.value) > 0) return { value: Number(v.value), currency: String(v.currency) };
+        } catch (e) { /* storage blocked or bad JSON */ }
+        return null;
+    }
+
     function paymentIdForConversion() {
         try { var id = sessionStorage.getItem('sla_payment_id') || ''; return /^pay_[A-Za-z0-9]+$/.test(id) ? id : ''; } catch (e) { return ''; }
     }
@@ -1387,8 +1511,8 @@ function showProtectionAlert() {
 
         window.gtag('event', 'conversion', {
             'send_to': 'AW-18417193820/GmoECPGNmOocENymgM5E',
-            'value': isFreeSignup(data) ? 0 : (Number(data.registration && data.registration.price) || 0), // free mode: a sign-up, not a sale
-            'currency': 'INR',
+            'value': isFreeSignup(data) ? 0 : (paidValue() ? paidValue().value : (Number(data.registration && data.registration.price) || 0)), // free mode: a sign-up, not a sale
+            'currency': !isFreeSignup(data) && paidValue() ? paidValue().currency : 'INR',
             'transaction_id': paymentIdForConversion() || String(Date.now())
         });
 
@@ -2165,6 +2289,7 @@ function showProtectionAlert() {
                 initPaidCheckoutTracking(data);
                 initLeadForm(data);
                 initPaidLeadForm(data);
+                initIntlButtons(data);
                 initCoachImageFallback();
                 initQuotesSlider();
                 initHeroQuotes();
@@ -2198,6 +2323,8 @@ function showProtectionAlert() {
         recentJoinTime: recentJoinTime,
         initRecentJoins: initRecentJoins,
         applySiteSettings: applySiteSettings,
+        intlOffer: intlOffer,
+        initIntlButtons: initIntlButtons,
         formatHoldClock: formatHoldClock,
         initHoldTimer: initHoldTimer,
         heroTitleHtml: heroTitleHtml,

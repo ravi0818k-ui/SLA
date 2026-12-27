@@ -37,7 +37,7 @@ function loadAppsScript(props = {}, fetchImpl) {
         LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
         SpreadsheetApp: {
             getActiveSpreadsheet: () => ({
-                getSheetByName: () => ({ getLastRow: () => rows.length + 1, getRange: () => ({ getValues: () => rows.map((r) => [r[7]]) }), appendRow: (r) => rows.push(r) })
+                getSheetByName: () => ({ getLastColumn: () => 12, getLastRow: () => rows.length + 1, getRange: () => ({ getValues: () => rows.map((r) => [r[7]]) }), appendRow: (r) => rows.push(r) })
             })
         },
         ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (t) => ({ setMimeType: () => ({ text: t }) }) },
@@ -179,7 +179,7 @@ describe('razorpay.js pay()', () => {
         expect(calls[0]).not.toHaveProperty('amount');
         expect(opened).toMatchObject({ key: 'rzp_test_abc', order_id: 'order_A', amount: 9900, currency: 'INR', prefill: { name: 'Asha', contact: '+919876543210', email: 'a@b.in' } });
         opened.handler({ razorpay_order_id: 'order_A', razorpay_payment_id: 'pay_B', razorpay_signature: 'sig' });
-        await expect(p).resolves.toEqual({ state: 'paid', paymentId: 'pay_B', orderId: 'order_A' });
+        await expect(p).resolves.toEqual({ state: 'paid', paymentId: 'pay_B', orderId: 'order_A', amount: 9900, currency: 'INR' }); // amount/currency: 2026-12-26, for the thank-you value
         expect(calls[1]).toEqual({ action: 'verify-payment', razorpay_order_id: 'order_A', razorpay_payment_id: 'pay_B', razorpay_signature: 'sig' });
     });
 
@@ -235,7 +235,7 @@ describe('razorpay.js verification retries + WhatsApp help', () => {
         const p = R.pay({ endpoint: EP, retryDelays: [0, 0, 0], onStatus: (s, i) => seen.push([s, i]) });
         await tick(); await tick();
         opened.handler(resp);
-        await expect(p).resolves.toEqual({ state: 'paid', paymentId: 'pay_B', orderId: 'order_A' });
+        await expect(p).resolves.toEqual({ state: 'paid', paymentId: 'pay_B', orderId: 'order_A', amount: 9900, currency: 'INR' }); // amount/currency: 2026-12-26, for the thank-you value
         expect(verifies).toBe(3);
         expect(seen).toContainEqual(['received', { paymentId: 'pay_B', orderId: 'order_A' }]);
         expect(seen.filter((x) => x[0] === 'verifying').map((x) => x[1])).toEqual([1, 2, 3]);

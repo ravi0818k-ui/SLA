@@ -8,6 +8,7 @@
  * { action: "create-order" | "verify-payment", ... } and answer { ok, status, error, ... }.
  * The browser never sees the key secret. The key id comes back from create-order, and so does the amount: the backend
  * decides the price, so editing the page can't change what is charged.
+ * Outside India (2026-12-26): opts.region "intl" asks the backend for a US-dollar order (site-settings intlPrice).
  */
 (function () {
     'use strict';
@@ -119,6 +120,13 @@
         return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(String(text || '')) : '';
     }
 
+    /** Razorpay prefill contact: "+14155550123" stays as it is; a 10-digit Indian number gets +91. */
+    function contactFor(phone) {
+        var p = String(phone || '').trim();
+        if (!p) return '';
+        return p.charAt(0) === '+' ? p : '+91' + p;
+    }
+
     // ---------- checkout ----------
 
     /**
@@ -140,11 +148,13 @@
         status('creating');
         return Promise.all([
             loadCheckout().catch(function () { return null; }),
-            call(endpoint, { action: 'create-order', name: opts.name || '', phone: opts.phone || '', email: opts.email || '', page: opts.page || location.pathname, leadId: opts.leadId || '' })
+            call(endpoint, { action: 'create-order', region: opts.region === 'intl' ? 'intl' : 'india', name: opts.name || '', phone: opts.phone || '', email: opts.email || '', page: opts.page || location.pathname, leadId: opts.leadId || '' })
         ]).then(function (res) {
             var Rzp = res[0], order = res[1];
             if (!Rzp) return { state: 'error', error: 'checkout_load' };
             if (!order.ok || !order.order_id || !order.key_id) return { state: 'error', error: order.error || 'order', status: order.status || 0 };
+            // An Outside-India visitor must never be shown a rupee order (e.g. a backend not yet redeployed ignores "region").
+            if (opts.region === 'intl' && String(order.currency || 'INR') !== 'USD') return { state: 'error', error: 'currency_mismatch' };
             return new Promise(function (resolve) {
                 var settled = false;
                 var lastFailure = '';
@@ -160,7 +170,7 @@
                     prefill: {
                         name: opts.name || '',
                         email: opts.email || '',
-                        contact: opts.phone ? '+91' + opts.phone : ''
+                        contact: contactFor(opts.phone)
                     },
                     notes: { page: String(opts.page || location.pathname).slice(0, 120) },
                     theme: { color: '#4262FF' },
@@ -176,7 +186,7 @@
                             razorpay_signature: resp.razorpay_signature
                         }, opts.retryDelays || RETRY_DELAYS, status).then(function (v) {
                             guardLeave(false);
-                            if (v.ok) done({ state: 'paid', paymentId: ids.paymentId, orderId: ids.orderId });
+                            if (v.ok) done({ state: 'paid', paymentId: ids.paymentId, orderId: ids.orderId, amount: order.amount, currency: order.currency || 'INR' });
                             else done({ state: 'unverified', paymentId: ids.paymentId, orderId: ids.orderId, error: v.error || 'verify', rejected: !!FINAL_ERRORS[v.error] });
                         });
                     },
@@ -198,7 +208,11 @@
     /** After a verified payment: remember the id (Google Ads transaction id) and go to the thank-you page. */
     function goToThankYou(result) {
         guardLeave(false);
-        try { sessionStorage.setItem('sla_payment_id', String(result.paymentId || '')); } catch (e) { /* storage off */ }
+        try {
+            sessionStorage.setItem('sla_payment_id', String(result.paymentId || ''));
+            // What was really charged (e.g. 2000 USD cents), so the thank-you page reports the right value and currency.
+            if (result.currency && result.amount) sessionStorage.setItem('sla_paid_value', JSON.stringify({ currency: String(result.currency), value: Number(result.amount) / 100 }));
+        } catch (e) { /* storage off */ }
         window.location.href = rootPrefix() + 'thank-you.html?paid=1';
     }
 
@@ -206,6 +220,7 @@
         isEndpoint: isEndpoint,
         isActive: isActive,
         isLocalHost: isLocalHost,
+        contactFor: contactFor,
         loadCheckout: loadCheckout,
         call: call,
         pay: pay,

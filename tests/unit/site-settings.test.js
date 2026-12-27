@@ -49,7 +49,8 @@ describe('Pages CMS config', () => {
         // Razorpay (2026-12-12): the gateway switch always applies; the endpoint only once it holds an Apps Script /exec URL
         // + 11 hero (title, line, bullets) / seat offer / urgency / countdown / hold timer values (2026-12-12, tests/unit/hero-cms.test.js)
         // + fitCheck (2026-12-15, tests/unit/fit-check.test.js)
-        expect(done.length).toBe(6 + 11 + 1 + (settings.razorpayEndpoint ? 1 : 0));
+        // + Outside-India button: intlEnabled, intlPrice, and intlPaymentLink only when it holds a link (2026-12-26, tests/unit/intl-pay.test.js)
+        expect(done.length).toBe(6 + 11 + 1 + (settings.razorpayEndpoint ? 1 : 0) + 2 + (settings.intlPaymentLink ? 1 : 0));
     });
 });
 

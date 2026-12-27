@@ -122,6 +122,27 @@ layout engine, file format, invariants).
 `index.html` and `thank-you.html` are driven by `data.json`; see `CLAUDE.md` for
 the architecture, content rules and test strategy.
 
+### Site settings (Pages CMS)
+
+The values that change most often are **not** edited in `data.json`. They live in
+`site-settings.json`, which the owner edits in [Pages CMS](https://app.pagescms.org)
+(form: `.pages.yml`, "Site settings (free / paid, price, links)"). `script.js` lays
+them over `data.json` on every page load; a missing or invalid value falls back
+to `data.json`. Each save is one commit; GitHub Pages publishes it in about 5-7 minutes.
+
+What the form controls: free / paid, price and struck regular price, payment
+(Razorpay or SuperProfile link), the thank-you WhatsApp group link, special batch
+dates and a "batch full" date, the hero headline / line / bullets, the urgency line,
+the next-batch countdown, the fit check, the menu (hide ☰), the Pay-by-UPI QR, the
+Google rating, certificate and medal codes (hashes only), the download log and the
+SLA-AI chat. The full field list with what each one does is in `CLAUDE.md` →
+"Pages CMS settings".
+
+Two rules: Pages CMS rewrites the whole file and drops keys that are not in the
+form, so every new setting goes into `.pages.yml` too, and Pages CMS must never
+point at `data.json`. The file is public: never put a secret, a certificate code
+or a Zoom passcode in it.
+
 ```bash
 npm test   # vitest, run once
 ```

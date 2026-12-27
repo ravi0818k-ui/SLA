@@ -27,6 +27,12 @@
  *     Copy the Web app URL (ends with /exec) into Pages CMS -> Site settings -> "Razorpay endpoint".
  *  5. Test: open the /exec URL in a browser. It should show {"ok":true,"service":"SLA razorpay","configured":true,...}.
  *
+ * OUTSIDE INDIA (2026-12-26): the "Outside India" button sends { action: "create-order", region: "intl" }. Then the order is
+ * in US dollars: Script Property INTL_PRICE_USD if set, otherwise "intlPrice" in the live site-settings.json, and only
+ * while site-settings.json "intlEnabled" is true. Razorpay must have INTERNATIONAL PAYMENTS switched on for the account
+ * (Dashboard -> Account & Settings -> International payments); until then Razorpay refuses USD orders and the visitor
+ * sees "payment could not open". Indian orders are unchanged.
+ *
  * CHANGING THIS SCRIPT LATER: Deploy -> Manage deployments -> pencil -> Version: New version -> Deploy (keeps the same URL).
  * GOING LIVE: replace both Script Properties with the rzp_live_ key + its secret. No redeploy and no website change needed.
  */
@@ -37,9 +43,10 @@ var SITE_SETTINGS_URL = "https://www.superlearneracademy.in/site-settings.json";
 var RAZORPAY_API = "https://api.razorpay.com/v1";
 var MIN_PAISE = 100;          // Razorpay's minimum order amount (₹1)
 var MAX_RUPEES = 10000;       // safety cap: a typo in the price can never create a huge order
+var MAX_USD = 500;            // same idea for the Outside-India price (US dollars)
 var PRICE_CACHE_SECONDS = 300;
 
-var HEADERS = ["Paid (IST)", "Name", "WhatsApp", "Email", "Amount (₹)", "Status", "Method", "Payment ID", "Order ID", "Page", "Lead ID"];
+var HEADERS = ["Paid (IST)", "Name", "WhatsApp", "Email", "Amount (₹)", "Status", "Method", "Payment ID", "Order ID", "Page", "Lead ID", "Currency"];
 
 // ---------- helpers (pure ones are unit-tested in tests/unit/razorpay.test.js) ----------
 
@@ -57,6 +64,29 @@ function phone_(v) {
   if (d.length === 12 && d.indexOf("91") === 0) d = d.slice(2);
   if (d.length === 11 && d.charAt(0) === "0") d = d.slice(1);
   return /^[6-9]\d{9}$/.test(d) ? d : "";
+}
+
+/**
+ * WhatsApp number for the notes and the sheet: a 10-digit Indian mobile stays as before ("9876543210"); any other
+ * number with a country code becomes "+<digits>" (8-15 digits, e.g. "+14155550123"); anything else -> "".
+ */
+function anyPhone_(v) {
+  var raw = String(v || "").trim();
+  var india = phone_(raw);
+  if (india && raw.charAt(0) !== "+") return india;
+  var d = raw.replace(/\D/g, "");
+  if (d.indexOf("00") === 0) d = d.slice(2);
+  if (d.indexOf("91") === 0 && phone_(d)) return phone_(d);
+  return /^[1-9]\d{7,14}$/.test(d) ? "+" + d : "";
+}
+
+/** US dollars as typed in site-settings ("20") -> cents (2000); anything invalid or above MAX_USD -> 0. */
+function toCents_(usd) {
+  var s = String(usd == null ? "" : usd).trim();
+  if (!/^[0-9]{1,3}$/.test(s)) return 0;
+  var n = Number(s);
+  if (n < 1 || n > MAX_USD) return 0;
+  return n * 100;
 }
 
 /** A cell that starts with = + - @ would run as a formula; a leading apostrophe keeps it plain text. */
@@ -112,7 +142,8 @@ function keys_() {
   return {
     id: String(p.getProperty("RAZORPAY_KEY_ID") || "").trim(),
     secret: String(p.getProperty("RAZORPAY_KEY_SECRET") || "").trim(),
-    price: String(p.getProperty("PRICE_RUPEES") || "").trim()
+    price: String(p.getProperty("PRICE_RUPEES") || "").trim(),
+    intlPrice: String(p.getProperty("INTL_PRICE_USD") || "").trim()
   };
 }
 
@@ -141,23 +172,49 @@ function pricePaise_(k) {
   return paise;
 }
 
+/** The live site-settings.json (cached 5 min as text); {} when it can't be read. */
+function siteSettings_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get("site_settings");
+  if (hit) return parse_(hit);
+  var text = "";
+  try {
+    var r = UrlFetchApp.fetch(SITE_SETTINGS_URL + "?v=" + Date.now(), { muteHttpExceptions: true });
+    if (r.getResponseCode() === 200) text = r.getContentText();
+  } catch (e) { text = ""; }
+  if (text && text.length < 90000) cache.put("site_settings", text, PRICE_CACHE_SECONDS);
+  return parse_(text);
+}
+
+/**
+ * Outside-India price in cents, or 0 when the Outside-India button is off / the price is invalid.
+ * site-settings.json "intlEnabled" must be true; the price is Script Property INTL_PRICE_USD, else "intlPrice".
+ */
+function intlCents_(k, s) {
+  if (!s || s.intlEnabled !== true) return 0;
+  return toCents_(k.intlPrice || s.intlPrice);
+}
+
 // ---------- actions ----------
 
 function createOrder_(b) {
   var k = keys_();
   if (!k.id || !k.secret) return fail_(500, "not_configured", "Razorpay keys are missing in Script Properties");
-  var amount = pricePaise_(k);
+  var intl = b.region === "intl";
+  var amount = intl ? intlCents_(k, siteSettings_()) : pricePaise_(k);
+  if (intl && !amount) return fail_(400, "intl_off", "Outside-India payment is switched off or its price is not set");
   if (!(amount >= MIN_PAISE)) return fail_(400, "bad_amount", "Amount must be at least 100 paise");
   var order = {
     amount: amount,
-    currency: "INR",
+    currency: intl ? "USD" : "INR",
     receipt: "sla_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     notes: {
       name: clip_(b.name, 60),
-      whatsapp: phone_(b.phone),
+      whatsapp: anyPhone_(b.phone),
       email: clip_(b.email, 80),
       page: clip_(b.page, 120),
-      lead_id: clip_(b.leadId, 40)
+      lead_id: clip_(b.leadId, 40),
+      region: intl ? "outside_india" : "india"
     }
   };
   var r = UrlFetchApp.fetch(RAZORPAY_API + "/orders", {
@@ -211,7 +268,7 @@ function logPayment_(orderId, paymentId, p, b) {
     sheet.appendRow([
       Utilities.formatDate(new Date(), TIMEZONE, "yyyy-MM-dd HH:mm:ss"),
       cell_(clip_(notes.name || b.name, 60)),
-      cell_(phone_(notes.whatsapp || p.contact || b.phone)),
+      cell_(anyPhone_(notes.whatsapp || p.contact || b.phone)),
       cell_(clip_(p.email || notes.email || b.email, 80)),
       p.amount ? p.amount / 100 : "",
       cell_(clip_(p.status || "verified", 20)),
@@ -219,7 +276,8 @@ function logPayment_(orderId, paymentId, p, b) {
       paymentId,
       orderId,
       cell_(clip_(notes.page || b.page, 120)),
-      cell_(clip_(notes.lead_id || b.leadId, 40))
+      cell_(clip_(notes.lead_id || b.leadId, 40)),
+      clip_(p.currency || "", 3)
     ]);
   } finally {
     lock.releaseLock();
@@ -234,6 +292,10 @@ function sheet_() {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
+  } else if (sh.getLastColumn() < HEADERS.length) {
+    // Sheet made before the Currency column (2026-12-26): add the missing header(s) once.
+    var from = sh.getLastColumn() + 1;
+    sh.getRange(1, from, 1, HEADERS.length - from + 1).setValues([HEADERS.slice(from - 1)]).setFontWeight("bold");
   }
   return sh;
 }

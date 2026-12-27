@@ -21,13 +21,18 @@
  * "Is this workshop right for you?" (who + 4 questions, English/Hindi). Its answers pre-fill "who" and go to the sheet
  * as payload.fit ("Fit check" column). Passed once per visit (sessionStorage sla_fit). If fit-check.js fails to load,
  * the form opens as before: the check never blocks a registration.
+ *
+ * OUTSIDE INDIA (2026-12-26, site-settings.json intlEnabled / intlPrice / intlPaymentLink): script.js calls
+ * open(href, { mode: 'paid', intl: { price, currency, code, link } ... }). The form then shows the US-dollar price, a
+ * WhatsApp box for any country ("+<country code> number", stored as "+14155550123"), wording from data.json intl.copy,
+ * and either Razorpay in USD (region "intl") or, when intlPaymentLink is set, that link in a new tab.
  */
 (function () {
     'use strict';
 
     var TRACK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'gbraid', 'wbraid'];
     var STORE_KEY = 'sla_lead_tracking';
-    var state = { root: null, lastFocus: null, target: '', busy: false, mode: 'free', builtMode: '', onCheckout: null, razorpay: null, fit: null };
+    var state = { root: null, lastFocus: null, target: '', busy: false, mode: 'free', builtMode: '', onCheckout: null, razorpay: null, fit: null, intl: null };
     var FIT_SRC = (function () {
         var s = document.currentScript && document.currentScript.src;
         return s ? s.replace(/lead-form\.js(\?[^#]*)?$/, 'fit-check.js$1') : 'fit-check.js';
@@ -59,6 +64,24 @@
     }
 
     /**
+     * Outside-India WhatsApp number -> "+<country code><number>" (8-15 digits, no leading 0), e.g.
+     * "+1 (415) 555-0123" -> "+14155550123", "0044 7700 900123" -> "+447700900123"; anything else -> "".
+     */
+    function normalizeIntlPhone(v) {
+        var d = String(v || '').replace(/\D/g, '');
+        if (d.indexOf('00') === 0) d = d.slice(2);
+        return /^[1-9]\d{7,14}$/.test(d) ? '+' + d : '';
+    }
+
+    /** Outside-India box while typing: digits, spaces and one leading +; at most 20 characters. */
+    function cleanIntlPhoneInput(v) {
+        var s = String(v || '');
+        var plus = /^\s*\+/.test(s);
+        var body = s.replace(/[-().\/]/g, ' ').replace(/[^\d ]/g, '').replace(/\s+/g, ' ').replace(/^ /, '');
+        return ((plus ? '+' : '') + body).slice(0, 20);
+    }
+
+    /**
      * Typed class -> what the sheet stores. mode "number": 1-12 only ("10", "10th", "class 10" -> "Class 10").
      * mode "text": a class number becomes "Class N", anything else ("College", "B.Com") is kept as typed.
      * Returns "" when it isn't usable.
@@ -79,12 +102,12 @@
     }
 
     /** Returns { field: errorKey } for every problem; empty object = valid. */
-    function validate(values, set) {
+    function validate(values, set, intl) {
         var err = {};
         var mode = (set && set.classInput) || 'text';
         if (set.who && !values.who) err.who = 'errWho';
         if (!String(values.name || '').trim()) err.name = 'errName';
-        if (!normalizePhone(values.phone)) err.phone = 'errPhone';
+        if (!(intl ? normalizeIntlPhone(values.phone) : normalizePhone(values.phone))) err.phone = 'errPhone';
         if (String(values.email || '').trim() && !isEmail(values.email)) err.email = 'errEmail';
         if (mode === 'chips') { if (!values.klass) err.klass = 'errClass'; }
         else if (!normalizeClass(values.klass, mode)) err.klass = mode === 'number' ? 'errClassNum' : 'errClass';
@@ -211,7 +234,10 @@
         }
 
         form.appendChild(textField('name', t('nameLabel'), '', { type: 'text', autocomplete: 'name', placeholder: t('namePh'), maxLength: 80, required: true }));
-        var phone = textField('phone', t('phoneLabel'), '', { type: 'tel', autocomplete: 'tel-national', inputMode: 'numeric', placeholder: t('phonePh'), maxLength: 20, required: true }, '+91');
+        var intl = !!cfg.intl;
+        var phone = intl
+            ? textField('phone', t('phoneLabel'), '', { type: 'tel', autocomplete: 'tel', inputMode: 'tel', placeholder: t('phonePh'), maxLength: 20, required: true }, '🌍')
+            : textField('phone', t('phoneLabel'), '', { type: 'tel', autocomplete: 'tel-national', inputMode: 'numeric', placeholder: t('phonePh'), maxLength: 20, required: true }, '+91');
         var phoneBox = phone.querySelector('.slaf-box');
         phoneBox.appendChild(el('span', 'slaf-ok', '✓'));
         phone.appendChild(el('p', 'slaf-help', t('phoneHelp')));
@@ -219,9 +245,9 @@
         var phoneInput = phone.querySelector('input');
         // Saved numbers ("09876543210", "+91 98765 43210") are trimmed to 10 digits the moment they land in the box.
         var tidyPhone = function () {
-            var c = cleanPhoneInput(phoneInput.value);
+            var c = intl ? cleanIntlPhoneInput(phoneInput.value) : cleanPhoneInput(phoneInput.value);
             if (c !== phoneInput.value) phoneInput.value = c;
-            phone.classList.toggle('is-ok', !!normalizePhone(c));
+            phone.classList.toggle('is-ok', !!(intl ? normalizeIntlPhone(c) : normalizePhone(c)));
         };
         ['input', 'change', 'blur', 'paste'].forEach(function (ev) { phoneInput.addEventListener(ev, function () { setTimeout(tidyPhone, 0); }); });
         form.appendChild(textField('email', t('emailLabel'), t('optional'), { type: 'email', autocomplete: 'email', placeholder: t('emailPh'), maxLength: 120 }));
@@ -428,7 +454,8 @@
         var mode = set.classInput || 'text';
         var klass = mode === 'chips' ? (form.querySelector('input[name="klass"]:checked') || {}).value || '' : get('klass');
         var values = { who: whoValue(form, set), name: get('name').trim(), phone: get('phone'), email: get('email').trim(), klass: klass };
-        var errors = validate(values, set);
+        var intl = !!(cfg && cfg.intl);
+        var errors = validate(values, set, intl);
         if (Object.keys(errors).length) { showErrors(form, errors, t); return; }
 
         var btn = form.querySelector('.slaf-submit');
@@ -439,7 +466,7 @@
         btn.textContent = t('saving');
 
         var payload = {
-            who: values.who, name: values.name, phone: normalizePhone(values.phone), email: values.email,
+            who: values.who, name: values.name, phone: intl ? normalizeIntlPhone(values.phone) : normalizePhone(values.phone), email: values.email,
             klass: mode === 'chips' ? values.klass : normalizeClass(values.klass, mode),
             website: get('website'),
             page: location.pathname, lang: document.documentElement.getAttribute('lang') || '',
@@ -497,7 +524,7 @@
      * Leadform settings for paid mode: leadForm (fields, sets, endpoint) + paidLeadForm (copy, timeout, endpoint override).
      * withRazorpay: data.json razorpay.copy is laid over the paid wording.
      */
-    function paidConfig(data, withRazorpay) {
+    function paidConfig(data, withRazorpay, intl) {
         var lf = data.leadForm || {};
         var p = data.paidLeadForm || {};
         var reg = data.registration || {};
@@ -508,6 +535,13 @@
         cfg.paidCopy = withRazorpay ? mergeCopy(p.copy, (data.razorpay || {}).copy) : (p.copy || {});
         cfg.price = String(reg.price || '');
         cfg.currency = reg.currency || '₹';
+        if (intl) {
+            // Outside India: US-dollar price and wording (data.json intl.copy) on top of the paid / Razorpay wording.
+            cfg.intl = intl;
+            cfg.price = String(intl.price || '');
+            cfg.currency = intl.currency || '$';
+            cfg.paidCopy = mergeCopy(cfg.paidCopy, (data.intl || {}).copy);
+        }
         cfg.priceText = cfg.currency + cfg.price;
         return cfg;
     }
@@ -515,7 +549,7 @@
     function submitPaid(cfg, payload, values, btn, status, t, preview) {
         if (state.razorpay) { submitRazorpay(cfg, payload, values, btn, status, t, preview); return; }
         var form = btn.form || state.root.querySelector('.slaf-form');
-        payload.mode = 'paid' + cfg.price + '-form';
+        payload.mode = 'paid' + cfg.price + (cfg.intl ? 'usd' : '') + '-form';
         payload.price = cfg.price;
         payload.page = String(payload.page || '') + ' ' + paidTag(cfg.price, cfg.currency);
 
@@ -559,7 +593,7 @@
      */
     function submitRazorpay(cfg, payload, values, btn, status, t, preview) {
         var rz = state.razorpay;
-        payload.mode = 'paid' + cfg.price + '-razorpay';
+        payload.mode = 'paid' + cfg.price + (cfg.intl ? 'usd' : '') + '-razorpay';
         payload.price = cfg.price;
         payload.page = String(payload.page || '') + ' ' + razorpayTag(cfg.price, cfg.currency);
         state.busy = true;
@@ -585,7 +619,7 @@
             else if (s === 'verifying' && view && info > 1) view.text.textContent = t('rzpStill');
         };
         Promise.resolve().then(function () { return rz.load(); }).then(function (R) {
-            return R.pay({ endpoint: rz.endpoint, name: values.name, phone: payload.phone, email: values.email, page: payload.page, leadId: payload.leadId, onStatus: onStatus })
+            return R.pay({ endpoint: rz.endpoint, region: cfg.intl ? 'intl' : 'india', name: values.name, phone: payload.phone, email: values.email, page: payload.page, leadId: payload.leadId, onStatus: onStatus })
                 .then(function (r) {
                     if (r.state === 'paid') {
                         if (view) view.text.textContent = t('rzpPaid');
@@ -713,11 +747,13 @@
         }
         var mode = opts.mode === 'paid' ? 'paid' : 'free';
         var rz = mode === 'paid' && opts.razorpay && opts.razorpay.endpoint && typeof opts.razorpay.load === 'function' ? opts.razorpay : null;
-        var built = mode + (rz ? '-razorpay' : '');
-        var cfg = mode === 'paid' ? paidConfig(data, !!rz) : (data.leadForm || {});
+        var intl = mode === 'paid' && opts.intl && opts.intl.price ? opts.intl : null;
+        var built = mode + (rz ? '-razorpay' : '') + (intl ? '-intl' : '');
+        var cfg = mode === 'paid' ? paidConfig(data, !!rz, intl) : (data.leadForm || {});
         if (state.root && state.builtMode !== built) { if (state.root.parentNode) state.root.parentNode.removeChild(state.root); state.root = null; }
         if (!state.root) { state.root = build(cfg); state.builtMode = built; }
         state.razorpay = rz;
+        state.intl = intl;
         state.mode = mode;
         state.onCheckout = opts.onCheckout || null;
         if (mode === 'paid') {
@@ -754,6 +790,8 @@
         close: close,
         normalizePhone: normalizePhone,
         cleanPhoneInput: cleanPhoneInput,
+        normalizeIntlPhone: normalizeIntlPhone,
+        cleanIntlPhoneInput: cleanIntlPhoneInput,
         normalizeClass: normalizeClass,
         isEmail: isEmail,
         validate: validate,
