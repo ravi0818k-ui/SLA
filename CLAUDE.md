@@ -680,4 +680,17 @@ After the switch (paid mode): button -> webinar.gg registration/payment page -> 
 - Pages: `articles/index.html` (hub), `brain-waves-and-learning.html`, `fluency-illusion.html`, `usa-memory-championship.html`; styles `articles/article.css` (on top of `../bright.css`). Plain static pages (no script.js): menu and footer copied from speed-reading.html with `../` links.
 - Research behind them: `Documents\Super_Learner_Academy\02_Sessions_and_Teaching\Workshop_Deck\Resources_Brain_States\README_Reading_List.md` (brain waves, fluency illusion / retrieval practice). USA Memory Championship facts: official site + Wikipedia (2025 champion Wesley Twiggs; Dellis 6 titles; Foer 2006), Maguire et al. 2003, Dresler et al. 2017.
 - Every article ends with the blue `#workshop` band: "Want to improve your learning? Join our 3-day workshop." + a button to `../` (home), and it says the class is taught in Hinglish. Then "More free articles" cards.
-- A new article needs: the page, a card in `articles/index.html` and in the other articles' "More free articles", a SITE_MAP entry (Free tools), a sitemap.xml `<url>`, and the name in `tests/unit/articles.test.js`. site-nav.js is `?v=1.3.9` on every page since the articles were added.
+- A new article needs: the page, a card in `articles/index.html` and in the other articles' "More free articles", a SITE_MAP entry (Free tools), a sitemap.xml `<url>`, and the name in `tests/unit/articles.test.js`. site-nav.js is `?v=1.4.0` on every page since the free video course was added (1.3.9 for the articles).
+
+## Free video course (`free-course/`, 2026-12-27)
+- Owner request: an NPTEL-style watch page in our brand colours for the 3 workshop recordings on YouTube, to index in Google Search Console.
+- Pages (one per class, so Google indexes each video): `free-course/index.html` (Day 1, canonical `/free-course/`, also carries the Course JSON-LD), `day-2.html`, `day-3.html`. Each has VideoObject + BreadcrumbList JSON-LD.
+  - Videos: Day 1 `7UTcuANmJ50` (Peg system), Day 2 `mmgechnxoLE` (Linking + LTL), Day 3 `vVnT4Fhq9gQ` (speed reading). Titles, descriptions, durations and upload dates come from the YouTube pages.
+- Layout `free-course/course.css`: course content (left) | player (middle) | transcript + class notes (right). Dark by default; the moon button switches to light (`html[data-theme="light"]`, localStorage `sla-course-theme`).
+- Player `free-course/course.js`: the YouTube iframe is in the HTML (`controls=0`, `enablejsapi=1`) so Google sees the video; our controls sit on top through the IFrame API.
+  - The iframe is 200% tall and centred, so YouTube's own title bar and "More videos" shelf are cropped away.
+  - Progress is saved in localStorage `sla-course-progress` (sidebar shows % watched / Watched; a class resumes where it stopped; `?t=123` starts at a time).
+  - If the API cannot start playback (some phones), `.is-native` hands over to YouTube's own controls.
+- Rules: say the classes are in Hinglish (Hindi + English); Day 1 keeps the breathing-exercise safety note; every page ends with the same workshop invite as the articles (`#workshop`, button to `../`).
+- To add a class: copy a day page, change the video id everywhere (iframe, poster, `data-video-id`, JSON-LD), add it to every page's sidebar, SITE_MAP, `sitemap.xml` and `tests/unit/free-course.test.js`.
+- The transcript panel says "not available yet"; YouTube only has Hindi auto-captions (CC button).
