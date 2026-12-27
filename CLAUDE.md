@@ -674,3 +674,10 @@ After the switch (paid mode): button -> webinar.gg registration/payment page -> 
 - Server/form side: `intlOffer().blockedDial` (`GEO_DIAL` PK → 92) → `lead-form.js validate(..., blockedDial)` → `errRegion` (data.json `intl.copy.*.errRegion`); `google-apps-script-razorpay.js blockedPhone_` → `region_blocked` (missing setting = PK). To block another country by phone too, add it to `GEO_DIAL` and `BLOCKED_DIAL`.
 - GA4 `geo_blocked` once per page. Tests in `tests/unit/intl-pay.test.js`. `script.js?v=1.5.0`, `LEAD_FORM_VERSION` 1.8.0.
 - The $ button now goes after any flex/grid parent of its ₹ button (`.b-ctas`), and `fitIntl()` re-measures full width on load/resize/state change.
+
+## Free articles (`articles/`, 2026-12-27)
+- Owner request: "give them some free resource to read like article ... in each article write want to improve your learning, join our 3 day workshop. link at bottom" (for visitors from the USA and other countries, seen in GA4).
+- Pages: `articles/index.html` (hub), `brain-waves-and-learning.html`, `fluency-illusion.html`, `usa-memory-championship.html`; styles `articles/article.css` (on top of `../bright.css`). Plain static pages (no script.js): menu and footer copied from speed-reading.html with `../` links.
+- Research behind them: `Documents\Super_Learner_Academy\02_Sessions_and_Teaching\Workshop_Deck\Resources_Brain_States\README_Reading_List.md` (brain waves, fluency illusion / retrieval practice). USA Memory Championship facts: official site + Wikipedia (2025 champion Wesley Twiggs; Dellis 6 titles; Foer 2006), Maguire et al. 2003, Dresler et al. 2017.
+- Every article ends with the blue `#workshop` band: "Want to improve your learning? Join our 3-day workshop." + a button to `../` (home), and it says the class is taught in Hinglish. Then "More free articles" cards.
+- A new article needs: the page, a card in `articles/index.html` and in the other articles' "More free articles", a SITE_MAP entry (Free tools), a sitemap.xml `<url>`, and the name in `tests/unit/articles.test.js`. site-nav.js is `?v=1.3.9` on every page since the articles were added.

@@ -46,7 +46,11 @@
             { path: 'speed-reading.html#sr-test', icon: '⏱️', title: 'Reading Speed Test', sub: 'Find your words per minute in 2 minutes' },
             { path: 'mindmap/index.html', icon: '🧭', title: 'Mind Maps', sub: 'Build and export study mind maps', also: ['mindmap/'] },
             { path: 'generatenotes/index.html', icon: '📄', title: 'Notes Generator', sub: 'Markdown notes → printable PDF', also: ['generatenotes/'] },
-            { path: 'resources.html', icon: '📚', title: 'Resources', sub: 'Free printable trackers & guides' }
+            { path: 'resources.html', icon: '📚', title: 'Resources', sub: 'Free printable trackers & guides' },
+            { path: 'articles/index.html', icon: '📰', title: 'Free Articles', sub: 'Brain waves, the fluency illusion, memory sport', also: ['articles/'] },
+            { path: 'articles/brain-waves-and-learning.html', icon: '🌊', title: 'Brain Waves and Learning', sub: 'The "alpha state" myth, and what works' },
+            { path: 'articles/fluency-illusion.html', icon: '🔁', title: 'The Fluency Illusion', sub: 'Why re-reading fools you' },
+            { path: 'articles/usa-memory-championship.html', icon: '🏆', title: 'USA Memory Championship', sub: 'What memory athletes teach us' }
         ] }
     ];
     var PUBLIC_ROOT = 'https://www.superlearneracademy.in/';

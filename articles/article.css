@@ -1,0 +1,87 @@
+/* Free articles (articles/*.html), 2026-12-27. Builds on bright.css tokens (--ink, --blue, --yel, --mint, --pink ...).
+   Reading layout: one narrow column, calm type, boxes for "try this", a workshop band at the bottom. */
+
+.ar-hero { background: var(--cloud); padding: 56px 0 40px; border-bottom: 2px solid var(--line); }
+.ar-hero h1 { font-size: clamp(1.9rem, 4.2vw, 2.9rem); margin: 14px 0 16px; }
+.ar-hero h1 .hl { color: var(--blue); }
+.ar-hero .b-lead { font-size: 1.15rem; color: var(--muted); max-width: 760px; }
+.ar-crumbs { font-size: .88rem; margin: 0 0 6px; color: var(--muted); }
+.ar-crumbs a { color: var(--blue-d); font-weight: 600; text-decoration: none; }
+.ar-crumbs a:hover, .ar-crumbs a:focus-visible { text-decoration: underline; }
+.ar-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 18px 0 0; font-size: .9rem; color: var(--muted); }
+.ar-meta strong { color: var(--ink); }
+
+.ar-body { padding: 44px 0 64px; }
+.ar-body h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); margin: 44px 0 14px; scroll-margin-top: 90px; }
+.ar-body h3 { margin: 26px 0 8px; }
+.ar-body p, .ar-body li { font-size: 1.06rem; line-height: 1.75; }
+.ar-body ul, .ar-body ol { padding-left: 24px; margin: 0 0 16px; }
+.ar-body li { margin: 6px 0; }
+.ar-body blockquote { margin: 22px 0; padding: 4px 0 4px 20px; border-left: 4px solid var(--yel); font-style: italic; color: var(--muted); }
+
+/* "in short" summary + "try this today" + honest-note boxes */
+.ar-box { border: 2.5px solid var(--ink); border-radius: 20px; box-shadow: 4px 5px 0 var(--ink); padding: 20px 24px; margin: 28px 0; background: var(--white); }
+.ar-box > :last-child { margin-bottom: 0; }
+.ar-box-title { font-family: var(--fh); font-weight: 800; font-size: 1.1rem; margin: 0 0 10px; }
+.ar-box-sum { background: var(--blue-xxl); }
+.ar-box-try { background: var(--mint-l); }
+.ar-box-note { background: var(--yel-l); }
+
+/* on this page */
+.ar-toc { border: 2px solid var(--line); border-radius: 16px; padding: 16px 22px; margin: 0 0 8px; background: var(--white); }
+.ar-toc p { font-weight: 700; margin: 0 0 6px; }
+.ar-toc ol { margin: 0; }
+.ar-toc li { margin: 2px 0; font-size: .98rem; }
+
+/* tables */
+.ar-table-wrap { overflow-x: auto; margin: 22px 0; }
+.ar-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; font-size: .97rem; }
+.ar-table th, .ar-table td { padding: 11px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.ar-table th { background: var(--ink); color: var(--white); font-weight: 600; }
+.ar-table tr:last-child td { border-bottom: 0; }
+.ar-table td:first-child { font-weight: 700; white-space: nowrap; }
+
+/* brain-wave figure */
+.ar-figure { margin: 26px 0; padding: 18px 18px 10px; border: 2px solid var(--line); border-radius: 18px; background: var(--white); }
+.ar-figure svg { display: block; width: 100%; height: auto; }
+.ar-figure figcaption { font-size: .88rem; color: var(--muted); margin-top: 8px; }
+
+/* one-series bar chart (fluency article): single hue, direct labels, values in text ink */
+.ar-bars { list-style: none; padding: 0; margin: 8px 0 4px; display: grid; gap: 14px; }
+.ar-bars li { margin: 0; display: grid; grid-template-columns: minmax(150px, 34%) 1fr; gap: 12px; align-items: center; font-size: .97rem; line-height: 1.35; }
+.ar-bar-track { position: relative; height: 30px; }
+.ar-bar { display: block; height: 100%; background: var(--blue); border-radius: 0 4px 4px 0; }
+.ar-bar-val { position: absolute; top: 50%; transform: translateY(-50%); margin-left: 8px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+/* sources */
+.ar-sources { margin-top: 48px; padding-top: 20px; border-top: 2px solid var(--line); font-size: .86rem; color: var(--muted); }
+.ar-sources h2 { font-size: 1.1rem; margin: 0 0 8px; color: var(--ink); }
+.ar-sources li { font-size: .86rem; line-height: 1.55; margin: 5px 0; }
+.ar-sources a { word-break: break-word; }
+
+/* more articles */
+.ar-more { background: var(--cloud); padding: 56px 0; }
+.ar-more h2 { text-align: center; }
+.ar-cards { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.ar-card { display: flex; flex-direction: column; height: 100%; background: var(--white); border: 2.5px solid var(--ink); border-radius: var(--r); box-shadow: var(--shadow); padding: 22px; color: var(--ink); text-decoration: none; transition: transform .15s ease; }
+.ar-card:hover, .ar-card:focus-visible { transform: translateY(-3px); }
+.ar-card-tag { align-self: flex-start; padding: 3px 11px; border-radius: 999px; border: 2px solid var(--ink); font-size: .76rem; font-weight: 700; }
+.ar-card h3 { margin: 12px 0 8px; font-size: 1.15rem; }
+.ar-card p { margin: 0 0 12px; color: var(--muted); font-size: .95rem; }
+.ar-card-go { margin-top: auto; font-weight: 700; color: var(--blue-d); }
+.ar-t1 { background: var(--mint); }
+.ar-t2 { background: var(--yel); }
+.ar-t3 { background: var(--pink-l); }
+
+/* workshop band at the bottom of every article */
+.ar-cta { text-align: left; }
+.ar-cta h2 { margin-bottom: 12px; }
+.ar-cta .b-ctas { margin-top: 20px; }
+.ar-cta-list { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.ar-cta-list li { padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .14); color: var(--white); font-size: .92rem; font-weight: 600; }
+
+@media (max-width: 640px) {
+    .ar-hero { padding: 40px 0 30px; }
+    .ar-bars li { grid-template-columns: 1fr; gap: 4px; }
+    .ar-box { padding: 18px; }
+}
