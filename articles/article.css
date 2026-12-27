@@ -85,3 +85,11 @@
     .ar-bars li { grid-template-columns: 1fr; gap: 4px; }
     .ar-box { padding: 18px; }
 }
+
+/* No dark top bar on article pages, so the sticky header sits at the very top (bright.css leaves 36px for the bar)
+   and the hamburger lines up with it: (70 - 46) / 2 = 12px; phones (62 - 42) / 2 = 10px. Same fix as speed-reading.css. */
+[data-page="article"] .b-header { top: 0; }
+body[data-design="bright"][data-page="article"] .site-nav-toggle { top: 12px; }
+@media (max-width: 640px) {
+    body[data-design="bright"][data-page="article"] .site-nav-toggle { top: 10px; }
+}
