@@ -51,6 +51,13 @@ content:
         pattern:
           regex: '^(https://\S+)?$'
           message: Must be a full link starting with https:// (or empty)
+      - name: blockedCountries
+        label: "Blocked countries (2-letter codes, e.g. PK; empty = none)"
+        type: string
+        description: "Visitors from these countries see no Book / Pay buttons, only the line 'Sorry, registration for this workshop is not available in your region.' Use 2-letter country codes separated by commas (PK = Pakistan). Visitors in India see only the ₹ button; everyone else also sees the Outside India $ button. The check uses the device time zone and, outside India, the internet address's country, so a VPN can get round it; the $ form and the payment script also refuse +92 numbers while PK is listed."
+        pattern:
+          regex: '^([A-Za-z]{2}(\s*,\s*[A-Za-z]{2})*)?$'
+          message: "2-letter country codes separated by commas, e.g. PK (or empty)"
       - name: seatOffer
         label: "Seat offer line ON (e.g. First 10 seats FREE · after that ₹199)"
         type: boolean

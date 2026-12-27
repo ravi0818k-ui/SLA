@@ -190,6 +190,21 @@ function siteSettings_() {
  * Outside-India price in cents, or 0 when the Outside-India button is off / the price is invalid.
  * site-settings.json "intlEnabled" must be true; the price is Script Property INTL_PRICE_USD, else "intlPrice".
  */
+/**
+ * Country check (2026-12-27, user: "block Pakistan"): true when the WhatsApp number's country code belongs to a
+ * country in site-settings blockedCountries (missing field = ["PK"], the site default; empty = nobody).
+ */
+var BLOCKED_DIAL = { PK: "92" };
+function blockedPhone_(phone, s) {
+  var list = s && typeof s.blockedCountries === "string" ? s.blockedCountries : "PK";
+  var p = String(phone || "");
+  if (p.charAt(0) !== "+") return false; // Indian 10-digit numbers
+  return list.toUpperCase().split(/\s*,\s*/).some(function (c) {
+    var d = BLOCKED_DIAL[c.trim()];
+    return !!d && p.indexOf("+" + d) === 0;
+  });
+}
+
 function intlCents_(k, s) {
   if (!s || s.intlEnabled !== true) return 0;
   return toCents_(k.intlPrice || s.intlPrice);
@@ -203,6 +218,7 @@ function createOrder_(b) {
   var intl = b.region === "intl";
   var amount = intl ? intlCents_(k, siteSettings_()) : pricePaise_(k);
   if (intl && !amount) return fail_(400, "intl_off", "Outside-India payment is switched off or its price is not set");
+  if (intl && blockedPhone_(anyPhone_(b.phone), siteSettings_())) return fail_(403, "region_blocked", "Registration is not available in this region");
   if (!(amount >= MIN_PAISE)) return fail_(400, "bad_amount", "Amount must be at least 100 paise");
   var order = {
     amount: amount,

@@ -253,3 +253,116 @@ describe('google-apps-script-leads.js accepts outside-India numbers', () => {
         expect(src).toContain('phone.charAt(0) === "+" ? "\'" + phone : phone');
     });
 });
+
+// 2026-12-27, user: "location wise: except India, block Pakistan; if any user comes, give the USD button".
+describe('country check: India = ₹ only, abroad = $ too, Pakistan blocked', () => {
+    const page = '<main><section><a class="cta-button" href="#book">Book – ₹51</a></section></main><div class="sticky-cta"><a class="cta-button sticky-cta-button" href="#book">Book</a></div>';
+    const host = 'www.superlearneracademy.in';
+
+    it('geoDecide covers every case', () => {
+        const g = win().SLA.geoDecide, B = ['PK'];
+        expect(g('', 'Asia/Kolkata', B)).toBe('india');
+        expect(g('', 'Asia/Karachi', B)).toBe('blocked');
+        expect(g('PK', 'Asia/Dubai', B)).toBe('blocked');
+        expect(g('PK', 'Asia/Kolkata', B)).toBe('blocked');
+        expect(g('US', 'America/New_York', B)).toBe('abroad');
+        expect(g('', 'Europe/London', B)).toBe('abroad');
+        expect(g('IN', 'Asia/Kolkata', B)).toBe('india');
+        expect(g('IN', 'Europe/London', B)).toBe('both');
+        expect(g('GB', 'Asia/Kolkata', B)).toBe('both');
+        expect(g('', '', B)).toBe('both');
+        expect(g('PK', 'Asia/Karachi', [])).toBe('abroad'); // empty list = nobody blocked
+    });
+
+    it('Indian time zone: $ button hidden, no outside call', async () => {
+        const w = win('en', page);
+        const d = paidData();
+        w.SLA.initIntlButtons(d, { tz: 'Asia/Kolkata', search: '', host });
+        let called = 0;
+        const st = await w.SLA.initGeo(d, { tz: 'Asia/Kolkata', search: '', fetchCountry: () => { called++; return Promise.resolve('IN'); } });
+        expect(st).toBe('india');
+        expect(called).toBe(0);
+        expect(w.document.documentElement.classList.contains('sla-geo-india')).toBe(true);
+        expect(w.document.getElementById('sla-geo-style').textContent).toContain('html.sla-geo-india .sla-intl{display:none!important}');
+    });
+
+    it('abroad: the internet-address country decides; $ button green', async () => {
+        const w = win('en', page);
+        const d = paidData();
+        w.SLA.initIntlButtons(d, { tz: 'America/New_York', search: '', host });
+        const st = await w.SLA.initGeo(d, { tz: 'America/New_York', search: '', fetchCountry: () => Promise.resolve('US') });
+        expect(st).toBe('abroad');
+        expect(w.document.querySelector('.sla-intl').classList.contains('is-abroad')).toBe(true);
+        const w2 = win('en', page);
+        w2.SLA.initIntlButtons(d, { tz: 'Asia/Dubai', search: '', host });
+        expect(await w2.SLA.initGeo(d, { tz: 'Asia/Dubai', search: '', fetchCountry: () => Promise.resolve('PK') })).toBe('blocked');
+    });
+
+    it('blocked: notice in the page language, Book clicks stopped', async () => {
+        const w = win('hi', page);
+        const d = paidData();
+        w.SLA.initIntlButtons(d, { tz: 'Asia/Karachi', search: '', host });
+        expect(await w.SLA.initGeo(d, { tz: 'Asia/Karachi', search: '' })).toBe('blocked');
+        const html = w.document.documentElement;
+        expect(html.classList.contains('sla-geo-blocked')).toBe(true);
+        const notes = w.document.querySelectorAll('.sla-geo-note');
+        expect(notes).toHaveLength(1); // only after the big button, not the sticky bar
+        expect(notes[0].textContent).toMatch(/[ऀ-ॿ]/);
+        let reached = false;
+        w.document.addEventListener('click', () => { reached = true; });
+        const ev = new w.MouseEvent('click', { bubbles: true, cancelable: true });
+        w.document.querySelector('main a.cta-button').dispatchEvent(ev);
+        expect(ev.defaultPrevented).toBe(true);
+        expect(reached).toBe(false);
+        const css = w.document.getElementById('sla-geo-style').textContent;
+        expect(css).toContain('html.sla-geo-blocked a.cta-button');
+        expect(css).toContain('html.sla-geo-blocked .sticky-cta');
+    });
+
+    it('preview with ?country= and ?abroad=1', async () => {
+        const d = paidData();
+        expect(await win('en', page).SLA.initGeo(d, { tz: 'Asia/Kolkata', search: '?country=pk' })).toBe('blocked');
+        expect(await win('en', page).SLA.initGeo(d, { tz: 'Asia/Kolkata', search: '?country=US' })).toBe('abroad');
+        expect(await win('en', page).SLA.initGeo(d, { tz: 'Asia/Kolkata', search: '?abroad=1' })).toBe('abroad');
+    });
+
+    it('settings: blockedCountries in the CMS and site-settings, laid over data.json', () => {
+        const s = JSON.parse(read('site-settings.json'));
+        expect(s.blockedCountries).toBe('PK');
+        expect(read('.pages.yml')).toMatch(/^      - name: blockedCountries$/m);
+        expect(data().geo.blocked).toEqual(['PK']);
+        const w = win();
+        const d = data();
+        w.SLA.applySiteSettings(d, { blockedCountries: 'pk, bd' });
+        expect(w.SLA.blockedCountries(d)).toEqual(['PK', 'BD']);
+        w.SLA.applySiteSettings(d, { blockedCountries: '' });
+        expect(w.SLA.blockedCountries(d)).toEqual([]);
+        const d2 = data();
+        w.SLA.applySiteSettings(d2, { blockedCountries: 'Pakistan' });
+        expect(w.SLA.blockedCountries(d2)).toEqual(['PK']);
+    });
+
+    it('the $ form refuses a +92 number while PK is blocked (copy in 3 languages)', () => {
+        const w = win();
+        const L = w.SLALeadForm;
+        const set = { who: false, classInput: 'text' };
+        const v = { name: 'Ali', phone: '+92 300 1234567', email: '', klass: 'Class 8' };
+        expect(L.validate(v, set, true, ['92']).phone).toBe('errRegion');
+        expect(L.validate(v, set, true, [])).toEqual({});
+        expect(L.validate({ ...v, phone: '+1 415 555 0123' }, set, true, ['92'])).toEqual({});
+        expect(w.SLA.intlOffer(paidData(), '', host).blockedDial).toEqual(['92']);
+        for (const lang of ['en', 'hinglish', 'hi']) expect(data().intl.copy[lang].errRegion, lang).toBeTruthy();
+    });
+
+    it('the Razorpay Apps Script refuses a +92 USD order', () => {
+        const keys = { RAZORPAY_KEY_ID: 'rzp_test_abc', RAZORPAY_KEY_SECRET: 'x' };
+        const live = { price: '51', intlEnabled: true, intlPrice: '20', blockedCountries: 'PK' };
+        expect(razorpayBackend(keys, live).api.createOrder_({ region: 'intl', name: 'Ali', phone: '+923001234567' })).toMatchObject({ ok: false, error: 'region_blocked' });
+        expect(razorpayBackend(keys, { ...live, blockedCountries: '' }).api.createOrder_({ region: 'intl', name: 'Ali', phone: '+923001234567' })).toMatchObject({ ok: true });
+        expect(razorpayBackend(keys, live).api.createOrder_({ region: 'intl', name: 'Sam', phone: '+14155550123' })).toMatchObject({ ok: true, currency: 'USD' });
+    });
+
+    it('privacy policy discloses the country lookup', () => {
+        expect(read('privacy-policy.html')).toContain('country.is');
+    });
+});

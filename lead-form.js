@@ -102,12 +102,15 @@
     }
 
     /** Returns { field: errorKey } for every problem; empty object = valid. */
-    function validate(values, set, intl) {
+    function validate(values, set, intl, blockedDial) {
         var err = {};
         var mode = (set && set.classInput) || 'text';
         if (set.who && !values.who) err.who = 'errWho';
         if (!String(values.name || '').trim()) err.name = 'errName';
-        if (!(intl ? normalizeIntlPhone(values.phone) : normalizePhone(values.phone))) err.phone = 'errPhone';
+        var ph = intl ? normalizeIntlPhone(values.phone) : normalizePhone(values.phone);
+        if (!ph) err.phone = 'errPhone';
+        // Country check (2026-12-27): a WhatsApp number from a blocked country (e.g. +92) can't book.
+        else if (intl && (blockedDial || []).some(function (d) { return ph.indexOf('+' + d) === 0; })) err.phone = 'errRegion';
         if (String(values.email || '').trim() && !isEmail(values.email)) err.email = 'errEmail';
         if (mode === 'chips') { if (!values.klass) err.klass = 'errClass'; }
         else if (!normalizeClass(values.klass, mode)) err.klass = mode === 'number' ? 'errClassNum' : 'errClass';
@@ -455,7 +458,7 @@
         var klass = mode === 'chips' ? (form.querySelector('input[name="klass"]:checked') || {}).value || '' : get('klass');
         var values = { who: whoValue(form, set), name: get('name').trim(), phone: get('phone'), email: get('email').trim(), klass: klass };
         var intl = !!(cfg && cfg.intl);
-        var errors = validate(values, set, intl);
+        var errors = validate(values, set, intl, intl && cfg.intl.blockedDial);
         if (Object.keys(errors).length) { showErrors(form, errors, t); return; }
 
         var btn = form.querySelector('.slaf-submit');

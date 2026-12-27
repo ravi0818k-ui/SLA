@@ -195,6 +195,11 @@ function showProtectionAlert() {
         if (/^[0-9]{1,3}$/.test(usd) && +usd >= 1 && +usd <= 500) { setNestedValue(data, 'intl.price', String(+usd)); done.push('intl.price'); }
         var il = String(s.intlPaymentLink == null ? '' : s.intlPaymentLink).trim();
         if (/^https:\/\/\S+$/.test(il)) { setNestedValue(data, 'intl.link', il); done.push('intl.link'); }
+        // blockedCountries (2026-12-27): "PK" or "PK, XX"; empty = nobody blocked. Missing/invalid = data.json geo.blocked.
+        if (s.blockedCountries != null) {
+            var bc = String(s.blockedCountries).toUpperCase().trim();
+            if (/^([A-Z]{2}(\s*,\s*[A-Z]{2})*)?$/.test(bc)) { setNestedValue(data, 'geo.blocked', bc ? bc.split(/\s*,\s*/) : []); done.push('geo.blocked'); }
+        }
         return done;
     }
 
@@ -470,7 +475,7 @@ function showProtectionAlert() {
         if (i.enabled !== true || !/^[0-9]{1,3}$/.test(price) || +price < 1) return null;
         var link = /^https:\/\/\S+$/.test(String(i.link || '').trim()) ? String(i.link).trim() : '';
         if (!link && !isRazorpayActive(data, search, host)) return null; // nothing could take the payment
-        return { price: price, currency: i.currency || '$', code: 'USD', link: link };
+        return { price: price, currency: i.currency || '$', code: 'USD', link: link, blockedDial: blockedDial(data) };
     }
 
     /** Which big buttons get a twin: not the small header button, not the sticky phone bar, not inside nav. */
@@ -479,6 +484,13 @@ function showProtectionAlert() {
             return !a.classList.contains('b-header-cta') && !a.classList.contains('sticky-cta-button') &&
                 !(a.closest && a.closest('header, nav, .sticky-cta, .site-nav, .slaf'));
         });
+    }
+
+    /** Same shape as its ₹ button: full width under a full-width button, otherwise lined up with it (text-align). */
+    function fitIntl(wrap) {
+        var a = wrap && wrap.slaFor;
+        if (!a || !a.offsetWidth || !wrap.offsetWidth) return;
+        wrap.classList.toggle('is-block', a.offsetWidth >= wrap.offsetWidth * 0.9);
     }
 
     function addIntlStyle() {
@@ -531,14 +543,19 @@ function showProtectionAlert() {
             var par = a.parentElement;
             var disp = '';
             try { disp = par ? window.getComputedStyle(par).display : ''; } catch (e) { disp = ''; }
-            var anchor = par && ((par.children.length === 1 && /^(P|SPAN)$/.test(par.tagName)) || (/flex|grid/.test(disp) && par.children.length > 1 && !par.matches('section, main, body'))) ? par : a;
+            var anchor = par && ((par.children.length === 1 && /^(P|SPAN)$/.test(par.tagName)) || (/flex|grid/.test(disp) && !par.matches('section, main, body, header, nav, footer'))) ? par : a;
             anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
-            // Same shape as its ₹ button: full width under a full-width button, otherwise lined up with it (text-align).
-            if (a.offsetWidth && wrap.offsetWidth && a.offsetWidth >= wrap.offsetWidth * 0.9) wrap.classList.add('is-block');
+            wrap.slaFor = a;
+            fitIntl(wrap);
             count++;
         });
         if (!count) return 0;
         addIntlStyle();
+        // Widths change once fonts/CSS finish loading and when a hidden button is shown (country check): measure again.
+        var refit = function () { Array.prototype.forEach.call(document.querySelectorAll('.sla-intl'), fitIntl); };
+        if (document.readyState !== 'complete') window.addEventListener('load', refit);
+        var rt = null;
+        window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(refit, 150); });
         var rzOpts = !offer.link && isRazorpayActive(data, opts.search, opts.host) ? { endpoint: String(data.razorpay.endpoint).trim(), load: loadRazorpay } : null;
         document.addEventListener('click', function (e) {
             if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -554,7 +571,143 @@ function showProtectionAlert() {
         return count;
     }
 
-    var LEAD_FORM_VERSION = '1.7.0';
+    // ========================
+    // COUNTRY CHECK (2026-12-27, user: "location wise: except India, block Pakistan; if any user comes, give the USD button")
+    // ========================
+    // Decides one of 4 states and puts it on <html> as a class; CSS does the rest, so a late answer just swaps the class:
+    //   sla-geo-india   -> only the ₹ buttons (the $ buttons are hidden)
+    //   sla-geo-abroad  -> the $ buttons (green) and the ₹ buttons (Indians abroad can still pay in ₹ by UPI)
+    //   sla-geo-both    -> both, plain style (signals disagree, e.g. Indian time zone + foreign internet address, or unknown)
+    //   sla-geo-blocked -> a country in geo.blocked (site-settings.json blockedCountries, default PK): every Book / Pay
+    //                      button hidden, a polite "not available in your region" line instead, clicks stopped.
+    // Signals: the device time zone (instant, no network; Asia/Karachi = PK) and, ONLY when the time zone is not India,
+    // the internet address's country from api.country.is (free, no key, CORS; 2.5 s limit; cached per tab). Indian
+    // visitors never contact that service. Preview: ?country=PK / ?country=US / ?country=IN, or ?abroad=1.
+    // Server-side too: the $ form and the Razorpay Apps Script refuse +92 numbers while PK is blocked.
+
+    var GEO_TZ = { 'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Asia/Karachi': 'PK' };
+    var GEO_DIAL = { PK: '92' }; // blocked country -> WhatsApp country code refused in the $ form / Apps Script
+    var GEO_TEXT = {
+        en: 'Sorry, registration for this workshop is not available in your region.',
+        hinglish: 'Sorry, aapke region mein is workshop ka registration available nahi hai.',
+        hi: 'क्षमा करें, आपके क्षेत्र में इस वर्कशॉप का रजिस्ट्रेशन उपलब्ध नहीं है।'
+    };
+    var GEO_STATES = ['india', 'abroad', 'both', 'blocked'];
+
+    /** ['PK'] from data.geo.blocked (array or "PK, XX"). */
+    function blockedCountries(data) {
+        var b = data && data.geo ? data.geo.blocked : null;
+        if (typeof b === 'string') b = b.split(',');
+        if (!Array.isArray(b)) return [];
+        return b.map(function (c) { return String(c || '').trim().toUpperCase(); }).filter(function (c) { return /^[A-Z]{2}$/.test(c); });
+    }
+
+    /** ['92'] = country codes the $ form refuses. */
+    function blockedDial(data) {
+        return blockedCountries(data).map(function (c) { return GEO_DIAL[c]; }).filter(Boolean);
+    }
+
+    /**
+     * ipCountry: 'IN' / 'US' / '' (unknown); tz: IANA time zone or ''; blocked: ['PK'].
+     * Returns 'india' | 'abroad' | 'both' | 'blocked'.
+     */
+    function geoDecide(ipCountry, tz, blocked) {
+        var ip = /^[A-Z]{2}$/.test(String(ipCountry || '')) ? String(ipCountry) : '';
+        var tzC = tz ? (GEO_TZ[tz] || 'XX') : '';
+        blocked = blocked || [];
+        if ((ip && blocked.indexOf(ip) !== -1) || (tzC && tzC !== 'XX' && blocked.indexOf(tzC) !== -1)) return 'blocked';
+        if (ip) {
+            if (ip === 'IN') return !tzC || tzC === 'IN' ? 'india' : 'both';
+            return tzC === 'IN' ? 'both' : 'abroad';
+        }
+        if (tzC === 'IN') return 'india';
+        return tzC ? 'abroad' : 'both';
+    }
+
+    /** Country of the visitor's internet address ('' when unknown), from api.country.is; cached for the tab. */
+    function fetchCountry(timeoutMs) {
+        try { var c = sessionStorage.getItem('sla_country'); if (c !== null) return Promise.resolve(c); } catch (e) { /* storage off */ }
+        if (typeof fetch !== 'function') return Promise.resolve('');
+        var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs || 2500);
+        return fetch('https://api.country.is/', { cache: 'no-store', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .then(function (j) {
+                var cc = j && /^[A-Za-z]{2}$/.test(String(j.country || '')) ? String(j.country).toUpperCase() : '';
+                try { sessionStorage.setItem('sla_country', cc); } catch (e) { /* storage off */ }
+                return cc;
+            })
+            .catch(function () { return ''; })
+            .then(function (cc) { clearTimeout(timer); return cc; });
+    }
+
+    function addGeoStyle() {
+        if (document.getElementById('sla-geo-style')) return;
+        var s = document.createElement('style');
+        s.id = 'sla-geo-style';
+        s.textContent =
+            'html.sla-geo-india .sla-intl{display:none!important}' +
+            'html.sla-geo-blocked a.cta-button,html.sla-geo-blocked a[data-bind-href="registration.link"],' +
+            'html.sla-geo-blocked .sla-intl,html.sla-geo-blocked .sticky-cta,html.sla-geo-blocked [data-geo-hide]{display:none!important}' +
+            '.sla-geo-note{display:none}' +
+            'html.sla-geo-blocked .sla-geo-note{display:block;margin:12px 0 0;padding:10px 14px;border-radius:12px;' +
+            'background:#FFF1F1;border:1.5px solid #E5484D;color:#7A1C1F;font-weight:600;font-size:15px;line-height:1.4}';
+        document.head.appendChild(s);
+    }
+
+    function setGeoState(state) {
+        var html = document.documentElement;
+        GEO_STATES.forEach(function (g) { html.classList.remove('sla-geo-' + g); });
+        html.classList.add('sla-geo-' + state);
+        // The $ button is green only for a visitor we believe is outside India.
+        Array.prototype.forEach.call(document.querySelectorAll('.sla-intl'), function (w) { w.classList.toggle('is-abroad', state === 'abroad'); fitIntl(w); });
+        if (state === 'blocked' && !setGeoState.told) {
+            setGeoState.told = true;
+            if (typeof window.gtag === 'function') window.gtag('event', 'geo_blocked', {});
+        }
+        return state;
+    }
+
+    /**
+     * Runs the country check. Returns a Promise of the final state.
+     * @param {object} [opts] - { tz, search, fetchCountry } for tests
+     */
+    function initGeo(data, opts) {
+        opts = opts || {};
+        var blocked = blockedCountries(data);
+        var search = opts.search !== undefined ? opts.search : location.search;
+        var tz = opts.tz;
+        if (tz === undefined) { try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { tz = ''; } }
+        addGeoStyle();
+        // The "not available" line sits after each big Book button (shown only in the blocked state).
+        if (blocked.length && !document.querySelector('.sla-geo-note')) {
+            var lang = String(document.documentElement.getAttribute('lang') || '').toLowerCase();
+            var msg = lang === 'hi' ? GEO_TEXT.hi : (lang.indexOf('hi') === 0 ? GEO_TEXT.hinglish : GEO_TEXT.en);
+            intlAnchorTargets().forEach(function (a) {
+                var p = document.createElement('p');
+                p.className = 'sla-geo-note';
+                p.setAttribute('role', 'status');
+                p.textContent = msg;
+                a.parentNode.insertBefore(p, a.nextSibling);
+            });
+            // Any Book / Pay link still reachable (keyboard, an old cached page) does nothing in the blocked state.
+            document.addEventListener('click', function (e) {
+                if (!document.documentElement.classList.contains('sla-geo-blocked')) return;
+                var b = e.target.closest && e.target.closest('a.cta-button, a[data-bind-href="registration.link"], a[data-intl], [data-geo-hide]');
+                if (!b) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }, true);
+        }
+        var force = (/[?&]country=([A-Za-z]{2})\b/.exec(search) || [])[1];
+        if (force) return Promise.resolve(setGeoState(geoDecide(force.toUpperCase(), '', blocked)));
+        if (/[?&]abroad=1\b/.test(search)) return Promise.resolve(setGeoState('abroad'));
+        var first = setGeoState(geoDecide('', tz, blocked));
+        if (first === 'india' || first === 'blocked') return Promise.resolve(first); // Indian time zone: no outside call
+        return (opts.fetchCountry || fetchCountry)(2500).then(function (cc) { return setGeoState(geoDecide(cc, tz, blocked)); });
+    }
+
+    var LEAD_FORM_VERSION = '1.8.0';
     var leadFormLoading = null;
 
     /** Loads lead-form.css + lead-form.js once (only pages that need the popup download it). */
@@ -2290,6 +2443,7 @@ function showProtectionAlert() {
                 initLeadForm(data);
                 initPaidLeadForm(data);
                 initIntlButtons(data);
+                initGeo(data);
                 initCoachImageFallback();
                 initQuotesSlider();
                 initHeroQuotes();
@@ -2325,6 +2479,9 @@ function showProtectionAlert() {
         applySiteSettings: applySiteSettings,
         intlOffer: intlOffer,
         initIntlButtons: initIntlButtons,
+        initGeo: initGeo,
+        geoDecide: geoDecide,
+        blockedCountries: blockedCountries,
         formatHoldClock: formatHoldClock,
         initHoldTimer: initHoldTimer,
         heroTitleHtml: heroTitleHtml,

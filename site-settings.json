@@ -6,6 +6,7 @@
   "intlEnabled": true,
   "intlPrice": "20",
   "intlPaymentLink": "",
+  "blockedCountries": "PK",
   "seatOffer": false,
   "seatOfferSeats": "10",
   "seatOfferPrice": "199",

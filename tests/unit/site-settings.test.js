@@ -50,7 +50,8 @@ describe('Pages CMS config', () => {
         // + 11 hero (title, line, bullets) / seat offer / urgency / countdown / hold timer values (2026-12-12, tests/unit/hero-cms.test.js)
         // + fitCheck (2026-12-15, tests/unit/fit-check.test.js)
         // + Outside-India button: intlEnabled, intlPrice, and intlPaymentLink only when it holds a link (2026-12-26, tests/unit/intl-pay.test.js)
-        expect(done.length).toBe(6 + 11 + 1 + (settings.razorpayEndpoint ? 1 : 0) + 2 + (settings.intlPaymentLink ? 1 : 0));
+        // + blockedCountries (2026-12-27, country check)
+        expect(done.length).toBe(6 + 11 + 1 + (settings.razorpayEndpoint ? 1 : 0) + 2 + (settings.intlPaymentLink ? 1 : 0) + ('blockedCountries' in settings ? 1 : 0));
     });
 });
 
