@@ -37,7 +37,7 @@ describe('site-settings.json + Pages CMS', () => {
     it('has the three Outside-India fields, valid, with a form field each', () => {
         expect(typeof s.intlEnabled).toBe('boolean');
         expect(s.intlPrice).toMatch(/^[1-9][0-9]{0,2}$/);
-        expect(s.intlPaymentLink === '' || /^https:\/\/\S+$/.test(s.intlPaymentLink)).toBe(true);
+        expect(s.intlPaymentLink === undefined || s.intlPaymentLink === '' || /^https:\/\/\S+$/.test(s.intlPaymentLink)).toBe(true); // Pages CMS drops an empty field on save
         for (const k of ['intlEnabled', 'intlPrice', 'intlPaymentLink']) expect(yml).toMatch(new RegExp('^      - name: ' + k + '$', 'm'));
     });
     it('applySiteSettings lays them over data.json and ignores bad values', () => {

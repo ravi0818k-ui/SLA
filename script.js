@@ -988,6 +988,7 @@ function showProtectionAlert() {
 
     /**
      * Pages CMS "batches" (2026-12-13): [{ name, startDate 'YYYY-MM-DD', startTime 'HH:MM', switchAt 'HH:MM', whatsappGroupLink }].
+     * A row turns on only when the batch before it (the weekly slot or an earlier row) has switched (2026-12-27).
      * Only ONE batch is on at a time: the earliest one whose switch moment (switchAt on its start day, IST; default
      * 18:00 since 2026-12-19, never later than the start) is still ahead. At that moment it turns off by itself and the next batch
      * takes over (date line, countdowns, thank-you WhatsApp button). Invalid rows are skipped.
@@ -997,7 +998,7 @@ function showProtectionAlert() {
         var list = data && data.batches;
         if (!Array.isArray(list)) return null;
         var nowMs = typeof now === 'number' ? now : Date.now();
-        var best = null;
+        var rows = [];
         for (var i = 0; i < list.length; i++) {
             var b = list[i];
             if (!b || typeof b !== 'object') continue;
@@ -1010,14 +1011,32 @@ function showProtectionAlert() {
             var sw = String(b.switchAt || '').trim();
             if (!BATCH_TIME.test(sw)) sw = DEFAULT_SWITCH;
             var start = m[0] + 'T' + time + ':00+05:30';
-            var switchMs = Math.min(Date.parse(m[0] + 'T' + sw + ':00+05:30'), Date.parse(start));
-            if (!(switchMs > nowMs)) continue;
-            if (!best || switchMs < best.switchMs) {
-                var wa = String(b.whatsappGroupLink || '').trim();
-                best = { name: String(b.name || '').trim(), start: start, switchMs: switchMs,
-                    whatsapp: /^https:\/\/chat\.whatsapp\.com\/\S+$/.test(wa) ? wa : '',
-                    days: parseBatchDays(b.days, real.getUTCDay()) };
+            var wa = String(b.whatsappGroupLink || '').trim();
+            rows.push({ name: String(b.name || '').trim(), start: start,
+                switchMs: Math.min(Date.parse(m[0] + 'T' + sw + ':00+05:30'), Date.parse(start)),
+                whatsapp: /^https:\/\/chat\.whatsapp\.com\/\S+$/.test(wa) ? wa : '',
+                days: parseBatchDays(b.days, real.getUTCDay()) });
+        }
+        // 2026-12-27 (owner): a row takes over only when the batch before it switches (the weekly slot or an earlier row,
+        // e.g. today 6 PM), never earlier: until then the weekly default (its date + the main WhatsApp link) stays on.
+        var weekly = data.countdown && data.countdown.weekly;
+        var hasWeekly = weekly && typeof weekly.day === 'number';
+        var best = null;
+        for (var r = 0; r < rows.length; r++) {
+            var row = rows[r];
+            if (!(row.switchMs > nowMs)) continue;
+            if (best && row.switchMs >= best.switchMs) continue;
+            var prev = -Infinity;
+            if (hasWeekly) {
+                var lead = weeklyLeadMs(weekly), from = row.switchMs - 7 * 86400000;
+                var w = Date.parse(getNextWeeklyOccurrence(weekly.day, weekly.time, from + lead)) - lead; // first weekly switch after `from`
+                prev = w >= row.switchMs ? w - 7 * 86400000 : w;
             }
+            for (var o = 0; o < rows.length; o++) {
+                if (rows[o].switchMs < row.switchMs && rows[o].switchMs > prev) prev = rows[o].switchMs;
+            }
+            if (prev > nowMs) continue; // the batch before this row has not switched yet
+            best = row;
         }
         return best;
     }

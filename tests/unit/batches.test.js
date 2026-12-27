@@ -54,9 +54,10 @@ describe('nextBatchStart', () => {
     it('uses the active batch, else the weekly Sunday slot', () => {
         const d = { batches: rows(), countdown: { weekly } };
         expect(window.SLA.nextBatchStart(d, IST('2026-12-13T18:45:00'))).toBe('2026-12-20T19:00:00+05:30');
-        // a batch on a non-Sunday day
+        // a batch on a non-Sunday day: on only after the weekly Sunday before it has switched (2026-12-27)
         const tue = { batches: [{ startDate: '2026-12-29', startTime: '18:00', whatsappGroupLink: WA1 }], countdown: { weekly } };
-        expect(window.SLA.nextBatchStart(tue, IST('2026-12-21T10:00:00'))).toBe('2026-12-29T18:00:00+05:30');
+        expect(window.SLA.nextBatchStart(tue, IST('2026-12-21T10:00:00'))).toBe('2026-12-27T19:00:00+05:30');
+        expect(window.SLA.nextBatchStart(tue, IST('2026-12-27T18:00:00'))).toBe('2026-12-29T18:00:00+05:30');
         // all batches over -> weekly
         expect(window.SLA.nextBatchStart(d, IST('2026-12-21T10:00:00'))).toBe('2026-12-27T19:00:00+05:30');
         expect(window.SLA.nextBatchStart({}, IST('2026-12-21T10:00:00'))).toBeNull();
@@ -255,5 +256,29 @@ describe('Pages CMS: WhatsApp link per batch row (2026-12-27)', () => {
         expect(rows).toMatch(/^          - name: whatsappGroupLink$/m);
         expect(rows).toContain("regex: '^(https://chat\\.whatsapp\\.com/\\S+)?$'");
         expect(rows).not.toMatch(/whatsappGroupLink[\s\S]*required: true/);
+    });
+});
+
+describe('a batch row waits for the batch before it (owner, 2026-12-27)', () => {
+    const B5 = [{ name: 'Batch 5', startDate: '2027-01-03', startTime: '19:00', switchAt: '18:00', days: ['Sunday', 'Monday', 'Wednesday'], whatsappGroupLink: WA2 }];
+    const set = () => ({ whatsapp: {}, countdown: { weekly: { day: 0, time: '19:00' } } });
+    it('only next week\'s row saved: today keeps the weekly batch and the main link until 6 PM, then Batch 5', () => {
+        const a = set();
+        window.SLA.applySiteSettings(a, { whatsappGroupLink: WA_DEFAULT, batches: B5 }, IST('2026-12-27T15:50:00'));
+        expect(a.whatsapp.link).toBe(WA_DEFAULT);
+        expect(window.SLA.nextBatchStart(a, IST('2026-12-27T15:50:00'))).toBe('2026-12-27T19:00:00+05:30');
+        const b = set();
+        window.SLA.applySiteSettings(b, { whatsappGroupLink: WA_DEFAULT, batches: B5 }, IST('2026-12-27T18:00:00'));
+        expect(b.whatsapp.link).toBe(WA2);
+        expect(window.SLA.nextBatchStart(b, IST('2026-12-27T18:00:00'))).toBe('2027-01-03T19:00:00+05:30');
+    });
+    it('a row two weeks ahead waits for both weekly Sundays before it', () => {
+        const rows = [{ startDate: '2027-01-10', whatsappGroupLink: WA2 }];
+        const d = set();
+        window.SLA.applySiteSettings(d, { whatsappGroupLink: WA_DEFAULT, batches: rows }, IST('2026-12-28T10:00:00'));
+        expect(d.whatsapp.link).toBe(WA_DEFAULT);
+        const e = set();
+        window.SLA.applySiteSettings(e, { whatsappGroupLink: WA_DEFAULT, batches: rows }, IST('2027-01-03T18:00:00'));
+        expect(e.whatsapp.link).toBe(WA2);
     });
 });

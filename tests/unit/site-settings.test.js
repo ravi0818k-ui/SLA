@@ -22,7 +22,7 @@ describe('Pages CMS config', () => {
         const top = [...yml.matchAll(/^      - name:\s*(\S+)/gm)].map((m) => m[1]);
         for (const k of Object.keys(settings)) expect(top, k).toContain(k); // every saved value has a form field
         // fields that may be missing from the file until the first save (missing = default)
-        expect(top.filter((k) => !(k in settings)).every((k) => ['hideMenu', 'medalPageOpen', 'medalBatches', 'downloadLogEndpoint', 'aiChatOpen', 'aiChatEndpoint', 'batches', 'batchFullDate'].includes(k))).toBe(true); // medal + log + SLA-AI + batches: added 2026-12-13, batchFullDate 2026-12-19, saved on first use
+        expect(top.filter((k) => !(k in settings)).every((k) => ['hideMenu', 'medalPageOpen', 'medalBatches', 'downloadLogEndpoint', 'aiChatOpen', 'aiChatEndpoint', 'batches', 'batchFullDate', 'intlPaymentLink'].includes(k))).toBe(true); // medal + log + SLA-AI + batches: added 2026-12-13, batchFullDate 2026-12-19, saved on first use
         const batch = [...yml.matchAll(/^          - name:\s*(\S+)/gm)].map((m) => m[1]);
         for (const b of settings.certificateBatches) expect(batch).toEqual(expect.arrayContaining(Object.keys(b)));
     });
@@ -51,7 +51,8 @@ describe('Pages CMS config', () => {
         // + fitCheck (2026-12-15, tests/unit/fit-check.test.js)
         // + Outside-India button: intlEnabled, intlPrice, and intlPaymentLink only when it holds a link (2026-12-26, tests/unit/intl-pay.test.js)
         // + blockedCountries (2026-12-27, country check)
-        expect(done.length).toBe(6 + 11 + 1 + (settings.razorpayEndpoint ? 1 : 0) + 2 + (settings.intlPaymentLink ? 1 : 0) + ('blockedCountries' in settings ? 1 : 0));
+        // + batches: 'batches' and, while a row is on, 'batchDays' (tests/unit/batches.test.js), not counted here
+        expect(done.filter((k) => k !== 'batches' && k !== 'batchDays').length).toBe(6 + 11 + 1 + (settings.razorpayEndpoint ? 1 : 0) + 2 + (settings.intlPaymentLink ? 1 : 0) + ('blockedCountries' in settings ? 1 : 0));
     });
 });
 
