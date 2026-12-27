@@ -247,3 +247,13 @@ describe('batch full (Pages CMS batchFullDate, 2026-12-19)', () => {
         expect(b.batchFull).toBeUndefined();
     });
 });
+
+describe('Pages CMS: WhatsApp link per batch row (2026-12-27)', () => {
+    it('the batches list has an optional whatsappGroupLink field that the code reads', () => {
+        const y = read('.pages.yml');
+        const rows = y.slice(y.indexOf('- name: batches'), y.indexOf('- name: upiId'));
+        expect(rows).toMatch(/^          - name: whatsappGroupLink$/m);
+        expect(rows).toContain("regex: '^(https://chat\\.whatsapp\\.com/\\S+)?$'");
+        expect(rows).not.toMatch(/whatsappGroupLink[\s\S]*required: true/);
+    });
+});

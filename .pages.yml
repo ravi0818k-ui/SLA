@@ -152,7 +152,7 @@ content:
         label: WhatsApp group link (thank-you page)
         type: string
         required: true
-        description: "The ONE Join WhatsApp Group button on the thank-you page, for every batch (weekly and special dates). Change it here when you make a new group."
+        description: "The Join WhatsApp Group button on the thank-you page. A batch row below with its own WhatsApp link wins while that batch is the one on; this link is used when no batch row is on, or the row has no link."
         pattern:
           regex: '^https://chat\.whatsapp\.com/\S+$'
           message: Must start with https://chat.whatsapp.com/
@@ -160,7 +160,7 @@ content:
         label: "Batches: special dates only (leave EMPTY for the normal weekly batch)"
         type: object
         list: true
-        description: "EMPTY = automatic: a new batch every week, Sun, Mon & Wed, 7:00 PM IST. On Sunday the site says 'New batch starting today' until 6:00 PM, then switches by itself to next Sunday ('Next batch starting in'). You never need to add a row for a normal week. Add a row ONLY for a different date or time (e.g. a holiday batch). While a row's date is still ahead, the site follows that row and skips the normal Sundays before it; after its switch time (empty = 6:00 PM on its start day) the weekly default comes back by itself. Old rows can stay or be deleted. WhatsApp: always the one link above."
+        description: "EMPTY = automatic: a new batch every week, Sun, Mon & Wed, 7:00 PM IST. On Sunday the site says 'New batch starting today' until 6:00 PM, then switches by itself to next Sunday ('Next batch starting in'). You never need to add a row for a normal week. Add a row ONLY for a different date or time (e.g. a holiday batch). While a row's date is still ahead, the site follows that row and skips the normal Sundays before it; after its switch time (empty = 6:00 PM on its start day) the weekly default comes back by itself. Old rows can stay or be deleted. WhatsApp: give each row its own group link (optional); the thank-you page shows the link of the batch that is on, and switches to the next row's link at the same moment the dates switch. Empty = the link above."
         fields:
           - name: name
             label: Batch name (only for you, e.g. Batch 3)
@@ -194,6 +194,13 @@ content:
             options:
               multiple: true
               values: [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
+          - name: whatsappGroupLink
+            label: WhatsApp group link for this batch (thank-you page)
+            type: string
+            description: "This batch's own group. Shown on the thank-you page from the moment this batch is on (after the previous batch switches) until this batch switches. Empty = the main WhatsApp group link above."
+            pattern:
+              regex: '^(https://chat\.whatsapp\.com/\S+)?$'
+              message: Must start with https://chat.whatsapp.com/ (or leave empty)
       - name: upiId
         label: "Payment QR: UPI ID"
         type: string
