@@ -5,7 +5,6 @@
   "regularPrice": "199",
   "intlEnabled": true,
   "intlPrice": "20",
-  "intlPaymentLink": "",
   "blockedCountries": "PK",
   "seatOffer": false,
   "seatOfferSeats": "10",
@@ -27,6 +26,20 @@
   "paymentGateway": "razorpay",
   "razorpayEndpoint": "https://script.google.com/macros/s/AKfycbzTBZrIzO9kvyUQIW5v8tQ8-7MsPFKHAbiWc69Cw07yqr1KhzQm35m8FBXkKDcnEMpo/exec",
   "whatsappGroupLink": "https://chat.whatsapp.com/GNPGwBYgfoXD8D7nTBn2H3",
+  "batches": [
+    {
+      "name": "Batch 5",
+      "startDate": "2027-01-03",
+      "startTime": "19:00",
+      "switchAt": "18:00",
+      "days": [
+        "Sunday",
+        "Monday",
+        "Wednesday"
+      ],
+      "whatsappGroupLink": "https://chat.whatsapp.com/E66tXUhO3q158xZljVJBi6"
+    }
+  ],
   "upiId": "8210731080@ybl",
   "upiName": "Super Learner Academy",
   "upiAmount": "455",
