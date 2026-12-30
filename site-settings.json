@@ -48,21 +48,22 @@
   "certificatePageOpen": true,
   "certificateBatches": [
     {
-      "codeHash": "c99d6a76fd421e1cce3cdc3dabc5db72c39f9deecb4162d32a969f8d107b8aea",
+      "codeHash": "95b2d01a33abc9c2c300b3af56d0d4c78550c237b10cac62e9e8d40b158c9748",
       "workshop": "3-Day LIVE Workshop on Memory, Focus & Speed Reading",
-      "date": "2026-12-20",
-      "heldOn": "20, 21 & 23 December 2026",
-      "openUntil": "2027-01-31"
-    },
-    {
-      "codeHash": "03a9ac4cec79c9fa1bced6a50abe4bf22c043d57a5ad6aff0168b56d5c7035ed",
-      "workshop": "3-Day LIVE Workshop on Memory, Focus & Speed Reading",
-      "date": "2026-12-08",
-      "heldOn": "13, 14 & 16 December 2026",
+      "date": "2026-12-27",
+      "heldOn": "27, 28 & 30 December 2026",
       "openUntil": "2027-01-31"
     }
   ],
-  "medalPageOpen": false,
+  "medalPageOpen": true,
+  "medalBatches": [
+    {
+      "codeHash": "87e609a4177c4149c54b901292ff5dccf1c805b9f2a9fbe5d1d2f0caba7b8258",
+      "title": "Super Learner Champion | Most Active |Learner",
+      "date": "2026-12-29",
+      "openUntil": "2026-12-31"
+    }
+  ],
   "downloadLogEndpoint": "https://script.google.com/macros/s/AKfycbxq6cGkgK17MVMB6vceNbWjeGwwlQdGnSwY2gJoFovlws-kvmUxFQikgSG6Sfoxt1A6/exec",
   "aiChatOpen": true,
   "aiChatEndpoint": "https://script.google.com/macros/s/AKfycbxi7Accr8xytLjxS9R6gY0R4I77tq4UqdoVxlO6p6yV7mxFjsy3oOCU_efiSWAw9tUw/exec"
